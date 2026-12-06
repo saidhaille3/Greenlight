@@ -579,6 +579,7 @@ filter: invert(1) brightness(2);
 </div>
 
 <style>
+
 /* ═══════════════════════════════════════════════════════════════
    GREENLIGHT NBA INTELLIGENCE -- PREMIUM REDESIGN v3.0
    Mobile-first · Glassmorphic · Court-mapped depth · Visual salary
@@ -4875,9 +4876,10 @@ setInterval(() => { _giCache = {}; }, 600000);
   font-size: 11px; font-weight: 900; color: #22c55e;
 }
 </style>
+<!--
 <section id="nfl-hub" class="">
 
-  <!-- Header -->
+
   <div class="nfl-hub-header">
     <div>
       <p class="nfl-hub-eyebrow" style="white-space:nowrap;font-size:9px;">
@@ -4893,7 +4895,7 @@ setInterval(() => { _giCache = {}; }, 600000);
     </div>
   </div>
 
-  <!-- Status picker -- lives ABOVE the cards, full width row -->
+
   <div id="nflSyncColorPicker" style="display:none;flex-direction:row;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px 10px;background:rgba(10,10,10,0.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.07);z-index:99999;position:relative;">
     <span style="font-size:8px;font-weight:900;text-transform:uppercase;letter-spacing:0.2em;color:rgba(255,255,255,0.3);white-space:nowrap;margin-right:4px;">Status:</span>
     <button onclick="setNflSyncColor('emerald','Live Data','rgba(16,185,129,0.08)','rgba(16,185,129,0.2)')" style="display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid rgba(16,185,129,0.3);background:rgba(16,185,129,0.1);cursor:pointer;white-space:nowrap;">
@@ -4957,14 +4959,16 @@ document.addEventListener('click', function(e){
 });
 </script>
 
-  <!-- ── SCOREBOARD STRIP ── -->
+
+
 
   <div class="nfl-scores-wrap">
 
     <div id="nfl-score-scroller" class="no-scrollbar"></div>
   </div>
 
-  <!-- ── TEAM SCROLLER ── -->
+
+
   <div class="nfl-teams-wrap">
 
     <div id="nfl-team-scroller" class="no-scrollbar"></div>
@@ -5006,7 +5010,8 @@ document.addEventListener('click', function(e){
       </div>
     </div>
 
-    <!-- Alert -->
+
+
     <div class="gi-alert" id="nfl-alert">
       <div class="gi-alert-header">
         <span class="gi-alert-dot"></span>
@@ -5015,7 +5020,7 @@ document.addEventListener('click', function(e){
       <p class="gi-alert-text" id="nfl-alert-text"></p>
     </div>
 
-    <!-- Tabs -->
+
     <div class="nfl-tabs">
       <div class="nfl-tab on"  onclick="nflTab(this,'depth')">Depth Chart</div>
       <div class="nfl-tab"     onclick="nflTab(this,'battles')">⚔️ Battles</div>
@@ -5037,14 +5042,15 @@ document.addEventListener('click', function(e){
 <div id="nfl-live-overlay" onclick="nflLiveOverlayClick(event)">
   <div id="nfl-live-modal">
 
-    <!-- Header: Scoreboard -->
+
+
     <div id="live-header" style="padding:1.5rem 1.5rem 0;position:relative;">
       <button onclick="nflLiveClose()" id="live-close-btn">
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 1l12 12M13 1L1 13" stroke="white" stroke-width="2" stroke-linecap="round"/></svg>
       </button>
 
       <div id="live-score-row">
-        <!-- Away -->
+
         <div class="live-team-block">
           <img id="live-away-logo" src="" class="live-team-logo">
           <div>
@@ -5053,7 +5059,7 @@ document.addEventListener('click', function(e){
           </div>
         </div>
 
-        <!-- Center Score -->
+
         <div class="live-center-block">
           <div id="live-status-pill">
             <span id="live-pulse-dot"></span>
@@ -5067,7 +5073,8 @@ document.addEventListener('click', function(e){
           <p id="live-quarter-label"></p>
         </div>
 
-        <!-- Home -->
+
+
         <div class="live-team-block live-team-block--right">
           <div style="text-align:right">
             <p id="live-home-name" class="live-team-name"></p>
@@ -5077,20 +5084,19 @@ document.addEventListener('click', function(e){
         </div>
       </div>
 
-      <!-- Possession + Down/Distance bar -->
-<!-- Possession + Down/Distance bar (removed -- info shown in field HUD) -->
+
+
+
 <span id="live-poss-logo-wrap" style="display:none;"><img id="live-poss-logo" src="" style="width:18px;height:18px;object-fit:contain;"></span>
 <span id="live-down-text" style="display:none;">--</span>
 <div id="live-field-position-label" style="display:none;"></div>
 
     </div>
 
-    <!-- 3D Field with Play Diagram -->
-    <!-- Immersive Field -->
     <div id="live-field-3d-wrap">
       <canvas id="live-field-canvas"></canvas>
 
-      <!-- Top HUD -->
+
       <div id="live-field-hud-top">
         <div id="live-hud-left" class="live-hud-pill accent">
           <img id="live-poss-logo-field" src="" style="width:14px;height:14px;object-fit:contain;display:none;">
@@ -5102,11 +5108,11 @@ document.addEventListener('click', function(e){
         </div>
       </div>
 
-      <!-- End zone labels -->
+
       <div id="live-ez-away" class="live-ez-label live-ez-label--away"></div>
       <div id="live-ez-home" class="live-ez-label live-ez-label--home"></div>
 
-      <!-- Bottom HUD: yard markers + drive progress -->
+
       <div id="live-field-hud-bottom">
         <div id="live-yard-markers">
           <span class="live-yard-marker-label">10</span>
@@ -5121,12 +5127,13 @@ document.addEventListener('click', function(e){
         </div>
       </div>
 
-      <!-- Drive progress bar -->
+
+
       <div id="live-drive-progress"><div id="live-drive-progress-fill" style="width:0%"></div></div>
     </div>
 
 
-    <!-- YAC Indicator -->
+
     <div id="live-yac-bar" class="hidden">
       <div id="live-yac-inner">
         <div id="live-yac-label-row">
@@ -5152,7 +5159,8 @@ document.addEventListener('click', function(e){
       </div>
     </div>
 
-    <!-- Weather strip -->
+
+
     <div id="live-wx-strip">
       <span id="live-wx-icon-svg"></span>
       <div>
@@ -5162,7 +5170,8 @@ document.addEventListener('click', function(e){
       <div id="live-wx-impact-pill"></div>
     </div>
 
-    <!-- Tabs -->
+
+
     <div id="live-tabs-row">
       <div class="live-tab on" onclick="nflLiveTab(this,'pbp')">
         <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><rect x="1" y="1" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.4"/><line x1="4" y1="4.5" x2="9" y2="4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="4" y1="6.5" x2="9" y2="6.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><line x1="4" y1="8.5" x2="7" y2="8.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
@@ -5189,6 +5198,8 @@ document.addEventListener('click', function(e){
     <div style="height:2rem;"></div>
   </div>
 </div>
+-->
+
 <script>
 /* ═══════════════════════════════════════════════════════════════
    GREENLIGHT NFL INTELLIGENCE ENGINE v1.0
