@@ -4540,16 +4540,74 @@ async function loadDay(d){
 }
 
 /* ── rookies: current draft class ── */
+/* ── ROOKIE ENGINE: ALL 30 NBA ROSTERS ── */
+
 async function loadRookies(){
-  const hit=cget('rk');
-  if(hit&&Date.now()-hit.t<5*864e5)return new Map(hit.m);
-  const now=etNow(),yr=now.getMonth()>=6?now.getFullYear():now.getFullYear()-1;
-  try{
-    const d=await getJSON(`https://site.api.espn.com/apis/v2/sports/basketball/nba/draft/${yr}/picks?limit=60`);
-    const m=(d.picks||[]).filter(p=>p.athlete).map(p=>[norm(`${p.athlete.firstName} ${p.athlete.lastName}`),p.overallSelection]);
-    if(m.length){cset('rk',{t:Date.now(),m});return new Map(m);}
-  }catch(e){}
-  return new Map(hit?.m||[]);
+
+  const now = etNow();
+
+  const year = now.getFullYear() +
+    (now.getMonth() >= 6 ? 1 : 0);
+
+  const teams = Array.from(
+    {length: 30},
+    (_, i) => i + 1
+  );
+
+  const rows = await pool(teams, 5, async id => {
+
+    const key = 'roster_' + year + '_' + id;
+
+    const old = cget(key);
+
+    // Cache each roster for 24 hours
+
+    if(old && Date.now() - old.t < 86400000){
+      return old.ids;
+    }
+
+    try {
+
+      const d = await getJSON(
+        `${API}/teams/${id}/roster`
+      );
+
+      if(
+        Number(d.season?.year) !== year ||
+        !d.athletes?.length
+      ){
+        throw new Error('Roster unavailable');
+      }
+
+      const ids = d.athletes
+
+        .filter(a =>
+          a.id &&
+          a.experience?.years === 0
+        )
+
+        .map(a => String(a.id));
+
+      cset(key, {
+        t: Date.now(),
+        ids
+      });
+
+      return ids;
+
+    } catch {
+
+      return old?.ids ?? null;
+
+    }
+
+  });
+
+  return {
+    ids: new Set(rows.filter(Boolean).flat()),
+    missing: rows.filter(r => !r).length
+  };
+
 }
 
 /* ── narrative signal: ESPN headlines ── */
@@ -4593,7 +4651,13 @@ async function build(kind){
     p.ppg=p.pts/g;p.rpg=p.reb/g;p.apg=p.ast/g;p.spg=p.stl/g;p.bpg=p.blk/g;p.mpg=p.min/g;p.gsa=p.gs/g;p.pma=p.pm/g;
     p.ts=(p.fga+p.fta)?p.pts/(2*(p.fga+.44*p.fta)):0;
     p.wp=p.w/g;
-    const nm=norm(p.n);p.pick=rook.get(nm);p.rookie=p.pick!=null||extra.has(nm);
+const nm = norm(p.n);
+
+p.pick = null;
+
+p.rookie =
+  rook.ids.has(String(p.id)) ||
+  extra.has(nm);
     p.bz=buzzFor(news,p,win);
     p.conf=EAST.has(p.t)?'East':'West';
     const eff=clamp((p.ts-.575)*45,-6,6)*Math.min(1,p.ppg/18);
