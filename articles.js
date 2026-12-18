@@ -4167,9 +4167,9 @@ const articleEngineData = {
 </a>
 
 
-  <p>In NFL language, that is the ceiling. You don't tank for a prospect you think is merely good. You don't deliberately lose football games for a guy you believe might develop into something useful. Tanking is reserved for the quarterbacks you watch on tape and feel something close to certainty about -- the ones where the physical tools, the processing speed, and the feel for the game all converge into something that looks categorically different from everyone else at his level. You tank for generational. Nothing less justifies it.</p>
+  <p>In NFL language, that is the ceiling. You don't tank for a prospect you think is merely good or you believe might develop into something useful. Tanking is reserved for the quarterbacks you watch on tape and feel something close to certainty about -- the ones where the physical tools, the processing speed, and the feel for the game all converge into something that looks categorically different from everyone else at his level. You tank for generational. Nothing less justifies it.</p>
 
-  <p>That tweet was posted in May of 2017. Before his senior season. Before the combine. Before the draft cycle turned Darnold into a national conversation. Before anybody who wasn't watching USC tape closely had formed a real opinion.</p>
+  <p>That tweet was posted in May of 2017 before his final college season. Before the combine. Before the draft cycle turned Darnold into a national conversation. Before anybody who wasn't watching USC tape closely had formed a real opinion.</p>
 
   <div class="sd-tweet-card">
     <span class="sd-tweet-label">The Record -- February 28, 2018</span>
@@ -4211,11 +4211,11 @@ const articleEngineData = {
 
   <p>The correct evaluation -- the one that history has now validated completely -- had Darnold first and Jackson second. Jackson at 32 would become a two-time MVP. Mayfield at one would spend 2026 on an expiring contract feeling disrespected by his own franchise. Allen at seven would compile conference championship appearances without a ring. Rosen would wash out of the league entirely.</p>
 
-  <p>The pre-combine order that @Qb_Vision published was not a guess. It was tape. And what the tape on Darnold showed was a quarterback whose gifts were distinct from every other prospect in that room.</p>
+  <p>The pre-combine order that I published was was based on tape. And what the tape on Darnold showed was a quarterback whose gifts were distinct from every other prospect in that room.</p>
 
   <div class="sd-tape-card">
     <span class="sd-tape-label">The Arm</span>
-    <p>The arm talent was genuine -- not just arm strength in the raw, mechanical sense, but the kind of touch and trajectory control that produces ball placement. The ball did not just arrive on time. It arrived exactly where the receiver could do something after he caught it. Leading throws into open space. The trajectory calculated not just to complete the pass but to manufacture yards after contact -- to put the football where only the intended receiver could get it and where catching it already pointed toward the next ten yards. That is feel. That is rare. Most NFL quarterbacks never develop it even after a decade of professional coaching.</p>
+    <p>He had great arm talent-- not just arm strength in the raw, mechanical sense, but the kind of touch and trajectory control that produces ball placement. The ball did not just arrive on time. It arrived exactly where the receiver could do something after he caught it. Leading throws into open space. The trajectory calculated not just to complete the pass but to manufacture yards after contact -- to put the football where only the intended receiver could get it and where catching it already pointed toward the next ten yards. That is feel. That is rare. Most NFL quarterbacks never develop it even after a decade of professional coaching.</p>
   </div>
 
   <p>The release was the other thing. That over-arc delivery -- high, smooth, functionally beautiful -- produced a ball flight that is simply not common. It gives receivers a runway. It creates catch points that are already in motion toward space. It is the mechanical signature of a quarterback who understands not just where his receiver is but where his receiver is going.</p>
@@ -4224,7 +4224,7 @@ const articleEngineData = {
 
   <div class="sd-pull"><p>NFL scouts in 2017 described him as smart, poised, tough, accurate. One scout said Darnold might be the only prospect capable of surviving Cleveland because he wouldn't let the pressure get to his head. Daniel Jeremiah reported that Darnold was the most-discussed player at the entire 2017 NFL Combine -- a full year before he was draft eligible -- with an executive texting him that Darnold was "rare" and hard to ignore even while studying other players' tape.</p></div>
 
-  <p>The evaluators who watched film were all saying variations of the same thing. @Qb_Vision said it first, in May of 2017, in five words.</p>
+  <p>The evaluators who watched film were all saying variations of the same thing. I said it first, in May of 2017, in five words.</p>
 
   <p>What followed was nine years of the NFL trying to tell a different story.</p>
 
@@ -4284,7 +4284,7 @@ const articleEngineData = {
     <span class="sd-rule"></span>
   </div>
 
-  <p>March 6, 2018. @Qb_Vision told the Vikings to trade up for Sam Darnold. Minnesota did not listen. They signed Kirk Cousins instead. They paid a 30-year-old quarterback exactly the contract this writer warned against, and they spent the next six years cycling through quarterbacks and watching playoff windows open and close without resolution.</p>
+  <p>March 6, 2018. I told the Vikings to trade up for Sam Darnold. Minnesota did not listen. They signed Kirk Cousins instead. They paid a 30-year-old quarterback exactly the contract this writer warned against, and they spent the next six years cycling through quarterbacks and watching playoff windows open and close without resolution.</p>
 
   <p>Six years later, in the strange logic of how NFL careers actually unfold, they got Darnold anyway.</p>
 
