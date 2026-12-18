@@ -1,14 +1,12 @@
 
 
 
-
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Greenlight Sports Network </title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="articles.js"></script>
 
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
@@ -708,198 +706,44 @@ filter: invert(1) brightness(2);
 
 
 </div><!-- Hero Section -->
-<section class="max-w-4xl mx-auto px-5 py-14" id="archiveSection">
-
-     <div class="mb-14">
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-0">
-            <div>
-                <p class="text-[10px] font-black uppercase tracking-[0.4em] text-amber-500 mb-3">Archive</p>
-                <h1 class="text-4xl md:text-6xl font-black uppercase tracking-tighter dark:text-white leading-none">Stories <span class="opacity-20">by Date</span></h1>
-            </div>
-            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2">
-                <button onclick="filterArchive('all')" id="filter-all" class="filter-btn px-6 py-2 rounded-full bg-black dark:bg-white text-white dark:text-black text-[10px] font-black uppercase tracking-widest transition-all">All</button>
-                <button onclick="filterArchive('nfl')" id="filter-nfl" class="filter-btn px-6 py-2 rounded-full border border-black/10 dark:border-white/10 dark:text-white text-[10px] font-black uppercase tracking-widest hover:bg-amber-500 hover:text-white transition-all">NFL</button>
-                <button onclick="filterArchive('nba')" id="filter-nba" class="filter-btn px-6 py-2 rounded-full border border-black/10 dark:border-white/10 dark:text-white text-[10px] font-black uppercase tracking-widest hover:bg-amber-500 hover:text-white transition-all">NBA</button>
-            </div>
-        </div>
-    </div>
-
-
-
-
-    <div id="archiveTimeline" class="space-y-3"></div>
-
+<section class="max-w-7xl mx-auto px-5 sm:px-6 py-12 text-neutral-900 dark:text-white" id="glArchive">
+ <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 mb-5">
+  <h1 id="glTitle" class="text-[min(9vw,36px)] md:text-6xl font-black uppercase tracking-tighter dark:text-white"></h1>
+  <div id="glModes" role="group" aria-label="Collection" class="flex gap-1 rounded-[20px] p-1.5 bg-black/[.05] dark:bg-white/[.06] border border-black/5 dark:border-white/10 lg:w-[410px]"></div>
+ </div>
+ <div class="rounded-[25px] bg-gradient-to-br from-white/95 via-zinc-50/85 to-amber-50/50 dark:from-white/[.105] dark:via-white/[.055] dark:to-amber-300/[.045] border border-black/10 dark:border-white/10 backdrop-blur-2xl shadow-[0_12px_36px_rgba(0,0,0,.06)] px-3.5 pt-3.5 pb-2">
+  <div class="flex gap-2">
+   <label class="flex items-center flex-1 min-w-0 gap-2.5 px-3.5 bg-black/[.045] dark:bg-black/25 rounded-[15px] focus-within:ring-2 ring-amber-400/60">
+    <svg class="w-4 h-4 opacity-60 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+    <input type="search" id="glQuery" class="bg-transparent w-full min-w-0 h-11 text-base focus:outline-none placeholder:text-[13px] placeholder:text-neutral-500 dark:placeholder:text-neutral-400">
+   </label>
+   <button id="glFilters" aria-haspopup="dialog" class="flex items-center gap-2 px-3 rounded-[15px] border border-black/10 dark:border-white/15 dark:bg-white/5 text-xs font-bold">
+    <svg viewBox="0 0 24 24" class="w-4 h-4 text-amber-600 dark:text-amber-400" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>
+    <span>Filters</span>
+   </button>
+  </div>
+  <div id="glFacets" class="grid grid-cols-2 gap-2 mt-2"></div>
+  <div id="glActive" class="flex flex-wrap gap-1.5"></div>
+ </div>
+ <div class="flex items-center justify-between gap-3 mt-2 mb-4">
+   <span id="glCount" role="status" class="text-[10px] uppercase font-extrabold tracking-[.15em] opacity-60"></span>
+   <button id="glReset" class="text-xs font-bold text-amber-700 dark:text-amber-400 py-3">Reset</button>
+   <label class="ml-auto relative flex items-center gap-1 text-xs font-semibold h-11">
+     <span id="glSortText"></span>
+     <svg class="w-3 h-3" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 7 6 6 6-6"/></svg>
+     <select id="glSort" aria-label="Sort results" class="absolute inset-0 opacity-0 w-full cursor-pointer text-base"></select>
+   </label>
+ </div>
+ <button id="glCross" class="mb-6 font-semibold text-sm text-amber-700 dark:text-amber-400 text-left"></button>
+ <div id="glResults"></div>
+ <dialog id="glDialog" class="fixed inset-x-0 bottom-0 top-auto m-auto mb-0 sm:inset-0 sm:my-auto p-0 w-full max-w-md max-h-[85dvh] rounded-t-[32px] sm:rounded-[32px] text-neutral-950 dark:text-white bg-white/95 dark:bg-neutral-900/95 backdrop-blur-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm border border-black/10 dark:border-white/10 shadow-2xl" aria-labelledby="glDialogTitle">
+  <form id="glForm" class="p-6 pb-[max(24px,env(safe-area-inset-bottom))]">
+   <div class="flex justify-between items-center"><h2 id="glDialogTitle" class="text-xl tracking-tight font-black"></h2><button type="button" id="glCancel" aria-label="Close filters" class="text-2xl rounded-full w-11 h-11 bg-black/5 dark:bg-white/10">×</button></div>
+   <div id="glFields" class="my-4 space-y-3 max-h-[53dvh] overflow-y-auto overscroll-contain"></div>
+   <div class="flex gap-5"><button type="button" id="glClear" class="font-bold text-sm">Clear</button><button id="glApply" class="flex-1 py-4 rounded-2xl bg-amber-400 text-neutral-950 text-sm font-black"></button></div>
+  </form>
+ </dialog>
 </section>
-
-<style>
-.month-cards-wrap {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.month-cards-wrap.open {
-    grid-template-rows: 1fr;
-}
-.month-cards-inner { overflow: hidden; }
-.archive-card { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
-.archive-card:active { transform: scale(0.97); }
-.chevron-icon { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-.chevron-icon.open { transform: rotate(180deg); }
-</style>
-
-<script>
-function filterArchive(league) {
-    document.querySelectorAll('#archiveTimeline > div').forEach(block => {
-        const cards = block.querySelectorAll('.archive-card');
-        let visibleCount = 0;
-
-        cards.forEach(card => {
-            const tag = card.querySelector('p').innerText.toLowerCase();
-            const show = league === 'all' || tag.includes(league);
-            card.style.display = show ? '' : 'none';
-            if (show) visibleCount++;
-        });
-
-        // Hide the whole month block if no cards match
-        block.style.display = visibleCount === 0 ? 'none' : '';
-
-        // Update the story count pill
-        const pill = block.querySelector('.filter-btn ~ div span:last-child, button span:last-child');
-        const countPill = block.querySelector('button .rounded-full');
-        if (countPill) {
-            countPill.innerText = `${visibleCount} ${visibleCount === 1 ? 'story' : 'stories'}`;
-        }
-    });
-
-    document.querySelectorAll('.filter-btn').forEach(btn => {
-        btn.classList.remove('bg-black','dark:bg-white','text-white','dark:text-black');
-        btn.classList.add('border','border-black/10','dark:border-white/10','dark:text-white');
-    });
-
-    const active = document.getElementById('filter-' + league);
-    if (active) {
-        active.classList.remove('border','border-black/10','dark:border-white/10');
-        active.classList.add('bg-black','dark:bg-white','text-white','dark:text-black');
-    }
-}
-
-(function() {
-    const EDITORIAL_IDS = [
-        'nba-2026-27-climate',
-        'vikings-2026',
-        'darnold-knew',
-        'lebron-philly',
-        'wemby-mvp',
-        'finch-seat',
-        'jett-return'
-    ];
-
-    const COMING_SOON = ['darnold-knew'];
-
-    const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-
-    function buildArchive() {
-        if (typeof articleEngineData === 'undefined') { setTimeout(buildArchive, 100); return; }
-
-        const months = {};
-        EDITORIAL_IDS.forEach(id => {
-            const data = articleEngineData[id];
-            if (!data) return;
-            const date = new Date(data.published);
-            const key = `${date.getFullYear()}-${date.getMonth()}`;
-            if (!months[key]) months[key] = { year: date.getFullYear(), month: date.getMonth(), articles: [] };
-            months[key].articles.push({ id, data, date });
-        });
-
-        const sortedMonths = Object.values(months).sort((a, b) =>
-            b.year !== a.year ? b.year - a.year : b.month - a.month
-        );
-
-        const timeline = document.getElementById('archiveTimeline');
-        if (!timeline) return;
-        timeline.innerHTML = '';
-
-        sortedMonths.forEach((group, groupIndex) => {
-            const isOpen = groupIndex === 0;
-            const monthLabel = MONTH_NAMES[group.month];
-            const count = group.articles.length;
-            group.articles.sort((a, b) => b.date - a.date);
-
-            const block = document.createElement('div');
-            block.className = 'border border-black/8 dark:border-white/8 rounded-[1.75rem] overflow-hidden';
-
-            const header = document.createElement('button');
-            header.className = 'w-full flex items-center justify-between px-6 py-5 md:px-8 md:py-6 hover:bg-black/[0.02] dark:hover:bg-white/[0.03] transition-colors';
-            header.innerHTML = `
-                <div class="flex items-center gap-4">
-<span class="text-xl md:text-2xl dark:text-white" style="font-family:'DM Serif Display',serif;">${monthLabel} ${group.year}</span>
-
-                    <span class="text-[9px] font-black uppercase tracking-[0.25em] px-3 py-1 rounded-full bg-black/5 dark:bg-white/8 text-black/40 dark:text-white/40">${count} ${count === 1 ? 'story' : 'stories'}</span>
-                </div>
-                <svg class="chevron-icon w-4 h-4 text-black/30 dark:text-white/30 flex-shrink-0 ${isOpen ? 'open' : ''}" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
-                </svg>`;
-
-            const wrap = document.createElement('div');
-            wrap.className = `month-cards-wrap ${isOpen ? 'open' : ''}`;
-
-            const inner = document.createElement('div');
-            inner.className = 'month-cards-inner';
-
-            const grid = document.createElement('div');
-            grid.className = 'px-4 pb-5 pt-1 md:px-6 md:pb-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4';
-
-            group.articles.forEach(({ id, data }) => {
-                const isComingSoon = COMING_SOON.includes(id);
-                const tagColor = data.tag.startsWith('NBA') ? 'text-blue-500' : 'text-emerald-500';
-
-                const card = document.createElement('div');
-                card.className = `archive-card rounded-[1.25rem] overflow-hidden bg-black/[0.02] dark:bg-white/[0.03] border border-black/5 dark:border-white/5 ${isComingSoon ? 'cursor-default' : 'cursor-pointer'}`;
-
-                if (!isComingSoon) card.onclick = () => openReader(id);
-
-                card.innerHTML = `
-                    <div class="relative aspect-[16/9] overflow-hidden">
-                        <img src="${data.hero}" alt="${data.title}" class="w-full h-full object-cover ${isComingSoon ? 'brightness-50' : ''}" style="transition:transform 0.6s cubic-bezier(0.16,1,0.3,1)">
-                        ${isComingSoon ? `<div class="absolute inset-0 flex items-center justify-center">
-                            <span class="text-[8px] font-black uppercase tracking-[0.4em] text-amber-400 border border-amber-400/50 bg-black/50 backdrop-blur-sm px-3 py-1.5 rounded-full">Coming Soon</span>
-                        </div>` : ''}
-                        <div class="absolute bottom-0 left-0 right-0 h-1/2 bg-gradient-to-t from-black/40 to-transparent pointer-events-none"></div>
-                    </div>
-                    <div class="p-4">
-                        <p class="text-[9px] font-black uppercase tracking-[0.25em] ${tagColor} mb-2">${data.tag}</p>
-                        <h3 class="text-base leading-snug dark:text-white ${isComingSoon ? 'opacity-40' : ''}" style="font-family:'DM Serif Display',serif;">${data.title}</h3>
-                        <p class="text-[10px] font-medium text-black/30 dark:text-white/30 mt-2 uppercase tracking-widest">${data.published}</p>
-                    </div>`;
-
-                if (!isComingSoon) {
-                    const img = card.querySelector('img');
-                    card.addEventListener('mouseenter', () => img.style.transform = 'scale(1.05)');
-                    card.addEventListener('mouseleave', () => img.style.transform = 'scale(1)');
-                }
-
-                grid.appendChild(card);
-            });
-
-            inner.appendChild(grid);
-            wrap.appendChild(inner);
-
-            header.addEventListener('click', () => {
-                const chevron = header.querySelector('.chevron-icon');
-                const isNowOpen = wrap.classList.toggle('open');
-                chevron.classList.toggle('open', isNowOpen);
-            });
-
-            block.appendChild(header);
-            block.appendChild(wrap);
-            timeline.appendChild(block);
-        });
-    }
-
-    document.addEventListener('DOMContentLoaded', buildArchive);
-})();
-</script>
-
 <section class="max-w-7xl mx-auto px-6 py-12">
     <div onclick="openScoutingDashboard()" class="group relative overflow-hidden rounded-[2.5rem] cursor-pointer transition-all duration-500 hover:scale-[1.02] shadow-[0_20px_50px_rgba(29,66,138,0.2)] dark:shadow-[0_20px_50px_rgba(29,66,138,0.4)] border border-black/5 dark:border-white/10">
         
@@ -1243,27 +1087,6 @@ window.toggleUserDashboard = () => {
         document.documentElement.classList.add('dark');
     }
 
-    function filterStories(league) {
-        const articles = document.querySelectorAll('[data-league]');
-        articles.forEach(article => {
-            if (league === 'all' || article.dataset.league === league) {
-                article.style.display = '';
-            } else {
-                article.style.display = 'none';
-            }
-        });
-
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.classList.remove('bg-black', 'dark:bg-white', 'text-white', 'dark:text-black', 'bg-amber-500');
-            btn.classList.add('border', 'border-black/10', 'dark:border-white/10', 'dark:text-white');
-        });
-
-        const active = document.getElementById('filter-' + league);
-        if (active) {
-            active.classList.remove('border', 'border-black/10', 'dark:border-white/10');
-            active.classList.add('bg-black', 'dark:bg-white', 'text-white', 'dark:text-black');
-        }
-    }
 </script>
 
 <div id="gameModal" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 md:p-6 transition-all duration-300">
@@ -2139,6 +1962,7 @@ function closeVideoModal() {
                     document.write(renderProspect('flemings-scouting-report', 'Kingston Flemings', 'Houston · G · 6\'2"', 'images/flemings.jpeg'));
                     document.write(renderProspect('quaintance-scouting-report', 'Jayden Quaintance', 'Kentucky · C · 6\'9"', 'images/quaintance.jpeg'));
                     document.write(renderProspect('evans-scouting-report', 'Isaiah Evans', 'Duke · G · 6\'6"', 'images/evans.jpeg'));
+                    document.write(renderProspect('carr-scouting-report', 'Cameron Carr', 'Baylor · G', 'images/carrnbadraft26.jpeg'));
                     document.write(renderProspect('acuff-scouting-report', 'Darius Acuff Jr.', 'Arkansas · G · 6\'3"', 'images/acuff.jpeg'));
                 </script>
                 
@@ -2351,16 +2175,8 @@ window.closeProfile = () => {
         </div>
     </div>
 </div>
+<script src="articles.js"></script>
 
-<script>// Auto-open article from URL param
-(function() {
-  const params = new URLSearchParams(window.location.search);
-  const articleId = params.get('article');
-  if (articleId && articleEngineData[articleId]) {
-    setTimeout(() => openReader(articleId), 400);
-  }
-})();
-</script>
 <script>window.openAuthPrompt = () => {
     const modal = document.getElementById('authPromptModal');
     const container = document.getElementById('authPromptContainer');
@@ -2415,12 +2231,6 @@ window.openReader = function(id) {
 
   const data = articleEngineData[id];
   if (!data) return;
-    // Audio player
-  if (window._qbvPlayer) {
-    const src = 'audio/' + id + '.mp3';
-    window._qbvPlayer.load(src, data.title, data.hero, data.tag || '');
-  }
-
 
   // Update OG meta tags for sharing
   const setMeta = (property, content) => {
@@ -3311,4 +3121,225 @@ document.addEventListener('click', (e) => {
     </div>
 </div>
 
+<script>
+(()=>{
+const el=id=>document.getElementById('gl'+id)
+const make=(tag,classes,text)=>{
+ const node=document.createElement(tag)
+ node.className=classes
+ if(text!=null)node.textContent=text
+ return node
+}
+if(typeof articleEngineData==='undefined'){el('Results').textContent='Stories could not load. Please refresh.';return}
+const profiles={}
+document.querySelectorAll('#scoutingDashboardModal [onclick^="launchProspect"]').forEach(card=>{
+ const id=card.getAttribute('onclick').split("'")[1]
+ profiles[id]=card.querySelector('p').textContent.split(' · ')
+})
+const groups={
+ NBA:{G:'Guards',PG:'Guards',SG:'Guards',F:'Forwards',PF:'Forwards',SF:'Forwards',C:'Centers'},
+ NFL:{QB:'Quarterbacks',WR:'Receivers',TE:'Tight ends',RB:'Running backs',HB:'Running backs',FB:'Running backs',OT:'Offensive line',OL:'Offensive line',OG:'Offensive line',C:'Offensive line',G:'Offensive line',T:'Offensive line',DE:'Defensive line',DT:'Defensive line',DL:'Defensive line',EDGE:'Edge rushers',LB:'Linebackers',ILB:'Linebackers',OLB:'Linebackers',CB:'Defensive backs',S:'Defensive backs',FS:'Defensive backs',SS:'Defensive backs',DB:'Defensive backs',K:'Special teams',P:'Special teams',LS:'Special teams'},
+ MLB:{SP:'Pitchers',RP:'Pitchers',P:'Pitchers',C:'Catchers','1B':'Infield','2B':'Infield','3B':'Infield',SS:'Infield',CF:'Outfield',RF:'Outfield',LF:'Outfield'},
+ NHL:{C:'Centers',LW:'Wingers',RW:'Wingers',D:'Defense',G:'Goaltenders'}
+}
+groups.WNBA=groups.NBA
+// Team coverage for existing articles. Prospect affiliations use a 2026–27 roster snapshot.
+const coverage={
+ 'nba-2026-27-climate': ["Philadelphia 76ers", "New York Knicks", "Boston Celtics", "Brooklyn Nets", "Toronto Raptors", "Detroit Pistons", "Cleveland Cavaliers", "Milwaukee Bucks", "Indiana Pacers", "Chicago Bulls", "Miami Heat", "Atlanta Hawks", "Orlando Magic", "Charlotte Hornets", "Washington Wizards", "Oklahoma City Thunder", "Minnesota Timberwolves", "Denver Nuggets", "Portland Trail Blazers", "Utah Jazz", "Los Angeles Lakers", "Golden State Warriors", "Los Angeles Clippers", "Phoenix Suns", "Sacramento Kings", "San Antonio Spurs", "Houston Rockets", "Dallas Mavericks", "New Orleans Pelicans", "Memphis Grizzlies"],
+ 'peterson-scouting-report':['Utah Jazz'],
+ 'mara-scouting-report':['Oklahoma City Thunder'],
+ 'boozer-scouting-report':['Memphis Grizzlies'],
+ 'lopez-scouting-report':['Memphis Grizzlies'],
+ 'dybantsa-scouting-report':['Washington Wizards'],
+ 'acuff-scouting-report':['Sacramento Kings'],
+ 'quaintance-scouting-report':['San Antonio Spurs'],
+ 'burries-scouting-report':['Milwaukee Bucks'],
+ 'evans-scouting-report':['Minnesota Timberwolves'],
+ 'carr-scouting-report':['Los Angeles Lakers'],
+ 'wagler-scouting-report':['Los Angeles Clippers'],
+ 'flemings-scouting-report':['Atlanta Hawks'],
+ 'wilson-scouting-report':['Chicago Bulls'],
+
+ 'vikings-2026':['Minnesota Vikings'],'jett-return':['Minnesota Vikings'],
+ 'darnold-knew':['Seattle Seahawks','Minnesota Vikings','New York Jets','Carolina Panthers'],
+ 'lebron-philly':['Philadelphia 76ers','Los Angeles Lakers','Cleveland Cavaliers','Miami Heat'],
+ 'finch-seat':['Minnesota Timberwolves'],'wemby-mvp':['San Antonio Spurs']
+}
+const names={'lebron-philly':'LeBron James Philly Sixers Dream Teams','finch-seat':'Chris Finch Wolves','jett-return':'Justin Jefferson','darnold-knew':'Sam Darnold','wemby-mvp':'Victor Wembanyama Spurs'}
+const normalize=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+const arr=x=>[x].flat().filter(Boolean).map(v=>String(v).trim()).filter(Boolean)
+const all=Object.entries(articleEngineData).map(([id,a])=>{
+ const tag=a.tag||''
+ const report=a.type ? ['scouting-report','scouting','prospect'].includes(normalize(a.type).replaceAll(' ','-')) : /-scouting-report$/.test(id)||/\bscouting report\b/i.test(a.title)
+ const name=(report&&(a.playerName||a.prospect))||a.title.replace(/\s+scouting report$/i,'')
+ const date=new Date(a.published)
+ const pub=Number.isNaN(+date)?'Undated':String(date.getFullYear())
+ const month=pub==='Undated'?pub:date.toLocaleDateString('en-US',{month:'long',year:'numeric'})
+ const league=String(a.league||tag.split(' ')[0]||'Other').trim().toUpperCase()
+ const topic=a.topic||(id==='jumbled-scouting'?'Draft analysis':tag.split(' · ').pop().replace(/^(NBA|NFL) /,''))
+ const [school='',pos='',ht='']=profiles[id]||[]
+ const position=String(a.position||pos).trim().toUpperCase()
+ const group=a.positionGroup||groups[league]?.[position]||position
+ const program=a.school||a.college||a.club||a.program||school
+ const height=a.height||ht
+ const teams=[...new Set([...arr(a.teams??a.team??(a.proTeam||a.draftedBy?[]:coverage[id])),...arr(a.proTeam),...arr(a.draftedBy)])]
+ const year=report?String(a.draftYear||a.draftClass||[a.title,tag].join(' ').match(/\b(20\d{2})\s+(?:[A-Z]+\s+)?draft\b/i)?.[1]||(profiles[id]?'2026':'Unlisted')):''
+ const grade=report?String(a.grade??a.draftGrade??a.content?.match(/class="[^"]*-grade-num">([^<]+)/)?.[1]??'').trim():''
+ const season=a.season||(id==='nba-2026-27-climate'?'2026–27':'')
+ const text=normalize([a.title,tag,a.published,names[id]||'',name,a.playerName,id,topic,program,group,position,a.keywords,league,teams,year,season,grade,a.author,a.players].join(' '))
+ return {id,a,report,name,date,month,league,topic,teams,program,position,height,group,year,text,grade,pub,season}
+})
+const sets=[all.filter(x=>!x.report),all.filter(x=>x.report)]
+const fresh=()=>({q:'',league:'',team:'',year:'',group:'',program:'',position:'',pub:'',month:'',season:'',topic:'',sort:'Newest'})
+const state=[fresh(),fresh()]
+let mode=0
+const grid=el('Results'),query=el('Query'),sort=el('Sort'),dialog=el('Dialog')
+const modes=['Stories','Scouting']
+const noun=(n,i=mode)=>n+' '+(i?(n===1?'report':'reports'):(n===1?'story':'stories'))
+const hit=(x,q)=>normalize(q).split(' ').every(word=>x.text.includes(word))
+const keys=i=>i?['league','year','team','group','program','position','pub','month']:['league','team','topic','season','pub','month']
+const fits=(x,s,k)=>!s[k]||(k==='team'?x.teams.includes(s[k]):x[k]===s[k])
+const list=s=>sets[mode].filter(x=>hit(x,s.q)&&keys(mode).every(k=>fits(x,s,k)))
+const labels={league:'League',team:'Pro team',year:'Draft class',group:'Position group',program:'School or club',position:'Position',pub:'Published in',month:'Publication month',topic:'Topic',season:'Season'}
+const defaults={league:'All leagues',team:'All teams',year:'All classes',group:'All positions',program:'All programs',position:'All positions',pub:'All years',month:'All months',topic:'All topics',season:'All seasons'}
+function choices(s,key){
+ const parents=keys(mode).slice(0,keys(mode).indexOf(key))
+ const counts=new Map()
+ const data=sets[mode].filter(x=>parents.every(k=>fits(x,s,k))).sort((a,b)=>b.date-a.date)
+ for(const x of data) for(const v of key==='team'?x.teams:[x[key]])if(v)counts.set(v,(counts.get(v)||0)+1)
+ const items=[...counts.keys()]
+ if(key!=='month') items.sort((a,b)=>['pub','year','season'].includes(key)?(parseInt(b)||0)-(parseInt(a)||0):a.localeCompare(b))
+ return {items,counts,total:data.length}
+}
+function reconcile(s){
+ for(const k of keys(mode)) if(s[k]&&!choices(s,k).items.includes(s[k]))s[k]=''
+ return s
+}
+function field(s,k,host,compact,change){
+ const {items,counts,total}=choices(s,k)
+ if(!items.length||(!compact&&items.length===1&&['season','pub'].includes(k)&&!s[k]))return
+ const label=make('label',compact?'relative block min-w-0 flex-1 cursor-pointer rounded-[14px] bg-black/[.04] dark:bg-white/[.055] px-3 py-2 focus-within:ring-2 ring-amber-400':'block text-[10px] uppercase tracking-widest font-extrabold',compact?'':labels[k])
+ if(compact){
+  label.append(make('span','block text-[9px] font-extrabold uppercase tracking-[.16em] text-amber-700 dark:text-amber-400',labels[k]),
+   make('span','block truncate pr-4 text-[13px] font-bold mt-0.5',s[k]||defaults[k]))
+  const icon=make('span','absolute right-3 top-1/2 -translate-y-1/2 opacity-60')
+  icon.innerHTML='<svg viewBox="0 0 20 20" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 7 6 6 6-6"/></svg>'
+  label.append(icon)
+ }
+ const select=make('select',compact?'absolute inset-0 w-full h-full opacity-0 cursor-pointer text-base':'block mt-1.5 w-full p-3 rounded-xl bg-black/5 dark:bg-white/10 text-base normal-case font-medium tracking-normal dark:[color-scheme:dark]')
+ select.name=k;select.setAttribute('aria-label',labels[k])
+ select.add(new Option(defaults[k]+' ('+total+')',''))
+ for(const v of items)select.add(new Option(v+' ('+counts.get(v)+')',v))
+ select.value=s[k]
+ select.onchange=()=>{s[k]=select.value;reconcile(s);change(k)}
+ label.append(select);host.append(label)
+}
+const tabs=[]
+modes.forEach((name,i)=>{
+ const b=make('button','flex-1 flex gap-2 items-center justify-center rounded-[15px] h-11 text-sm font-extrabold transition-all aria-pressed:bg-white dark:aria-pressed:bg-white/10 aria-pressed:shadow-md')
+ const icon=i?'<circle cx="10" cy="8" r="4"/><path d="M3 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2m2-16v6m-3-3h6"/>':'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h10M7 16h6"/>'
+ b.innerHTML='<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">'+icon+'</svg>'
+ b.append(name,make('span','text-[11px] tabular-nums opacity-60',sets[i].length))
+ b.onclick=()=>switchTo(i)
+ el('Modes').append(b);tabs.push(b)
+})
+function switchTo(i){
+ mode=i
+ tabs.forEach((b,j)=>{b.setAttribute('aria-pressed',i===j); b.firstChild.setAttribute('stroke',i===j?'#d99a12':'currentColor')})
+ el('Title').innerHTML=i?'Scouting <span class="opacity-30">Reports</span>':'Latest <span class="opacity-30">Stories</span>'
+ query.placeholder=i?'Prospect or school':'Story, player or team'
+ query.setAttribute('aria-label',query.placeholder)
+ query.value=state[i].q
+ sort.replaceChildren()
+ for(const o of ['Newest','Oldest',i?'Player A–Z':'Title A–Z',...(i?['Draft year']:[])])sort.add(new Option(o,o))
+ sort.value=state[i].sort
+ refreshFacets()
+ render()
+}
+const primary=()=>mode?['league','year','team']:['league','team']
+function refreshFacets(focus){
+ const host=el('Facets')
+ host.replaceChildren()
+ const s=state[mode]
+ for(const k of primary())field(s,k,host,true,key=>{refreshFacets(key);render()})
+ host.classList.toggle('sm:grid-cols-3',host.children.length===3);if(host.children.length%2)host.lastChild.classList.add('col-span-2','sm:col-span-1')
+ if(focus)host.querySelector('[name="'+focus+'"]')?.focus({preventScroll:true})
+}
+function render(){
+ const s=state[mode],rows=list(s)
+ rows.sort((a,b)=>s.sort==='Newest'?b.date-a.date:s.sort==='Oldest'?a.date-b.date:s.sort==='Draft year'?(parseInt(b.year)||0)-(parseInt(a.year)||0)||a.league.localeCompare(b.league)||a.name.localeCompare(b.name):a.name.localeCompare(b.name))
+ const active=keys(mode).filter(k=>s[k]&&!primary().includes(k))
+ el('Active').replaceChildren()
+ active.forEach(k=>{
+   const chip=make('button','mt-2 px-3 py-2 rounded-full bg-amber-400/15 text-amber-800 dark:text-amber-300 text-xs font-semibold',(k==='pub'?'Published ':'')+s[k]+'  ×')
+   chip.setAttribute('aria-label','Remove '+labels[k]+' '+s[k])
+   chip.onclick=()=>{s[k]='';refreshFacets();render()}
+   el('Active').append(chip)
+ })
+ el('Filters').querySelector('span').textContent='Filters'+(active.length?' · '+active.length:'')
+ el('Count').textContent=noun(rows.length)
+ el('Reset').hidden=!(keys(mode).some(k=>s[k])||s.q||s.sort!=='Newest')
+ el('SortText').textContent=s.sort
+ document.querySelector('[onclick="openScoutingDashboard()"]').closest('section').hidden=!(mode&&rows.some(x=>x.league==='NBA'&&x.year==='2026')&&!s.q&&!active.length)
+ const other=1-mode, n=normalize(s.q)?sets[other].filter(x=>hit(x,s.q)).length:0
+ el('Cross').hidden=!n
+ el('Cross').textContent=noun(n,other)+' in '+modes[other]+' →'
+ el('Cross').onclick=()=>{state[other]={...fresh(),q:s.q};switchTo(other)}
+ grid.className=mode?'grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-2':'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14'
+ grid.replaceChildren()
+ if(!rows.length) grid.append(make('p','col-span-full py-7 text-center text-sm opacity-70','No matches. Try a different search or reset your filters.'))
+ rows.forEach((x,i)=>{
+  const {id,a}=x
+  const b=make('button','group text-left min-w-0 '+(mode?'flex items-center gap-3 p-2.5 rounded-[22px] border border-black/5 dark:border-white/10 bg-black/[.02] dark:bg-white/[.035] hover:border-amber-400/50':'self-start '+(!i?'md:col-span-2':'')))
+  b.dataset.article=id
+  b.onclick=()=>openReader(id)
+  const frame=make('div','relative overflow-hidden bg-neutral-200 dark:bg-neutral-800 '+(mode?'shrink-0 w-16 h-[74px] rounded-[15px]':'rounded-[2.5rem] mb-5 '+(!i?'aspect-[16/9] md:aspect-[21/9]':'aspect-square')))
+  const img=make('img','w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 '+(mode?'object-top':''))
+  img.alt='';img.loading=i?'lazy':'eager';img.src=a.hero;frame.append(img)
+  const body=make('div','min-w-0 flex-1')
+  if(mode){
+   const line=make('div','flex justify-between gap-2 items-center mb-1 text-[10px] font-bold tracking-wider uppercase')
+   line.append(make('span','opacity-60',x.league+' · '+(x.year==='Unlisted'?'Class unlisted':x.year+' draft')))
+   if(x.grade)line.append(make('span','text-amber-800 dark:text-amber-300 bg-amber-400/10 px-2 py-1 rounded-lg tracking-normal','Grade · '+x.grade))
+   body.append(line)
+   body.append(make('div','text-[10px] font-extrabold uppercase tracking-[.12em] text-amber-700 dark:text-amber-400',[x.position,x.program,x.height].filter(Boolean).join('  ·  ')),
+    make('h3','text-lg font-black tracking-tight leading-tight mt-1',x.name),
+    make('div','text-[11px] opacity-60 mt-1',a.published))
+   if(x.teams.length)body.append(make('div','text-xs font-semibold mt-1',x.teams.join(' · ')))
+   b.append(frame,body)
+  }else{
+   const meta=make('div','flex flex-wrap gap-2 items-center mb-2 text-[10px] font-bold tracking-widest uppercase')
+   meta.append(make('span','text-amber-700 dark:text-amber-400 font-black',x.league+' · '+x.topic),make('span','opacity-60',a.published))
+   body.append(meta,make('h3','text-2xl font-black uppercase tracking-tighter leading-tight dark:text-white group-hover:text-amber-500 transition-colors',a.title))
+   b.append(frame,body)
+  }
+  grid.append(b)
+ })
+}
+query.oninput=()=>{state[mode].q=query.value;render()}
+sort.onchange=()=>{state[mode].sort=sort.value;render()}
+el('Reset').onclick=()=>{state[mode]=fresh();switchTo(mode)}
+let pending
+function displayFilters(focus){
+ const fields=el('Fields'),scroll=focus?fields.scrollTop:0
+ fields.replaceChildren()
+ for(const k of keys(mode))field(pending,k,fields,false,displayFilters)
+ fields.scrollTop=scroll
+ if(focus)fields.querySelector('[name="'+focus+'"]')?.focus({preventScroll:true})
+ const count=list(pending).length
+ el('Apply').textContent=count?'Show '+noun(count):'No matches'
+ el('Apply').disabled=!count
+ el('Apply').classList.toggle('opacity-50',!count)
+}
+el('Filters').onclick=()=>{
+ pending={...state[mode]}
+ el('DialogTitle').textContent=mode?'Filter scouting reports':'Filter stories'
+ displayFilters();dialog.showModal();el('Fields').scrollTop=0
+}
+el('Form').onsubmit=e=>{e.preventDefault();state[mode]=pending;dialog.close();switchTo(mode)}
+el('Cancel').onclick=()=>dialog.close()
+el('Clear').onclick=()=>{pending={...fresh(),sort:pending.sort};displayFilters()}
+switchTo(0)
+})()
+</script>
 </html>
