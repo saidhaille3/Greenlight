@@ -10316,13 +10316,81 @@ function card(cat,arr,res){
       <div style="min-width:0">
         <div class="gae-name">${esc(w.n)}</div>
         <div class="gae-team">${img(logo(w.t))}${esc(w.t)} · ${w.gp} GP · ${w.w}-${w.gp-w.w}</div>
-        <div class="gae-es"><b>${f1(w.score)}</b>Engine Score</div>
+<div class="flex items-center flex-wrap gap-2 mt-2">
+
+  <span class="text-[20px] font-black tracking-tight
+    text-black dark:text-white tabular-nums">
+    ${f1(w.score)}
+  </span>
+
+  <button
+    type="button"
+    onclick="openGreenscore()"
+    aria-haspopup="dialog"
+    aria-controls="greenscoreModal"
+    aria-label="What is Greenscore?"
+    class="group inline-flex items-center gap-1.5
+    bg-transparent border-0 p-0
+    text-emerald-600 dark:text-emerald-400
+    hover:text-emerald-500
+    active:opacity-60
+    transition-all duration-200 cursor-pointer">
+
+    <span class="text-[10px] font-black uppercase
+      tracking-[0.15em]">
+      Greenscore
+    </span>
+
+    <svg xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="w-3.5 h-3.5">
+
+      <circle cx="12" cy="12" r="9.5"/>
+      <path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8C12.7 11.6 12 12 12 13.5"/>
+      <path d="M12 17h.01"/>
+
+    </svg>
+
+    <svg xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      class="w-2.5 h-2.5 opacity-70
+      transition-transform duration-300
+      group-hover:translate-y-0.5">
+
+      <path d="m6 9 6 6 6-6"/>
+
+    </svg>
+
+  </button>
+
+</div>
       </div>
     </div>
     <div class="gae-stats gae-rise" style="animation-delay:.08s">${stat('PPG',f1(w.ppg))}${stat('RPG',f1(w.rpg))}${stat('APG',f1(w.apg))}${stat('TS%',(w.ts*100).toFixed(0))}${stat('GMSC',f1(w.gsa))}</div>
     <p class="gae-narr gae-rise" style="animation-delay:.16s">${esc(story(w,res,1))}</p>
     <div class="gae-tags">${tags(w).map(t=>`<span class="gae-tag">${t}</span>`).join('')}</div>
-    ${arr.length>1?`<div class="gae-field"><div class="gae-fh">Runner-ups</div>${arr.slice(1).map((p,i)=>`
+    ${arr.length>1?`<div class="gae-field">
+<div class="gae-fh !flex items-center justify-between w-full">
+
+  <span>Runner-Ups</span>
+
+  <span class="text-[8px] font-black uppercase
+    tracking-[0.18em]
+    text-emerald-600 dark:text-emerald-400">
+    Greenscore
+  </span>
+
+</div>${arr.slice(1).map((p,i)=>`
       <div class="gae-ri">
         <button class="gae-row" data-row>
           <span class="gae-rk">${i+2}</span>${img(hs(p.id))}
@@ -12073,7 +12141,694 @@ function goFullscreen() {
         </div>
     </div>
 </div>
+<!-- ═══════════════════════════════════════
+     GREENLIGHT • GREENSCORE GLOSSARY
+═══════════════════════════════════════ -->
 
+<dialog
+  id="greenscoreModal"
+  aria-labelledby="greenscoreTitle"
+  class="fixed inset-0
+  m-auto mb-0 sm:mb-auto
+  w-full max-w-[580px]
+  max-h-[90dvh]
+  p-0 border-0
+  bg-transparent
+  text-neutral-950 dark:text-white
+  overflow-visible
+  backdrop:bg-black/70
+  backdrop:backdrop-blur-md">
+
+  <div id="greenscorePanel"
+    class="relative flex flex-col
+    max-h-[90dvh]
+    overflow-hidden
+    rounded-t-[2.25rem] sm:rounded-[2.25rem]
+    bg-white/95 dark:bg-[#101411]/95
+    backdrop-blur-3xl
+    border border-black/10 dark:border-white/10
+    shadow-[0_30px_100px_rgba(0,0,0,0.45)]
+    translate-y-10 opacity-0
+    transition-all duration-300 ease-out
+    motion-reduce:transition-none">
+
+    <!-- Atmospheric green lighting -->
+
+    <div class="absolute inset-0 pointer-events-none
+      bg-[radial-gradient(ellipse_at_top_left,rgba(16,185,129,0.14),transparent_48%)]">
+    </div>
+
+    <!-- Mobile handle -->
+
+    <div class="relative flex justify-center pt-3 sm:hidden shrink-0">
+      <div class="w-10 h-1 rounded-full
+        bg-black/15 dark:bg-white/20">
+      </div>
+    </div>
+
+    <!-- Fixed header -->
+
+    <div class="relative shrink-0
+      px-6 sm:px-8 pt-6 pb-5
+      border-b border-black/5 dark:border-white/10">
+
+      <div class="flex items-center justify-between gap-4">
+
+        <div class="flex items-center gap-2">
+
+          <div class="w-2 h-2 rounded-full
+            bg-emerald-500
+            shadow-[0_0_12px_rgba(16,185,129,0.6)]">
+          </div>
+
+          <span class="text-[9px] font-black
+            tracking-[0.25em] uppercase
+            text-emerald-700 dark:text-emerald-400">
+
+            Greenlight Glossary
+
+          </span>
+
+        </div>
+
+        <button
+          type="button"
+          onclick="closeGreenscore()"
+          aria-label="Close glossary"
+          class="w-10 h-10 rounded-full
+          flex items-center justify-center
+          bg-black/5 dark:bg-white/10
+          hover:bg-black/10 dark:hover:bg-white/20
+          active:scale-90 transition-all">
+
+          <svg xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            class="w-5 h-5">
+
+            <path d="M6 6l12 12M18 6 6 18"/>
+
+          </svg>
+
+        </button>
+
+      </div>
+
+      <h2 id="greenscoreTitle"
+        class="text-[36px] sm:text-[46px]
+        font-black tracking-[-0.055em]
+        leading-none mt-3">
+
+        <span class="text-emerald-600 dark:text-emerald-400">Green</span>score
+
+      </h2>
+
+    </div>
+
+    <!-- Scrollable glossary -->
+
+    <div id="greenscoreScroll"
+      class="relative overflow-y-auto overscroll-contain
+      px-6 sm:px-8 py-6
+      min-h-0">
+
+      <!-- Introduction -->
+
+      <p class="text-[15px] leading-[1.8]
+        font-medium
+        text-neutral-600 dark:text-white/75">
+
+        It's the week’s ranking total, not an official NBA stat.
+        Every player in the period gets one, and the highest
+        score in each conference wins. It isn't out of 100
+        and has no maximum.
+
+      </p>
+
+      <!-- Benchmark -->
+
+      <div class="relative overflow-hidden
+        rounded-[1.5rem] mt-6 mb-8 p-5
+        bg-emerald-500/[0.07]
+        border border-emerald-500/20">
+
+        <div class="flex items-center justify-between gap-4">
+
+          <div>
+
+            <div class="text-[9px] font-black
+              uppercase tracking-[0.2em]
+              text-emerald-700 dark:text-emerald-400 mb-2">
+
+              A great week
+
+            </div>
+
+            <div class="text-[38px] font-black
+              tracking-tighter leading-none
+              text-emerald-700 dark:text-emerald-400">
+
+              30–45
+
+            </div>
+
+          </div>
+
+          <svg viewBox="0 0 100 60"
+            fill="none"
+            class="w-24 h-16 text-emerald-500"
+            aria-hidden="true">
+
+            <path d="M4 52H96"
+              stroke="currentColor"
+              stroke-opacity=".2"/>
+
+            <rect x="7" y="37" width="12" height="15"
+              rx="3" fill="currentColor" opacity=".2"/>
+
+            <rect x="26" y="29" width="12" height="23"
+              rx="3" fill="currentColor" opacity=".35"/>
+
+            <rect x="45" y="22" width="12" height="30"
+              rx="3" fill="currentColor" opacity=".5"/>
+
+            <rect x="64" y="13" width="12" height="39"
+              rx="3" fill="currentColor" opacity=".75"/>
+
+            <rect x="83" y="4" width="12" height="48"
+              rx="3" fill="currentColor"/>
+
+          </svg>
+
+        </div>
+
+        <p class="mt-4 text-[13px] leading-relaxed
+          text-neutral-600 dark:text-white/65">
+
+          A great week usually lands around 30 to 45.
+
+        </p>
+
+      </div>
+
+      <!-- Components -->
+
+      <h3 class="text-[11px] font-black
+        uppercase tracking-[0.17em] mb-2">
+
+        Here's what adds up to it
+
+      </h3>
+
+      <div class="divide-y divide-black/[0.07] dark:divide-white/[0.08]">
+
+        <!-- 01 -->
+
+        <div class="flex gap-4 py-5">
+
+          <span class="text-[11px] font-black
+            text-emerald-600 dark:text-emerald-400
+            mt-1 tabular-nums">
+
+            01
+
+          </span>
+
+          <div>
+
+            <h4 class="text-[15px] font-extrabold
+              tracking-tight mb-2">
+
+              Game Score per game
+
+            </h4>
+
+            <p class="text-[14px] leading-[1.75]
+              text-neutral-600 dark:text-white/65">
+
+              A standard all-in-one stat for a single game
+              (points, shooting, rebounds, assists, steals,
+              blocks, minus turnovers and fouls).
+              This is the biggest piece.
+
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- 02 -->
+
+        <div class="flex gap-4 py-5">
+
+          <span class="text-[11px] font-black
+            text-emerald-600 dark:text-emerald-400 mt-1">
+
+            02
+
+          </span>
+
+          <div class="flex-1">
+
+            <div class="flex items-center justify-between gap-2 mb-2">
+
+              <h4 class="text-[15px] font-extrabold tracking-tight">
+                Scoring bonus
+              </h4>
+
+              <span class="text-[10px] font-black
+                bg-black/5 dark:bg-white/[0.07]
+                px-2.5 py-1 rounded-lg">
+
+                × 0.12
+
+              </span>
+
+            </div>
+
+            <p class="text-[14px] leading-[1.75]
+              text-neutral-600 dark:text-white/65">
+
+              Points per game × 0.12.
+
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- 03 -->
+
+        <div class="flex gap-4 py-5">
+
+          <span class="text-[11px] font-black
+            text-emerald-600 dark:text-emerald-400 mt-1">
+
+            03
+
+          </span>
+
+          <div class="flex-1">
+
+            <div class="flex items-center justify-between gap-2 mb-2">
+
+              <h4 class="text-[15px] font-extrabold tracking-tight">
+                Efficiency bonus
+              </h4>
+
+              <span class="text-[10px] font-black
+                bg-black/5 dark:bg-white/[0.07]
+                px-2.5 py-1 rounded-lg">
+
+                ±6
+
+              </span>
+
+            </div>
+
+            <p class="text-[14px] leading-[1.75]
+              text-neutral-600 dark:text-white/65">
+
+              Rewards true shooting above a typical 57.5%,
+              worth up to ±6. It's scaled down for players
+              scoring under 18 a game.
+
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- 04 -->
+
+        <div class="flex gap-4 py-5">
+
+          <span class="text-[11px] font-black
+            text-emerald-600 dark:text-emerald-400 mt-1">
+
+            04
+
+          </span>
+
+          <div class="flex-1">
+
+            <div class="flex items-center justify-between gap-2 mb-2">
+
+              <h4 class="text-[15px] font-extrabold tracking-tight">
+                Winning
+              </h4>
+
+              <span class="text-[10px] font-black
+                bg-emerald-500/10
+                text-emerald-700 dark:text-emerald-400
+                px-2.5 py-1 rounded-lg">
+
+                +4.5
+
+              </span>
+
+            </div>
+
+            <p class="text-[14px] leading-[1.75]
+              text-neutral-600 dark:text-white/65">
+
+              Up to +4.5 if his team won every game he played.
+
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- 05 -->
+
+        <div class="flex gap-4 py-5">
+
+          <span class="text-[11px] font-black
+            text-emerald-600 dark:text-emerald-400 mt-1">
+
+            05
+
+          </span>
+
+          <div class="flex-1">
+
+            <div class="flex items-center justify-between gap-2 mb-2">
+
+              <h4 class="text-[15px] font-extrabold tracking-tight">
+                Plus/minus
+              </h4>
+
+              <span class="text-[10px] font-black
+                bg-black/5 dark:bg-white/[0.07]
+                px-2.5 py-1 rounded-lg">
+
+                ±3
+
+              </span>
+
+            </div>
+
+            <p class="text-[14px] leading-[1.75]
+              text-neutral-600 dark:text-white/65">
+
+              Average +/- × 0.15, capped at ±3.
+
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- 06 -->
+
+        <div class="flex gap-4 py-5">
+
+          <span class="text-[11px] font-black
+            text-emerald-600 dark:text-emerald-400 mt-1">
+
+            06
+
+          </span>
+
+          <div class="flex-1">
+
+            <div class="flex items-center justify-between gap-2 mb-2">
+
+              <h4 class="text-[15px] font-extrabold tracking-tight">
+                Headlines
+              </h4>
+
+              <span class="text-[10px] font-black
+                bg-emerald-500/10
+                text-emerald-700 dark:text-emerald-400
+                px-2.5 py-1 rounded-lg">
+
+                +3.5
+
+              </span>
+
+            </div>
+
+            <p class="text-[14px] leading-[1.75]
+              text-neutral-600 dark:text-white/65">
+
+              +0.7 for each ESPN story about him, up to +3.5.
+
+            </p>
+
+          </div>
+
+        </div>
+
+        <!-- 07 -->
+
+        <div class="flex gap-4 py-5">
+
+          <span class="text-[11px] font-black
+            text-emerald-600 dark:text-emerald-400 mt-1">
+
+            07
+
+          </span>
+
+          <div class="flex-1">
+
+            <div class="flex items-center justify-between gap-2 mb-2">
+
+              <h4 class="text-[15px] font-extrabold tracking-tight">
+                Big games
+              </h4>
+
+              <span class="text-[10px] font-black
+                bg-emerald-500/10
+                text-emerald-700 dark:text-emerald-400
+                px-2.5 py-1 rounded-lg">
+
+                +4
+
+              </span>
+
+            </div>
+
+            <p class="text-[14px] leading-[1.75]
+              text-neutral-600 dark:text-white/65">
+
+              +1.25 per triple-double, +1.5 for a 40-point game
+              and +1.5 more for 50.
+              This bonus maxes out at +4.
+
+            </p>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Games played -->
+
+      <div class="rounded-[1.5rem] p-5 mt-5
+        bg-black/[0.035] dark:bg-white/[0.045]
+        border border-black/5 dark:border-white/[0.08]">
+
+        <div class="flex items-center gap-2 mb-4">
+
+          <svg viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="w-5 h-5 text-emerald-500">
+
+            <rect x="3" y="5" width="18" height="16"
+              rx="3"/>
+
+            <path d="M7 3v4M17 3v4M3 11h18"/>
+
+          </svg>
+
+          <h4 class="text-[15px] font-extrabold tracking-tight">
+            Games-played factor
+          </h4>
+
+        </div>
+
+        <p class="text-[14px] leading-[1.8]
+          text-neutral-600 dark:text-white/70">
+
+          The total is then multiplied by a
+          <strong>games-played factor</strong>.
+          A player who played fewer games than the leaders
+          gets scaled down a bit. That's likely why Giannis
+          landed at 40.8 even though his parts add up higher:
+          he played 3 games, and if others played 4, his
+          total was multiplied by about 0.87.
+
+        </p>
+
+      </div>
+
+      <!-- Gold bar explanation -->
+
+      <div class="mt-7 mb-3">
+
+        <div class="flex items-center gap-3 mb-4">
+
+          <div class="flex-1 h-1.5 rounded-full
+            bg-black/10 dark:bg-white/10 overflow-hidden">
+
+            <div class="w-[78%] h-full rounded-full
+              bg-gradient-to-r from-amber-600
+              via-amber-400 to-yellow-300">
+            </div>
+
+          </div>
+
+          <span class="text-xs font-black
+            text-amber-600 dark:text-amber-400">
+
+            78%
+
+          </span>
+
+        </div>
+
+        <p class="text-[14px] leading-[1.8]
+          text-neutral-600 dark:text-white/70">
+
+          For the 2nd to 5th place players, the gold bar
+          shows each one's score as a share of the winner's.
+
+        </p>
+
+      </div>
+
+    </div>
+
+    <!-- Fixed bottom action -->
+
+    <div class="shrink-0 px-6 pt-4
+      pb-[max(20px,env(safe-area-inset-bottom))]
+      border-t border-black/5 dark:border-white/10">
+
+      <button
+        type="button"
+        onclick="closeGreenscore()"
+        class="w-full py-4 rounded-2xl
+        bg-emerald-500 hover:bg-emerald-400
+        active:scale-[0.98]
+        transition-all duration-200
+        text-black font-black text-[11px]
+        uppercase tracking-[0.2em]">
+
+        Got it
+
+      </button>
+
+    </div>
+
+  </div>
+
+</dialog>
+<script>
+(() => {
+
+  const modal = document.getElementById('greenscoreModal');
+  const panel = document.getElementById('greenscorePanel');
+  const scroll = document.getElementById('greenscoreScroll');
+
+  let previousOverflow = '';
+  let closing = false;
+
+  window.openGreenscore = function(){
+
+    if(modal.open || closing) return;
+
+    previousOverflow = document.body.style.overflow;
+
+    document.body.style.overflow = 'hidden';
+
+    modal.showModal();
+
+    scroll.scrollTop = 0;
+
+    requestAnimationFrame(() => {
+
+      requestAnimationFrame(() => {
+
+        if (!modal.open || closing) return;
+
+        panel.classList.remove(
+          'translate-y-10',
+          'opacity-0'
+        );
+
+        panel.classList.add(
+          'translate-y-0',
+          'opacity-100'
+        );
+
+      });
+
+    });
+
+  };
+
+  window.closeGreenscore = function(){
+
+    if(!modal.open || closing) return;
+
+    closing = true;
+
+    panel.classList.remove(
+      'translate-y-0',
+      'opacity-100'
+    );
+
+    panel.classList.add(
+      'translate-y-10',
+      'opacity-0'
+    );
+
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    setTimeout(() => {
+
+      modal.close();
+
+      document.body.style.overflow = previousOverflow;
+
+      closing = false;
+
+    }, reducedMotion ? 0 : 300);
+
+  };
+
+  modal.addEventListener('click', e => {
+
+    if(e.target === modal){
+      closeGreenscore();
+    }
+
+  });
+
+  modal.addEventListener('cancel', e => {
+
+    e.preventDefault();
+
+    closeGreenscore();
+
+  });
+
+})();
+</script>
 </body>
 <div id="userProfileExpanded" class="fixed inset-0 z-[1000] hidden items-center justify-center p-4 backdrop-blur-md">
     <div class="absolute inset-0 bg-black/60" onclick="closeProfile()"></div>
