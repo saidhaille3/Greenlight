@@ -7,41 +7,25 @@ const admin = require('firebase-admin');
 
 // --- INIT ---
 const app = express();
-
-app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', '*');
-  res.header('Access-Control-Allow-Headers', 'Content-Type');
-  res.header('Access-Control-Allow-Methods', 'GET,POST,DELETE,OPTIONS');
-  if (req.method === 'OPTIONS') return res.sendStatus(200);
-  next();
-});
-
 app.use(express.json());
-app.use(express.static('../'));
-
-
+if (process.env.RENDER==='true') app.set('trust proxy',1);
+app.use('/backend', (req,res)=>res.sendStatus(404));
+app.use(express.static(require('node:path').resolve(__dirname,'..')));
 
 const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
 // --- RESEND ---
-const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
+const resend = new Resend(process.env.RESEND_API_KEY);
 
-
-// --- FIREBASE ADMIN ---
-let db = null;
-if (process.env.FIREBASE_PROJECT_ID) {
-  if (!admin.apps.length) {
-    admin.initializeApp({
-      credential: admin.credential.cert({
-        projectId: process.env.FIREBASE_PROJECT_ID,
-        clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
-        privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
-      }),
-    });
-  }
-  db = admin.firestore();
+if (!admin.apps.length) {
+  const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+  admin.initializeApp({
+    credential: admin.credential.cert(serviceAccount),
+  });
 }
+
+const db = admin.firestore();
 
 // --- LIVEKIT ---
 const LIVEKIT_API_KEY = process.env.LIVEKIT_API_KEY;
@@ -50,11 +34,10 @@ const LIVEKIT_URL = process.env.LIVEKIT_URL;
 
 // --- MUX ---
 const Mux = require('@mux/mux-node');
-const mux = process.env.MUX_TOKEN_ID ? new Mux({
+const mux = new Mux({
   tokenId: process.env.MUX_TOKEN_ID,
   tokenSecret: process.env.MUX_TOKEN_SECRET,
-}) : null;
-
+});
 const LIVE_STREAM_ID = process.env.MUX_LIVE_STREAM_ID;
 
 // --- STATE ---
@@ -99,7 +82,7 @@ app.post('/api/chat', (req, res) => {
 app.post('/api/send-newsletter', async (req, res) => {
   const { title, tag, summary, articleId, heroImage, secretKey } = req.body;
 
-  if (secretKey !== process.env.NEWSLETTER_SECRET) {
+  if (!process.env.NEWSLETTER_SECRET || secretKey !== process.env.NEWSLETTER_SECRET) {
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
@@ -260,6 +243,174 @@ app.delete('/api/recording', (req, res) => {
   res.json({ ok: true, message: 'Recording cleared' });
 });
 
+// Daily huddles. The provider key never leaves this process.
+const {randomUUID,createHmac} = require('node:crypto');
+const huddles = express.Router();
+app.use('/api/huddles',huddles);
+const key = process.env.DAILY_API_KEY?.trim();
+const live = db.collection('greenlightHuddlesV1');
+const origins = new Set(['https://glsnetwork.com','https://www.glsnetwork.com',process.env.RENDER_EXTERNAL_URL,process.env.HUDDLE_ORIGIN].filter(Boolean));
+const fail=(status,message)=>Object.assign(new Error(message),{status,display:message});
+const limited=new Map();
+function limit(k,n){
+  let bucket=limited.get(k);
+  if(!bucket||bucket.until<=Date.now())limited.set(k,bucket={count:0,until:Date.now()+60000});
+  if(++bucket.count>n) throw fail(429,'Please wait a minute before trying again.');
+}
+setInterval(()=>{for(const [id,b] of limited)if(b.until<=Date.now())limited.delete(id)},60000).unref();
+const protect=(fn)=>async(req,res,next)=>{
+ try{await fn(req,res,next)}catch(e){
+  if(!e.display)console.error('Huddle operation failed',e.code||e.name);
+  res.status(e.display?e.status:503).json({error:e.display||'Huddles are temporarily unavailable. Try again shortly.'});
+ }
+};
+huddles.use(protect(async(req,res,next)=>{
+ const origin=req.get('origin');
+ if(origin&&!origins.has(origin))throw fail(403,'Use the Greenlight website to join.');
+ if(origin)res.set('Access-Control-Allow-Origin',origin).vary('Origin');
+ res.set({'Cache-Control':'no-store','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Methods':'GET, POST, OPTIONS'});
+ if(req.method==='OPTIONS')return res.sendStatus(204);
+ if(!key)throw fail(503,'Hosting has not been configured yet.');
+ if(req.method==='POST'){
+  if(!req.is('application/json'))throw fail(415,'JSON required');
+  limit('ip:'+req.ip,90);
+ }
+ if(req.get('authorization')){
+  try{
+   const token=await admin.auth().verifyIdToken(req.get('authorization').replace(/^Bearer /,''));
+   if(token.aud!=='greenlight-a8e86'||token.firebase?.sign_in_provider==='anonymous')throw Error();
+   req.uid=token.uid;
+  }catch{throw fail(401,'Sign in again with your Greenlight account.')}
+ }
+ next();
+}));
+async function daily(path,data){
+ const response=await fetch('https://api.daily.co/v1/'+path,{
+  method:'POST',signal:AbortSignal.timeout(12000),
+  headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(data)
+ });
+ if(!response.ok){
+  console.error('Daily',path.split('/')[0],response.status);
+  throw fail(502,'Audio service unavailable. Please try again.');
+ }
+ return response.json();
+}
+const clean=(v,max)=>typeof v==='string'?v.trim().slice(0,max):'';
+const mac=s=>createHmac('sha256',key).update(s).digest('hex');
+const sign=r=>mac(JSON.stringify([r.id,r.owner,r.name,r.topic,r.createdBy,r.category,r.scheduledFor,r.startedAt,r.expires,r.recording,r.domain]));
+function valid(r){return r&&r.sig===sign(r)&&r.expires>Date.now()}
+const save=(ref,r)=>ref.set({...r,sig:sign(r)});
+const roomName=r=>'gl-'+r.id;
+const roomURL=r=>'https://'+r.domain+'.daily.co/'+roomName(r);
+function visible(r,uid){
+ return {docId:r.id,name:r.name,topic:r.topic,category:r.category,live:!!r.startedAt,startedAt:r.startedAt,
+  createdBy:r.currentHost?.name||r.createdBy,hostPhoto:r.currentHost?.photo||"",scheduledFor:r.scheduledFor,recording:r.recording,mine:uid===r.owner,
+  speakers:[r.createdBy],listeners:[],count:r.count||1};
+}
+async function publish(r){
+ const now=Date.now(), expires=now+4*3600000;
+ const room=await daily('rooms',{name:roomName(r),privacy:'private',properties:{
+  exp:Math.floor(expires/1000),eject_at_room_exp:true,sfu_switchover:0,enable_knocking:false,enable_screenshare:false,
+  start_video_off:true,enable_chat:false,...(r.recording?{enable_recording:'cloud'}:{})
+ }});
+ const host=new URL(room.url).hostname;
+ if(!/^[a-z0-9-]+\.daily\.co$/.test(host))throw Error('Invalid room domain');
+ return {...r,domain:host.split('.')[0],startedAt:now,scheduledFor:null,expires};
+}
+let cache=null;
+huddles.get('/',protect(async(req,res)=>{
+ if(!cache||cache.until<Date.now()){
+  const snap=await live.where('expires','>',Date.now()).get();
+  const rows=snap.docs.map(d=>d.data()).filter(valid);
+  const hosts=new Map();
+  for(const r of rows)if(!hosts.has(r.owner))hosts.set(r.owner,member(r.owner).catch(()=>null));
+  await Promise.all(rows.map(async r=>{r.currentHost=await hosts.get(r.owner)}));
+  cache={until:Date.now()+15000,rows};
+ }
+ res.json({rooms:cache.rows.filter(valid).map(r=>visible(r,req.uid)),recording:process.env.HUDDLE_RECORDING==='true'});
+}));
+// Only public display fields are returned. Never put private profile documents in the lobby.
+async function member(uid){
+ if(!uid)throw fail(401,'Sign in to Greenlight.');
+ const profile=(await db.collection('users').doc(uid).get()).data();
+ const name=clean(profile?.username,32).replace(/[<>&"']/g,'');
+ if(!name)throw fail(403,'Complete your Greenlight profile first.');
+ const src=String(profile.profilePic||'');
+ const allowed=src.length<=49000&&(/^data:image\/jpeg;base64,[a-z0-9+/=]+$/i.test(src)||src.startsWith('https://firebasestorage.googleapis.com/v0/b/greenlight-a8e86.firebasestorage.app/o/avatars%2F'+uid+'?'));
+ return {uid,name,photo:allowed?src:''};
+}
+huddles.post('/',protect(async(req,res)=>{
+ if(!req.uid)throw fail(401,'Please sign in to host.');
+ limit('create:'+req.uid,3);
+ const b=req.body, name=clean(b.name,60), createdBy=(await member(req.uid)).name, category=b.category;
+ if(!name||!createdBy||!['general','nba','nfl','mlb','soccer','nhl','ufc','fantasy'].includes(category))throw fail(400,'Check your title, name and category.');
+ const when=b.scheduledFor??null, now=Date.now();
+ if(when!==null&&(!Number.isSafeInteger(when)||when<=now||when>now+90*86400000))throw fail(400,'Choose a time within the next 90 days.');
+ const id=randomUUID(),ref=live.doc(id);
+ let r={id,owner:req.uid,name,createdBy,topic:clean(b.topic,500),category,scheduledFor:when,startedAt:null,
+   recording:b.recording===true&&process.env.HUDDLE_RECORDING==='true',expires:(when||now)+4*3600000};
+ if(!when)r=await publish(r);
+ await save(ref,r);cache=null;
+ res.json(visible(r,req.uid));
+}));
+huddles.post('/:id/:action',protect(async(req,res)=>{
+ const {id,action}=req.params;
+ if(!/^[a-f0-9-]{36}$/.test(id))throw fail(404,'Invalid huddle.');
+ const ref=live.doc(id),snap=await ref.get();
+ let r=snap.data();
+ if(!valid(r)||r.id!==id)throw fail(404,'This huddle has ended.');
+ const host=req.uid===r.owner;
+ if(!req.uid)throw fail(401,'Sign in to Greenlight.');
+ if(action==='faces'){
+  const ids=[...new Set(Array.isArray(req.body.ids)?req.body.ids:[])];
+  if(!ids.length||ids.length>24||!ids.every(v=>typeof v==='string'&&/^[a-f0-9-]{36}$/.test(v)))throw fail(400,'Invalid participants');
+  const snaps=await db.getAll(...ids.map(v=>ref.collection('faces').doc(v)));
+  const faces={};
+  for(const doc of snaps){
+   const data=doc.data();
+   if(data&&data.signature===mac(JSON.stringify([id,doc.id,data.uid,data.name,data.photo])))faces[doc.id]={uid:data.uid,name:data.name,photo:data.photo};
+  }
+  return res.json({faces});
+ }
+ if(action!=='join'&&!host)throw fail(403,'Only the host can do that.');
+ if(action==='end'){
+  if(r.startedAt)await daily('rooms/'+roomName(r),{properties:{exp:Math.floor(Date.now()/1000)+5,eject_at_room_exp:true}});
+  await ref.delete();cache=null;
+  db.recursiveDelete(ref.collection('faces')).catch(()=>console.warn('Avatar cleanup pending'));return res.json({ok:true});
+ }
+ if(action==='start'){
+  if(!r.startedAt){
+   limit('start:'+req.uid,4);
+   r=await publish(r);
+   await ref.update({...r,sig:sign(r)},{lastUpdateTime:snap.updateTime});cache=null;
+  }
+  return res.json(visible(r,req.uid));
+ }
+ if(!r.startedAt)throw fail(409,'The host has not started this huddle yet.');
+ if(action==='count'){
+  const count=req.body.count;
+  if(!Number.isInteger(count)||count<1||count>100000)throw fail(400,'Invalid count');
+  if(count!==r.count)await ref.update({count});
+  return res.json({ok:true});
+ }
+ if(action!=='join')throw fail(404,'Unknown action');
+ const face=await member(req.uid);
+ const userName=face.name,participantId=randomUUID();
+ if(!userName)throw fail(400,'Enter a display name.');
+ const {token}=await daily('meeting-tokens',{properties:{
+  room_name:roomName(r),exp:Math.min(Math.floor(r.expires/1000),Math.floor(Date.now()/1000)+300),
+  is_owner:host,user_name:userName,user_id:participantId,start_video_off:true,start_audio_off:!host,
+  enable_screenshare:false,permissions:{canSend:host?['audio']:false,canAdmin:host}
+ }});
+ if(!token)throw Error('Missing join token');
+ if(req.uid)await ref.collection('faces').doc(participantId).set({
+  ...face,expiresAt:new Date(r.expires),signature:mac(JSON.stringify([id,participantId,face.uid,face.name,face.photo]))
+ });
+ res.json({room:visible(r,req.uid),token,url:roomURL(r),face,participantId});
+}));
+
+// Earlier LiveKit routes are separate from Daily rooms.
+app.use('/api/spaces', (req,res,next)=>process.env.ENABLE_LEGACY_SPACES==='true'?next():res.sendStatus(410));
 // --- SPACES ---
 app.get('/api/spaces', (req, res) => {
   const list = Object.values(spaces).map(s => ({
