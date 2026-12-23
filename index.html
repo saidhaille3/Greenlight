@@ -441,7 +441,7 @@ filter: invert(1) brightness(2);
             </svg>
         </button>
 
-<div class="md:mr-3 relative group cursor-pointer" onclick="handleUserIconClick()">
+<div id="glAccount" class="md:mr-3 relative group cursor-pointer" role="button" tabindex="0" aria-label="My dashboard" onclick="handleUserIconClick()">
     <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-amber-500 to-yellow-200 p-[2px] transition-all duration-300">
         <div class="w-full h-full rounded-full bg-white dark:bg-neutral-900 flex items-center justify-center overflow-hidden">
             <i class="fa-solid fa-user text-xs text-black dark:text-white opacity-80"></i>
@@ -466,74 +466,6 @@ filter: invert(1) brightness(2);
         </button>
     </div>
 </nav>
-<div id="userDashboard" class="fixed inset-y-0 right-0 w-[320px] bg-white/95 dark:bg-[#0a0a0a]/95 backdrop-blur-2xl z-[70] transform translate-x-full transition-transform duration-500 ease-in-out shadow-[-20px_0_80px_rgba(0,0,0,0.2)] border-l border-gray-200 dark:border-white/5 h-full overflow-y-auto no-scrollbar">
-    <div class="p-8 flex justify-between items-center border-b border-gray-100 dark:border-white/5">
-        <button onclick="toggleUserDashboard()" class="text-2xl text-black dark:text-white opacity-40 hover:opacity-100 transition-opacity">&times;</button>
-    </div>
-
-
-        <div class="relative inline-block mb-4">
-      <div class="relative inline-block mb-4">
-    <div class="w-20 h-20 rounded-3xl bg-gradient-to-tr from-amber-500 to-yellow-200 p-[3px] mx-auto hover:rotate-0 transition-transform duration-500">
-        <div id="dashAvatarWrap" class="w-full h-full rounded-[1.25rem] bg-white dark:bg-neutral-900 overflow-hidden flex items-center justify-center cursor-pointer relative group"
-             onclick="document.getElementById('pfpUploadInput').click()">
-            <img id="dashAvatarImg" src="" alt="" class="w-full h-full object-cover hidden">
-            <i id="dashAvatarIcon" class="fa-solid fa-user text-3xl text-black dark:text-white"></i>
-            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity rounded-[1.25rem]">
-                <i class="fa-solid fa-camera text-white text-lg"></i>
-            </div>
-        </div>
-    </div>
-    <span class="absolute -top-2 -right-2 bg-red-600 text-white text-[8px] font-black px-2 py-1 rounded-full uppercase tracking-widest shadow-lg">Elite</span>
-    <input type="file" id="pfpUploadInput" accept="image/*" class="hidden" onchange="uploadProfilePic(this)">
-</div>
-
-        <h3 id="userDisplayName" class="text-2xl font-black uppercase tracking-tighter dark:text-white">User_293</h3>
-    </div>
-<div class="px-8 mb-6 border-t border-gray-100 dark:border-white/5 pt-6">
-    <p class="text-[9px] font-black uppercase tracking-widest opacity-40 mb-4 dark:text-white">Chat Appearance</p>
-    <div class="space-y-4">
-        <div class="flex items-center justify-between">
-            <span class="text-xs font-bold dark:text-white">Name Color</span>
-            <input type="color" id="nameColorPicker" class="w-8 h-8 rounded-lg bg-transparent border-none cursor-pointer" value="#fbbf24">
-        </div>
-        <button id="updateColorsBtn" onclick="saveChatColors()" class="w-full py-2 bg-black dark:bg-white text-white dark:text-black text-[8px] font-black uppercase tracking-widest rounded-lg hover:bg-green-600 transition-all flex items-center justify-center gap-2">
-            <span id="btnText">Save Color</span>
-        </button>
-    </div>
-</div>
-
-
-    <div class="px-8 mb-8">
-    <button class="hidden w-full py-4 bg-gradient-to-r from-amber-500 to-yellow-400 text-black font-black uppercase text-[10px] tracking-[0.2em] rounded-2xl shadow-lg shadow-amber-500/20 hover:scale-[1.02] active:scale-95 transition-all">
-        Join Elite Membership
-    </button>
-</div>
-
-
-    <div class="px-6 space-y-2">
-        <a href="#" class="flex items-center gap-4 p-4 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/5 transition-all group">
-            <i class="fa-solid fa-bolt-lightning text-amber-500"></i>
-            <span class="text-sm font-bold dark:text-white">Faves</span>
-        </a>
-        <a href="#" class="flex items-center gap-4 p-4 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/5 transition-all group">
-            <i class="fa-solid fa-bookmark text-gray-400"></i>
-            <span class="text-sm font-bold dark:text-white">Saved Highlights</span>
-        </a>
-        <a href="#" class="flex items-center gap-4 p-4 rounded-2xl hover:bg-gray-50 dark:hover:bg-white/5 transition-all group">
-            <i class="fa-solid fa-shield-halved text-gray-400"></i>
-            <span class="text-sm font-bold dark:text-white">Privacy Settings</span>
-        </a>
-        
-        <div class="pt-4 mt-4 border-t border-gray-100 dark:border-white/5 px-2">
-            <button onclick="handleLogout()" class="w-full bg-black dark:bg-white text-white dark:text-black py-4 rounded-2xl text-[10px] font-black uppercase tracking-[0.2em] shadow-xl hover:bg-red-600 dark:hover:bg-red-600 dark:hover:text-white transition-all active:scale-95">
-                Sign Out
-            </button>
-        </div>
-    </div>
-</div>
-
-
 <!-- Sidebar --><div id="sidebar" class="fixed inset-y-0 right-0 w-[300px] bg-white/90 dark:bg-neutral-900/95 backdrop-blur-2xl z-[60] transform translate-x-full transition-transform duration-500 ease-in-out shadow-[-20px_0_50px_rgba(0,0,0,0.1)] border-l border-gray-200 dark:border-white/10">
     <div class="flex justify-between items-center p-8 border-b border-gray-100 dark:border-white/10">
         <button onclick="toggleSidebar()" class="text-2xl text-black dark:text-white hover:rotate-90 transition-transform duration-300">&times;</button>
@@ -580,7 +512,7 @@ filter: invert(1) brightness(2);
 
 
 <div class="mt-16 z-40 overflow-x-auto whitespace-nowrap py-5 px-4 bg-white/70 dark:bg-black/70 backdrop-blur-xl border-b border-gray-200/50 dark:border-white/10 no-scrollbar shadow-sm" >
-        <div id="scoreScroller" class="inline-flex space-x-4">
+    <div id="scoreScroller" class="inline-flex space-x-4">
         
         <div class="min-w-[240px] bg-white dark:bg-neutral-900 border border-gray-200/60 dark:border-white/10 rounded-2xl p-4 shadow-sm hover:shadow-md transition-all">
             <div class="flex items-center justify-between mb-4">
@@ -702,6 +634,7 @@ filter: invert(1) brightness(2);
         </div>
         
     </div>
+    
     
 </div>
 <style>
@@ -10389,7 +10322,8 @@ function card(cat,arr,res){
     Greenscore
   </span>
 
-</div>${arr.slice(1).map((p,i)=>`
+</div>
+    ${arr.slice(1).map((p,i)=>`
       <div class="gae-ri">
         <button class="gae-row" data-row>
           <span class="gae-rk">${i+2}</span>${img(hs(p.id))}
@@ -11213,20 +11147,6 @@ window.addEventListener('DOMContentLoaded', checkStreamStatus);
 
 
 
-// Toggle User Dashboard
-function toggleUserDashboard() {
-window.toggleUserDashboard = () => {
-    const dashboard = document.getElementById('userDashboard');
-    dashboard.classList.toggle('translate-x-full');
-};
-
-
-
-}
-
-
-
-
     // Dark mode toggle with fire effect
     function toggleDarkMode() {
         const html = document.documentElement;
@@ -11681,124 +11601,15 @@ function closeGameModal() {
 loadGames();
 setInterval(loadGames, 30000); // 30s refresh is better for live data
 </script>
-<button onclick="toggleChat()" class="fixed bottom-6 right-6 z-[100] w-10 h-10 bg-green-600 rounded-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all group">
-    <i class="fa-solid fa-comments text-white text-xl group-hover:rotate-12 transition-transform"></i>
-    
-    <span id="dm-notification-badge" class="absolute -top-1 -right-1 w-4 h-4 bg-red-600 border-2 border-white dark:border-black rounded-full animate-pulse hidden"></span>
-</button>
 
-
-<div id="chatWindow" class="fixed z-[100] flex flex-col greenlight-glass transition-all duration-500 ease-in-out opacity-0 pointer-events-none
-
-     /* Mobile/Vertical Baseline Layout */
-     bottom-24 right-6 w-[calc(100vw-3rem)] sm:w-[360px] h-[520px] rounded-[2.5rem] translate-y-[120%]
-     /* Wide Screens & Landscape Overrides: Prevents vertical blowing out */
-     md:inset-auto md:top-1/2 md:left-1/2 md:-translate-x-1/2 md:-translate-y-1/2 
-     md:w-[90vw] md:max-w-[540px] md:h-[80vh] md:max-h-[580px] md:rounded-[2.5rem]
-     md:scale-95 [&.active-chat]:md:scale-100 [&.active-chat]:md:-translate-y-1/2">
-    
-    <div class="p-5 pb-4 border-b border-green-500/10 flex items-center justify-between bg-white/10 dark:bg-black/10 flex-shrink-0">
-        <div>
-            <h3 class="text-base font-black uppercase tracking-tighter dark:text-white md:text-xl">Greenlight Lounge</h3>
-            <div class="flex items-center gap-1.5 mt-0.5">
-                <span class="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse"></span>
-                <span id="online-user-count" class="text-[9px] font-bold opacity-50 uppercase dark:text-white">0 Online</span>
-            </div>
-        </div>
-        <button onclick="toggleChat()" class="w-8 h-8 flex items-center justify-center rounded-full bg-black/5 dark:bg-white/5 dark:hover:bg-white/10 transition-colors">
-            <i class="fa-solid fa-xmark text-black dark:text-white opacity-60 text-xs md:text-sm"></i>
-        </button>
-    </div>
-
-    <div class="flex p-3.5 gap-2 overflow-x-auto no-scrollbar border-b border-green-500/10 items-center min-h-[56px] flex-shrink-0">
-        <button class="flex-shrink-0 px-5 py-1.5 rounded-full bg-green-600 text-white text-[10px] font-black uppercase tracking-widest shadow-md shadow-green-500/20 whitespace-nowrap">
-            Lobby
-        </button>
-        <button class="flex-shrink-0 px-5 py-1.5 rounded-full hover:bg-green-500/10 text-[10px] font-black uppercase tracking-widest text-black/40 dark:text-white/40 border border-transparent hover:border-green-500/20 transition-all whitespace-nowrap">
-            NBA
-        </button>
-        <button class="flex-shrink-0 px-5 py-1.5 rounded-full hover:bg-green-500/10 text-[10px] font-black uppercase tracking-widest text-black/40 dark:text-white/40 border border-transparent hover:border-green-500/20 transition-all whitespace-nowrap">
-            NFL
-        </button>
-    </div>
-<div id="message-container" class="flex-grow overflow-y-auto p-4 space-y-3 no-scrollbar min-h-0">
-</div>
-
-<div id="chat-locked-overlay" class="absolute inset-0 z-50 hidden flex-col items-center justify-center rounded-[2.5rem]"
-  style="
-    background: rgba(255,255,255,0.08);
-    backdrop-filter: blur(18px) saturate(180%);
-    -webkit-backdrop-filter: blur(18px) saturate(180%);
-  ">
-  
-  <!-- Noise texture for depth -->
-  <div class="absolute inset-0 rounded-[2.5rem] pointer-events-none" style="background-image:url('data:image/svg+xml,%3Csvg viewBox=%220 0 200 200%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter id=%22n%22%3E%3CfeTurbulence type=%22fractalNoise%22 baseFrequency=%220.85%22 numOctaves=%223%22 stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect width=%22100%25%22 height=%22100%25%22 filter=%22url(%23n)%22/%3E%3C/svg%3E');background-size:120px;opacity:0.04;"></div>
-
-  <!-- Lock icon glow -->
-  <div class="relative mb-5">
-    <div class="w-16 h-16 rounded-2xl flex items-center justify-center"
-      style="background:linear-gradient(135deg,rgba(16,185,129,0.25),rgba(212,175,55,0.15));border:1px solid rgba(16,185,129,0.3);box-shadow:0 0 40px rgba(16,185,129,0.2),inset 0 1px 0 rgba(255,255,255,0.15);">
-      <i class="fa-solid fa-lock text-2xl text-emerald-400"></i>
-    </div>
-    <!-- Pulse ring -->
-    <div class="absolute inset-0 rounded-2xl animate-ping" style="background:rgba(16,185,129,0.08);"></div>
-  </div>
-
-  <h4 class="text-white font-black uppercase tracking-tighter text-lg mb-2" style="text-shadow:0 2px 12px rgba(0,0,0,0.4);">Greenlight Lounge</h4>
-  <p class="text-white/50 text-[10px] font-bold uppercase tracking-[0.2em] mb-6 text-center px-6 leading-relaxed">Sign in to join<br/>the live conversation</p>
-
-  <a href="login.html"
-    class="px-8 py-3.5 rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] transition-all active:scale-95"
-    style="background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 8px 24px rgba(16,185,129,0.35),inset 0 1px 0 rgba(255,255,255,0.2);">
-    Sign In
-  </a>
-
-  <a href="login.html" class="mt-3 text-[9px] font-black uppercase tracking-widest text-white/25 hover:text-white/60 transition-colors">
-    Create Account
-  </a>
-</div>
-
-
-    <div class="p-4 bg-white/20 dark:bg-black/20 backdrop-blur-md rounded-b-[2.5rem] border-t border-green-500/10 flex-shrink-0">
-        <div class="relative w-full flex items-center">
-            <input id="chat-input" type="text" placeholder="Type a message..." 
-                   class="w-full bg-white/60 dark:bg-neutral-900/40 border border-green-500/10 dark:border-white/10 rounded-xl py-3 pl-4 pr-12 text-xs font-medium outline-none focus:border-green-500 focus:ring-4 focus:ring-green-500/10 transition-all dark:text-white placeholder-black/30 dark:placeholder-white/30">
-            <button id="send-btn" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center text-green-600 hover:scale-110 active:scale-90 transition-transform z-10">
-                <i class="fa-solid fa-paper-plane text-xs"></i>
-            </button>
-        </div>
-    </div>
-</div>
+<button id="glLaunch" aria-label="Greenlight Lounge" onclick="toggleChat()" class="fixed bottom-6 right-6 z-[100] w-12 h-12 bg-emerald-600 text-white rounded-2xl shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition">
+<svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M8 10h8m-8 4h5M4 20l.8-4A9 9 0 1 1 8 20Z"/></svg>
+<span id="glBadge" hidden class="absolute -top-1 -right-1 text-[10px] font-bold rounded-full px-1.5 py-0.5 bg-red-600 ring-2 ring-white dark:ring-black"></span></button>
+<dialog id="glPanel" aria-label="Greenlight" class="fixed inset-0 m-auto w-full max-w-[100vw] sm:max-w-[450px] h-[100dvh] max-h-full sm:h-[740px] sm:max-h-[94dvh] sm:rounded-[28px] bg-white dark:bg-[#101112] dark:text-white text-neutral-950 backdrop:bg-black/50 backdrop:backdrop-blur-sm shadow-2xl border border-black/10 dark:border-white/10 outline-none overflow-hidden text-left">
+<div id="glView" class="h-full flex flex-col"></div>
+<div id="glNote" role="status" class="absolute bottom-24 left-4 right-4 rounded-xl p-3 text-sm bg-neutral-900 text-white shadow-xl ring-1 ring-white/20 empty:hidden"></div>
+</dialog>
 <script>
-function toggleChat() {
-    const chatWindow = document.getElementById('chatWindow');
-    const overlay = document.getElementById('chat-locked-overlay');
-    const onlineCount = document.getElementById('online-user-count');
-
-    chatWindow.classList.toggle('translate-y-[120%]');
-    chatWindow.classList.toggle('opacity-0');
-    chatWindow.classList.toggle('pointer-events-none');
-    chatWindow.classList.toggle('active-chat');
-
-    // Check auth state and show/hide overlay
-const isLoggedIn = window._firebaseUser != null;
-
-
-    if (overlay) {
-        if (!isLoggedIn) {
-            overlay.classList.remove('hidden');
-            overlay.style.display = 'flex';
-            // Hide online count from guests
-            if (onlineCount) onlineCount.innerText = '••• Online';
-        } else {
-            overlay.classList.add('hidden');
-            overlay.style.display = 'none';
-        }
-    }
-}
-
-
-
 // ── PLAYER STATS MODAL ──────────────────────────────────────────────────────
 
 const playerStatsModal = document.createElement('div');
@@ -12044,6 +11855,7 @@ function openVideoModal(youtubeId, title, subtitle, description, videoId) {
     const modal = document.getElementById('videoModal');
     const iframe = document.getElementById('ytPlayer');
 
+    window.glClip?.({youtubeId,title,subtitle,description,videoId});
     // Load the YouTube embed with autoplay
     iframe.src = `https://www.youtube.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1`;
 
@@ -12575,7 +12387,7 @@ function goFullscreen() {
             <p class="text-[14px] leading-[1.75]
               text-neutral-600 dark:text-white/65">
 
-              +0.7 for each big media story about him, up to +3.5.
+              +0.7 for each ESPN story about him, up to +3.5.
 
             </p>
 
@@ -12662,7 +12474,8 @@ function goFullscreen() {
 
           The total is then multiplied by a
           <strong>games-played factor</strong>.
-          A player who plays fewer games gets scaled down a bit. 
+          A player who played fewer games gets scaled down a bit. 
+
         </p>
 
       </div>
@@ -12824,84 +12637,7 @@ function goFullscreen() {
 })();
 </script>
 </body>
-<div id="userProfileExpanded" class="fixed inset-0 z-[1000] hidden items-center justify-center p-4 backdrop-blur-md">
-    <div class="absolute inset-0 bg-black/60" onclick="closeProfile()"></div>
-    <div id="profileContainer" class="relative w-full max-w-sm bg-white dark:bg-[#0f0f0f] rounded-[3rem] overflow-hidden shadow-2xl border border-black/10 dark:border-white/10 transform scale-95 opacity-0 transition-all duration-300">
-        
-        <div class="h-24 bg-gradient-to-r from-green-600 to-amber-500"></div>
-        
-        <div class="px-8 pb-8">
-            <div class="relative -mt-12 mb-4">
-                <div id="profileCircle" class="w-24 h-24 rounded-full bg-white dark:bg-[#0f0f0f] p-1 shadow-xl">
-                    <div class="w-full h-full rounded-full bg-amber-500 flex items-center justify-center text-2xl font-black text-white" id="profileInitials">--</div>
-                </div>
-                <span class="absolute bottom-2 right-2 w-5 h-5 bg-green-500 border-4 border-white dark:border-[#0f0f0f] rounded-full"></span>
-            </div>
-
-            <h3 id="profileName" class="text-2xl font-black uppercase tracking-tighter dark:text-white">Loading...</h3>
-            <p class="text-[10px] font-bold text-amber-500 uppercase tracking-[0.2em] mb-6">Greenlight Elite Member</p>
-
-            <div class="space-y-4">
-                <div class="grid grid-cols-2 gap-3">
-                
-                </div>
-                
-                <button class="w-full py-4 bg-black dark:bg-white text-white dark:text-black rounded-2xl font-black uppercase text-[10px] tracking-widest hover:bg-red-600 dark:hover:bg-red-600 dark:hover:text-white transition-all">
-                    Send Message
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<script>
-/**
- * 2. THE FUNCTIONAL LOGIC
- * This patches your listenForMessages function to make the avatar clickable.
- */
-
-// Function to open the real-life profile
-window.openUserProfile = (username) => {
-    const modal = document.getElementById('userProfileExpanded');
-    const container = document.getElementById('profileContainer');
-    const nameEl = document.getElementById('profileName');
-    const initialEl = document.getElementById('profileInitials');
-    
-    // Set UI
-    nameEl.innerText = username;
-    initialEl.innerText = username.substring(0, 2).toUpperCase();
-    
-    // Show Modal
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    setTimeout(() => {
-        container.classList.remove('scale-95', 'opacity-0');
-        container.classList.add('scale-100', 'opacity-100');
-    }, 10);
-};
-
-window.closeProfile = () => {
-    const container = document.getElementById('profileContainer');
-    container.classList.add('scale-95', 'opacity-0');
-    setTimeout(() => {
-        document.getElementById('userProfileExpanded').classList.add('hidden');
-    }, 300);
-};
-
-
-</script>
-
 <style>
-/* 3. ADD THIS CSS FOR THE "TAP ME" FEEDBACK */
-.message-avatar-pulse {
-    animation: avatar-pulse 2s infinite;
-}
-
-@keyframes avatar-pulse {
-    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
-    70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
-    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
-}
 /* True Luxury Glass - Fixed Sizing & Hyper-Contrast Dark Mode */
 .premium-glass {
     background: rgba(255, 255, 255, 0.6);
@@ -13022,6 +12758,7 @@ window.closeProfile = () => {
                 <span id="videoPopupSub" class="bg-amber-500 text-black text-[9px] font-black px-3 py-1 rounded-full uppercase tracking-[0.3em] inline-block mb-3"></span>
                 <h2 id="videoPopupTitle" class="text-2xl md:text-4xl lg:text-5xl font-black uppercase tracking-tighter text-white leading-tight mb-5"></h2>
 
+                <button id="glSave" class="mb-3 flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-[10px] font-black uppercase tracking-widest hover:bg-emerald-600">Save highlight</button>
                 <!-- Share Button -->
                 <button onclick="shareVideo()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-[10px] font-black uppercase tracking-widest hover:bg-amber-500 hover:border-amber-500 hover:text-black transition-all duration-300 active:scale-95">
                     <i class="fa-solid fa-share-nodes text-sm"></i> Share
@@ -13270,16 +13007,11 @@ import {
     getFirestore, collection, addDoc, query, where, getDocs, 
     orderBy, onSnapshot, serverTimestamp, doc, getDoc, 
     getCountFromServer, updateDoc, arrayUnion, arrayRemove, 
-    increment, setDoc, deleteDoc 
+    increment, setDoc, deleteDoc, limit, writeBatch, runTransaction, startAt, endAt 
 } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
 // 4. Realtime Database
 import { getDatabase, ref, onValue, set, onDisconnect, serverTimestamp as rtdbTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js";
-
-
-
 const firebaseConfig = {
     apiKey: "AIzaSyDyfaBrLbjIjgWaJb7DHf50zv7cn6lISi0",
     authDomain: "greenlight-a8e86.firebaseapp.com",
@@ -13293,22 +13025,517 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 const rtdb = getDatabase(app);
-const storage = getStorage(app);  // <-- move it here
-
-
-
-    // ── 3. STATE ─────────────────────────────────────────────────────────────────
     let currentUsername = "Guest";
     const reactions = ['😂', '😯', '❔', '🤔', '❤️', '💯', '🔥', '🧢', '👍', '👎'];
-
-window.handleUserIconClick = () => {
-    const user = auth.currentUser;
-    if (user) {
-        toggleUserDashboard();
-    } else {
-        window.location.href = 'login.html';
-    }
+const teams = {
+ NBA:'ATL BOS BKN CHA CHI CLE DAL DEN DET GSW HOU IND LAC LAL MEM MIA MIL MIN NO NYK OKC ORL PHI PHX POR SAC SAS TOR UTAH WAS'.split(' '),
+ NFL:'ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LV LAC LAR MIA MIN NE NO NYG NYJ PHI PIT SF SEA TB TEN WAS'.split(' '),
+ UFC:['UFC']
 };
+function fav(data={}) {
+ return Object.fromEntries(Object.entries(teams).map(([l,list])=>[l,list.filter(t=>Array.isArray(data?.[l])&&data[l].includes(t))]));
+}
+function ageOf(dob){
+ if(!/^\d{4}-\d\d-\d\d$/.test(dob)) return null;
+ const [y,m,d]=dob.split('-').map(Number), now=new Date(), birth=new Date(y,m-1,d);
+ if(birth.getMonth()!==m-1||birth.getDate()!==d) return null;
+ const age=now.getFullYear()-y-Number((now.getMonth()+1)*100+now.getDate()<m*100+d);
+ return age>=18&&age<=125?age:null;
+}
+const account=u=>doc(db,'users',u), card=u=>doc(db,'profiles',u);
+function publicFields(u,p) {
+ const username=(String(p.username||'').trim().replace(/[<>&"']/g,'').slice(0,32)||'Member_'+u.slice(0,6));
+ const pic=String(p.profilePic||'');
+ return {username,search:username.toLowerCase(),name:p.showName?[p.firstName,p.lastName].filter(Boolean).join(' ').slice(0,81):'',
+ age:p.showAge?ageOf(p.dob):null, favorites:fav(p.showTeams===false?{}:p.preferences),bio:String(p.bio||'').slice(0,180),
+ color:/^#[a-f0-9]{6}$/i.test(p.chatNameColor)?p.chatNameColor:'#10b981',
+ dm:['nobody','following','everyone'].includes(p.dm)?p.dm:'everyone',
+ photo:pic.length<=49000&&(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(pic)||pic.startsWith('https://firebasestorage.googleapis.com/v0/b/greenlight-a8e86.firebasestorage.app/o/avatars%2F'+u+'?'))?pic:''};
+}
+// Read the latest private record before merging a form so another device's privacy choices survive.
+async function saveMember(u,patch={},signup=false){
+ return runTransaction(db,async tx=>{
+  const snap=await tx.get(account(u)), existing=snap.data()||{};
+  if(signup&&existing.username) return;
+  if(!existing.username&&!patch.username) throw Error('Finish setting up your account.');
+  const next={...existing,...patch}, view=publicFields(u,next);
+  if(!Object.keys(patch).length){
+   const current=(await tx.get(card(u))).data();
+   if(current && current.age===view.age) return;
+  } else tx.set(account(u),patch,{merge:true});
+  tx.set(card(u),view);
+ });
+}
+
+// Greenlight member dashboard and Lounge
+{
+const $=id=>document.getElementById(id), panel=$('glPanel'), view=$('glView');
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const safe=u=>typeof u==='string'&&/^[\w-]{1,128}$/.test(u);
+const soft='bg-neutral-100 dark:bg-white/[.07] hover:bg-neutral-200 dark:hover:bg-white/10';
+const btn='rounded-xl px-4 min-h-11 text-sm font-bold transition active:scale-[.98] disabled:opacity-50';
+const green=btn+' bg-emerald-700 text-white hover:bg-emerald-600';
+const muted='text-neutral-500 dark:text-neutral-400 text-xs';
+const field='w-full mt-2 rounded-xl bg-neutral-100 dark:bg-white/10 border border-transparent focus:border-emerald-500 outline-none p-3 text-base font-normal';
+const small='text-[10px] font-extrabold tracking-[.18em] uppercase text-emerald-700 dark:text-emerald-400';
+const empty=(title,copy)=>`<div class="text-center px-6 py-12"><h3 class="font-bold text-lg tracking-tight">${esc(title)}</h3><p class="${muted} leading-5 mt-2">${esc(copy)}</p></div>`;
+const rooms=['Lobby','NBA','NFL','UFC'];
+const icon=name=>`<i aria-hidden="true" class="fa-solid fa-${name}"></i>`;
+const tile=(id,name,ico)=>`<button id="${id}" class="w-full text-left flex items-center gap-3 py-2.5 hover:text-emerald-600 font-semibold text-sm"><span class="grid place-items-center w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">${icon(ico)}</span>${name}<span class="ml-auto text-neutral-400">${icon('chevron-right')}</span></button>`;
+const fallback={username:'Member',color:'#10b981'};
+function avatar(p,size='w-10 h-10'){
+ const pic=p?.photo||'', ok=/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(pic)||pic.startsWith('https://firebasestorage.googleapis.com/v0/b/greenlight-a8e86.firebasestorage.app/o/avatars%2F');
+ return `<span class="relative ${size} inline-grid shrink-0 place-items-center rounded-full overflow-hidden bg-emerald-100 text-emerald-900 font-black">${esc((p?.username||'GL').slice(0,2).toUpperCase())}${ok?`<img class="absolute inset-0 w-full h-full object-cover" alt="" src="${esc(pic)}">`:''}</span>`;
+}
+function badges(p){
+ return Object.entries(fav(p)).flatMap(([l,arr])=>arr.map(t=>`<span class="inline-flex items-center gap-1.5 text-xs font-bold py-1.5 px-2 rounded-lg bg-neutral-100 dark:bg-white/10"><span class="text-emerald-700 dark:text-emerald-400">${l}</span>${l==='UFC'?'':t==='NO'&&l==='NBA'?'NOP':t}</span>`)).join('');
+}
+const edge=(u,v)=>doc(db,'follows',u+':'+v);
+const dialogRef=(u,v)=>doc(db,'inboxes',u,'dialogs',v);
+const dmFeed=(u,v)=>{const [a,b]=[u,v].sort();return collection(db,'private_messages',a,'with',b,'items')};
+const feed=r=>r==='Lobby'?collection(db,'messages'):collection(db,'lounge',r,'messages');
+let me='',self=null,room='Lobby',screen='',epoch=0,clean=[],session=[],stack=[],dialogs=[],drafts={},timer,ready=false;
+let clip=null,saved=[],online=null,presence=null;
+function note(s){
+ clearTimeout(timer);$('glNote').textContent=s;
+ timer=setTimeout(()=>$('glNote').textContent='',3800);
+}
+function fail(e){
+ console.error('Greenlight',e);
+ note(e.code==='permission-denied'?'Access denied. Check message privacy or Firebase permissions.':e.code?'Connection failed. Please try again.':e.message);
+}
+function action(id,fn){
+ const b=$(id); if(!b)return;
+ b.onclick=async e=>{e.preventDefault();if(b.disabled)return;b.disabled=true;
+ try{await fn(e)}catch(err){fail(err)}finally{b.disabled=false}};
+}
+function listen(q,fn,onError=fail){
+ const key=epoch;
+ clean.push(onSnapshot(q,s=>{if(key===epoch)fn(s)},e=>{if(key===epoch)onError(e)}));
+}
+function clearView(){
+ epoch++;clean.splice(0).forEach(f=>f());view.replaceChildren();screen='';note('');
+}
+function close(){clearView();stack=[];panel.close()}
+function back(){stack.pop();if(stack.length)stack.at(-1)();else close()}
+function go(fn,root=false){
+ if(root)stack=[];
+ stack.push(fn);fn();
+}
+function frame(id,title,content,sub='Greenlight',scroll=true){
+ clearView();screen=id;
+ panel.classList.toggle('sm:mr-4',id==='home');
+ const compact=['profile','guest','missing'].includes(id);
+ for(const c of ['!h-fit','!max-h-[92dvh]','!max-w-[min(420px,94vw)]','!rounded-[28px]'])panel.classList.toggle(c,compact);
+ view.classList.toggle('max-h-[91dvh]',compact);view.classList.toggle('!h-auto',compact);
+ view.innerHTML=`<header class="shrink-0 flex items-center gap-3 px-5 py-4 border-b border-black/5 dark:border-white/10">
+ ${stack.length>1?`<button aria-label="Back" id="glBack" class="w-10 h-10 rounded-full ${soft}">${icon('arrow-left')}</button>`:''}
+ <div class="min-w-0 flex-1"><p class="${small}" id="glSub">${esc(sub)}</p><h2 id="glTitle" class="font-extrabold text-xl tracking-tight truncate">${esc(title)}</h2></div>
+ <button id="glClose" class="rounded-full w-10 h-10 ${soft} text-xl" aria-label="Close">×</button></header>
+ <div id="glBody" class="min-h-0 ${compact?'flex-auto':'flex-1'} ${scroll?'px-5 py-5 overflow-y-auto overscroll-contain':'flex flex-col'}">${content}</div>`;
+ action('glClose',close);action('glBack',back);
+ if(!panel.open)panel.showModal();
+ $('glClose').focus({preventScroll:true});
+}
+panel.oncancel=e=>{e.preventDefault();back()};
+panel.onclick=e=>{if(e.target===panel)close()};
+let pending;
+function launch(fn){
+ if(!ready){pending=fn;return go(()=>frame('loading','Greenlight','Connecting…'),true)}
+ if(!me)return go(()=>frame('guest','Greenlight Lounge',empty('Join the conversation','Sign in to follow members, talk sports and check your inbox.')+`<div class="grid gap-3 text-center"><a class="${green} py-3" href="login1.html">Sign in</a><a class="${btn} ${soft} py-3" href="createlogin2.html">Create account</a></div>`),true);
+ if(!self)return go(()=>frame('missing','Complete your profile',`<p class="mb-5 text-sm">No profile is available. Finish setup or check your connection.</p><a class="${green} py-3" href="createlogin2.html?mode=social">Finish setup</a><button id="exit" class="${btn}">Sign out</button>`),true),action('exit',logout);
+ go(fn,true);
+}
+window.handleUserIconClick=()=>launch(home);
+window.toggleUserDashboard=window.handleUserIconClick;
+window.toggleChat=()=>launch(()=>lounge(room));
+$('glAccount').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();handleUserIconClick()}};
+const nav=$('glAccount').querySelector('.overflow-hidden'),guestNav=nav.innerHTML;
+async function logout(){
+ if(presence)set(presence,null).catch(()=>{});
+ await signOut(auth);location.assign('login1.html');
+}
+function updateNav(){
+ currentUsername=self?publicFields(me,self).username:'Guest';
+ nav.innerHTML=self?avatar(publicFields(me,self),'w-full h-full text-[9px]'):guestNav;
+}
+function updateBadges(){
+ const n=dialogs.filter(d=>!d.read).length;
+ for(const id of ['glBadge','inboxCount','homeCount']){
+  const node=$(id); if(node){node.hidden=!n; node.textContent=n>99?'99+':n}
+ }
+}
+onAuthStateChanged(auth,async user=>{
+ const waiting=screen==='loading';
+ session.splice(0).forEach(f=>f());close();window._firebaseUser=user;
+ me=user?.uid||'';self=null;ready=!user;room='Lobby';drafts={};dialogs=[];saved=[];online=null;presence=null;
+ updateNav();updateBadges();refreshClip();$('navbar-online-dot').classList.add('hidden');
+ if(!user){if(waiting)launch(home);return}
+ const u=me;
+ try{
+  const snap=await getDoc(account(u));if(u!==me)return;
+  if(snap.data()?.username){
+   self=snap.data();updateNav();
+   await saveMember(u);
+   if(u!==me)return;
+   session.push(onSnapshot(account(u),s=>{self=s.data();updateNav();if(screen==='home'&&self)home()},fail));
+   session.push(onSnapshot(query(collection(db,'inboxes',u,'dialogs'),orderBy('timestamp','desc')),s=>{
+    dialogs=s.docs.map(x=>({...x.data(),peer:x.id}));updateBadges();
+    if(screen==='inbox')renderInbox();
+    markVisible();
+   },fail));
+   session.push(onSnapshot(collection(db,'users',u,'highlights'),s=>{
+    saved=s.docs.map(x=>({...x.data(),key:x.id}));refreshClip();if(screen==='saved')highlights();
+   },fail));
+   presence=ref(rtdb,'status/'+u);
+   session.push(onValue(ref(rtdb,'.info/connected'),async s=>{
+    if(!s.val()||me!==u)return;
+    const target=presence;
+    try{await onDisconnect(target).remove();if(me===u)await set(target,{state:'online',last_changed:rtdbTimestamp(),username:currentUsername})}catch{}
+   }));
+   session.push(onValue(ref(rtdb,'status'),s=>{
+    online=s.size;$('navbar-online-dot').classList.toggle('hidden',!online);
+    if(screen==='room')$('glSub').textContent=presenceText();
+   },()=>{}));
+  }
+ }catch(e){console.error(e);self=null;updateNav()}
+ if(me===u){ready=true;if(waiting||screen==='loading')launch(pending||home)}
+});
+function stats(u,paintOnly=false){
+ for(const [id,key] of [['Followers','target'],['Following','follower']]){
+  const q=query(collection(db,'follows'),where(key,'==',u));
+  if(!paintOnly)listen(q,s=>{if($('stat'+id))$('stat'+id).textContent=s.size.toLocaleString()});
+  action('to'+id,()=>go(()=>people(id,q,key==='target'?'follower':'target')));
+ }
+}
+function header(p,u){
+ return `<div class="relative rounded-3xl overflow-hidden bg-gradient-to-br from-[#063c32] via-[#0c2723] to-[#101616] p-5 text-white">
+ <div class="absolute -right-12 -top-20 w-56 h-56 rounded-full border-[24px] border-emerald-300/[.06] ring-[20px] ring-emerald-300/[.04]"></div>
+ <div class="relative flex items-center gap-4">
+ <button id="glPhoto" aria-label="${u===me?'Change profile photo':'Profile photo'}" class="relative rounded-full ring-2 ring-amber-300/90 ring-offset-2 ring-offset-emerald-950 flex" ${u===me?'':'disabled'}>${avatar(p,'w-16 h-16 text-lg')}${u===me?`<span class="absolute -bottom-1 -right-1 w-6 h-6 grid place-items-center text-xs rounded-full bg-white text-black">${icon('camera')}</span>`:''}</button>
+ <div class="min-w-0"><h3 class="text-xl font-extrabold tracking-tight break-words">@${esc(p.username)}</h3><p class="text-xs text-white/75 mt-1 break-words">${esc([p.name,p.age?'Age '+p.age:''].filter(Boolean).join(' · '))}</p></div></div>
+ ${p.bio?`<p class="relative mt-5 text-sm break-words whitespace-pre-wrap">${esc(p.bio)}</p>`:''}
+ <div class="mt-5 flex border-t border-white/15 pt-4">${['Followers','Following'].map(k=>`<button class="flex-1 hover:text-emerald-300 first:border-r border-white/20" id="to${k}"><strong class="block text-xl" id="stat${k}">…</strong><span class="text-xs text-white/75">${k}</span></button>`).join('')}</div></div>`;
+}
+function home(){
+ const p=publicFields(me,self);
+ frame('home','My dashboard',header(p,me)+`
+ <input id="picFile" type="file" accept="image/*" class="hidden">
+ <div class="grid grid-cols-2 gap-2 mt-4"><button id="edit" class="${btn} ${soft}">Edit profile</button><button id="enter" class="${green}">Open Lounge</button></div>
+ <div class="flex justify-between items-center mt-6 mb-3"><h3 class="${small}">My favorites</h3><button id="faves" class="text-xs font-bold hover:underline">Manage</button></div>
+ <div class="flex gap-1.5 flex-wrap">${badges(self.preferences)||'<p class="text-sm">Pick your leagues and teams</p>'}</div>
+ <div class="mt-5 divide-y divide-black/5 dark:divide-white/10">
+ ${tile('inbox','Messages <span hidden id="homeCount" class="rounded-full text-xs bg-emerald-700 text-white px-2"></span>','envelope')}
+ ${tile('searchPeople','Find members','user-group')}${tile('saved','Saved highlights','bookmark')}${tile('privacy','Privacy settings','lock')}</div>
+ <button id="exit" class="my-3 text-sm font-bold text-red-600 dark:text-red-400 py-3">Sign out</button>`);
+ stats(me);updateBadges();
+ action('glPhoto',()=>$('picFile').click());
+ $('picFile').onchange=upload;
+ for(const [id,fn] of Object.entries({edit,faves,enter:()=>lounge(room),inbox,searchPeople:search,saved:highlights,privacy}))action(id,()=>go(fn));
+ action('exit',logout);
+}
+async function upload(e){
+ const f=e.target.files[0],u=me;e.target.value='';
+ if(!f)return;
+ const button=$('glPhoto');button.disabled=true;
+ try{
+  if(!f.type.startsWith('image/')||f.type==='image/svg+xml'||f.size>15*1024*1024)throw Error('Choose a device photo under 15 MB.');
+  note('Preparing photo…');
+  const img=new Image(),url=URL.createObjectURL(f);
+  try{img.src=url;await img.decode()}catch{throw Error('Try a JPEG, PNG or WebP image.')}finally{URL.revokeObjectURL(url)}
+  const w=img.naturalWidth,h=img.naturalHeight,m=Math.min(w,h),c=document.createElement('canvas');
+  c.width=c.height=192;c.getContext('2d').drawImage(img,(w-m)/2,(h-m)/2,m,m,0,0,192,192);
+  let src=c.toDataURL('image/jpeg',.84);
+  if(src.length>49000)src=c.toDataURL('image/jpeg',.55);
+  if(src.length>49000||!src.startsWith('data:image/jpeg'))throw Error('Try a smaller image.');
+  await saveMember(u,{profilePic:src});note('Photo saved');
+ }catch(err){fail(err)}finally{button.disabled=false}
+}
+const input=(label,id,v,len,type='text')=>`<label class="block text-xs font-bold">${label}<input id="${id}" class="${field}" type="${type}" maxlength="${len}" value="${esc(v)}"></label>`;
+const check=(label,id,on)=>`<label class="flex items-center justify-between py-3 text-sm font-medium">${label}<input type="checkbox" class="w-5 h-5 accent-emerald-600" id="${id}" ${on?'checked':''}></label>`;
+function form(title,content,getPatch){
+ frame('form',title,`<div class="space-y-4">${content}<button id="save" class="${green} w-full">Save changes</button></div>`);
+ const key=epoch;
+ action('save',async()=>{
+  const patch=getPatch();$('save').textContent='Saving…';
+  try{await saveMember(me,patch);if(epoch===key){self={...self,...patch};back();note('Changes saved')}}
+  finally{if(key===epoch)$('save').textContent='Save changes'}
+ });
+}
+function edit(){
+ form('Edit profile',`
+ <div class="flex items-center gap-4">${avatar(publicFields(me,self),'w-14 h-14')}
+ <button id="glPhoto" class="font-bold text-sm">Change photo</button><input id="picFile" class="hidden" type="file" accept="image/*">
+ ${self.profilePic?'<button id="removePic" class="text-xs text-red-500">Remove</button>':''}</div>
+ ${input('Username','handle',self.username,32)}
+ <div class="grid grid-cols-2 gap-3">${input('First name','first',self.firstName,40)}${input('Last name','last',self.lastName,40)}</div>
+ ${input('Birthdate · private','birthday',self.dob,10,'date')}
+ <label class="block text-xs font-bold">Bio<textarea id="bio" rows="3" maxlength="180" class="${field}">${esc(self.bio)}</textarea></label>
+ <label class="flex justify-between items-center text-sm font-bold">Chat name color<input id="color" type="color" value="${publicFields(me,self).color}" class="rounded-lg w-14 h-10"></label>
+ <p class="${muted}">Your bio is visible to members. Choose who sees your other details in Privacy settings.</p>`,()=>{
+  const username=$('handle').value.trim(),dob=$('birthday').value;
+  if(!/^[\w.-]{2,32}$/.test(username))throw Error('Use 2–32 letters, numbers, dots, dashes or underscores.');
+  if((dob||self.dob)&&!ageOf(dob))throw Error('Enter a valid birthdate (18+).');
+  return {username,dob,bio:$('bio').value.trim(),firstName:$('first').value.trim(),lastName:$('last').value.trim(),chatNameColor:$('color').value};
+ });
+ action('glPhoto',()=>$('picFile').click());
+ $('picFile').onchange=async e=>{await upload(e);if(screen==='form'&&$('handle'))$('glPhoto').previousElementSibling.outerHTML=avatar(publicFields(me,self),'w-14 h-14')};
+ action('removePic',async()=>{await saveMember(me,{profilePic:''});$('glPhoto').previousElementSibling.outerHTML=avatar(publicFields(me,{...self,profilePic:''}),'w-14 h-14');$('removePic').remove()});
+}
+function privacy(){
+ form('Privacy settings',`
+ <p class="${small}">Direct messages</p>
+ <label class="block text-sm font-semibold">Who can message me?
+ <select id="policy" class="${field} dark:bg-neutral-800"><option value="everyone">Everyone on Greenlight</option><option value="following">Only people I follow</option><option value="nobody">Nobody</option></select></label>
+ <p class="${muted} leading-5">Applies to new messages and replies. Your existing conversations stay in your inbox.</p>
+ <p class="${small} pt-3">Visible to members</p><div class="divide-y divide-black/10 dark:divide-white/10">
+ ${check('Full name','publicName',self.showName)}${check('Age'+(ageOf(self.dob)?' · '+ageOf(self.dob):' · add your birthdate first'),'publicAge',self.showAge)}
+ ${check('Leagues and teams','publicTeams',self.showTeams!==false)}</div>
+ <p class="${muted} leading-5">Members can see your username, photo, bio and follow lists. Your full birthdate and email stay private.</p>`,()=>({dm:$('policy').value,showName:$('publicName').checked,showAge:$('publicAge').checked,showTeams:$('publicTeams').checked}));
+ $('policy').value=publicFields(me,self).dm;$('publicAge').disabled=!ageOf(self.dob);
+}
+function faves(){
+ const prefs=fav(self.preferences);
+ form('My favorites',Object.entries(teams).map(([l,arr])=>`<section><h3 class="${small} mb-2">${l}</h3><div class="grid grid-cols-5 gap-1.5">${arr.map(t=>`<button data-lg="${l}" data-team="${t}" aria-pressed="${prefs[l].includes(t)}" class="min-h-10 rounded-lg text-xs font-bold ${soft} aria-pressed:!bg-emerald-700 aria-pressed:text-white">${l==='NBA'&&t==='NO'?'NOP':t}</button>`).join('')}</div></section>`).join(''),()=>({preferences:prefs}));
+ view.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{
+  const {lg,team}=b.dataset,arr=prefs[lg];arr.includes(team)?arr.splice(arr.indexOf(team),1):arr.push(team);
+  b.setAttribute('aria-pressed',arr.includes(team));
+ });
+}
+function row(u,p,detail='',tail=''){
+ return `<button data-person="${esc(u)}" class="flex w-full items-center gap-3 text-left py-3 hover:text-emerald-600">${avatar(p)}<span class="min-w-0 flex-1"><strong class="block truncate text-sm">@${esc(p.username)}</strong><span class="block truncate ${muted}">${esc(detail||p.bio||p.name)}</span></span>${tail}</button>`;
+}
+function bindRows(open=profile){
+ view.querySelectorAll('[data-person]').forEach(b=>b.onclick=()=>go(()=>open(b.dataset.person)));
+}
+function people(title,q,prop){
+ frame('people',title,'<div id="rows">Loading…</div>');
+ let revision=0;
+ listen(q,async s=>{
+  const k=++revision,key=epoch;
+  const ids=s.docs.map(d=>d.data()[prop]);let count=0,results='';
+  async function more(){
+   const part=await Promise.all(ids.slice(count,count+25).map(u=>getDoc(card(u))));
+   if(key!==epoch||k!==revision)return;
+   count+=part.length; results+=part.map(x=>row(x.id,x.data()||fallback)).join('');
+   $('rows').innerHTML=(results||empty('No connections yet','Follow a member from the Lounge.'))+(count<ids.length?`<button id="more" class="${btn} ${soft}">Load more</button>`:'');
+   bindRows();action('more',more);
+  }
+  more().catch(fail);
+ });
+}
+function search(){
+ frame('search','Find members',`<input id="term" placeholder="Search by username" type="search" aria-label="Search by username" class="${field}"><div id="rows" class="mt-3"></div>`);
+ let rev=0,t;
+ const key=epoch;
+ function lookup(){
+  const prefix=$('term').value.trim().replace(/^@/,'').toLowerCase(),n=++rev;
+  clearTimeout(t);t=setTimeout(async()=>{
+   try{
+    const s=await getDocs(query(collection(db,'profiles'),orderBy('search'),startAt(prefix),endAt(prefix+'\uf8ff'),limit(25)));
+    if(n!==rev||key!==epoch)return;
+    $('rows').innerHTML=s.docs.filter(x=>x.id!==me).map(x=>row(x.id,x.data())).join('')||empty('No matches','Try another username.');
+    bindRows();
+   }catch(e){fail(e)}
+  },220);
+ }
+ $('term').oninput=lookup;lookup();clean.push(()=>clearTimeout(t));
+}
+const allowed=(p,followsMe)=>p?.dm==='everyone'||(p?.dm==='following'&&followsMe);
+function profile(u){
+ if(u===me)return home();
+ frame('profile','Member profile','Loading…');
+ let p,outbound=false,inbound=false,counted=false;
+ function buttons(){
+  if(!p)return;
+  $('follow').textContent=outbound?'Following':inbound?'Follow back':'Follow';
+  $('follow').title=outbound?'Unfollow':'Follow';
+  $('follow').setAttribute('aria-pressed',outbound);
+  $('relationship').textContent=inbound?(outbound?'You follow each other':'Follows you'):'';
+  $('write').disabled=!allowed(p,inbound);
+  $('write').textContent=allowed(p,inbound)?'Message':'DMs restricted';
+ }
+ listen(card(u),s=>{
+  p=s.data();
+  if(!p){$('glBody').innerHTML=empty('Profile unavailable','This member hasn’t set up a profile yet.');return}
+  const counts=['Followers','Following'].map(k=>$('stat'+k)?.textContent||'…');
+  $('glBody').innerHTML=header(p,u)+`<p id="relationship" class="${muted} mt-3"></p>
+  <div class="grid grid-cols-2 gap-2 mt-3"><button class="${green}" id="follow"></button><button class="${btn} ${soft}" id="write"></button></div>
+  ${badges(p.favorites)?`<h3 class="${small} mt-6">Favorites</h3><div class="flex flex-wrap gap-2 mt-3">${badges(p.favorites)}</div>`:''}`;
+  if(counted){$('statFollowers').textContent=counts[0];$('statFollowing').textContent=counts[1]}
+  stats(u,counted);counted=true;buttons();
+  action('follow',()=>outbound?deleteDoc(edge(me,u)):setDoc(edge(me,u),{follower:me,target:u}));
+  action('write',()=>go(()=>thread(u)));
+ });
+ listen(edge(me,u),x=>{outbound=x.exists();buttons()});
+ listen(edge(u,me),x=>{inbound=x.exists();buttons()});
+}
+function time(d){
+ const t=d?.toDate?.();if(!t)return 'Sending…';
+ return t.toLocaleTimeString([],t.toDateString()===new Date().toDateString()?{hour:'numeric',minute:'2-digit'}:{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+}
+function presenceText(){return online==null?'Greenlight':online+' online · network'}
+function lounge(r){
+ room=r;
+ frame('room','Greenlight Lounge',`<div class="flex items-center gap-1 p-3 border-b border-black/5 dark:border-white/10">
+ ${rooms.map(x=>`<button data-room="${x}" aria-pressed="${x===r}" class="flex-1 font-bold text-xs min-h-10 rounded-xl ${x===r?'bg-emerald-700 text-white':soft}">${x}</button>`).join('')}
+ <button id="dmTab" class="relative min-h-10 px-3 rounded-xl ${soft}" aria-label="Messages">${icon('envelope')}<span id="inboxCount" hidden class="absolute -top-1 -right-1 text-[10px] bg-red-600 text-white px-1 rounded-full"></span></button>
+ <button id="glFind" class="min-h-10 px-3 rounded-xl ${soft}" aria-label="Find members">${icon('magnifying-glass')}</button></div>`+chatBody(),presenceText(),false);
+ updateBadges();action('dmTab',()=>go(inbox));action('glFind',()=>go(search));
+ view.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{stack[stack.length-1]=()=>lounge(b.dataset.room);lounge(b.dataset.room)});
+ chat(feed(r),'',r);
+}
+function inbox(){
+ frame('inbox','Messages',`<button id="compose" class="${green} w-full">Find someone to message</button><div id="dialogs" class="mt-3 divide-y divide-black/5 dark:divide-white/10"></div>`,'Private inbox');
+ action('compose',()=>go(search));renderInbox();
+}
+let inboxRev=0;
+async function renderInbox(){
+ const rev=++inboxRev;
+ if(!dialogs.length){$('dialogs').innerHTML=empty('Your inbox is clear','Tap a name in the Lounge to send a private message.');return}
+ try{
+  const rows=await Promise.all(dialogs.map(async d=>{
+   const p=(await getDoc(card(d.peer))).data()||fallback;
+   return row(d.peer,p,(d.senderId===me?'You · ':'')+d.roomId+' · '+d.text,`<span class="text-right ${muted}">${esc(time(d.timestamp))}${d.read?'':'<strong class="block text-emerald-600">Unread</strong>'}</span>`);
+  }));
+  if(screen!=='inbox'||rev!==inboxRev)return;
+  $('dialogs').innerHTML=rows.join('');bindRows(thread);
+ }catch(e){fail(e)}
+}
+let shownId='',marking='';
+function markVisible(){
+ if(!screen.startsWith('dm:')||document.hidden||!panel.open||!shownId)return;
+ const sc=$('stream');if(!sc||sc.scrollHeight-sc.scrollTop-sc.clientHeight>=70)return;
+ const u=screen.slice(3),d=dialogs.find(x=>x.peer===u);
+ if(!d||d.read||d.id!==shownId||marking===d.id)return;
+ const ref=dialogRef(me,u);marking=d.id;
+ runTransaction(db,async tx=>{
+  const doc=await tx.get(ref);
+  if(doc.data()?.id===d.id&&!doc.data().read)tx.update(ref,{read:true});
+ }).catch(fail).finally(()=>{marking='';if(shownId!==d.id)markVisible()});
+}
+document.addEventListener('visibilitychange',markVisible);
+function thread(u){
+ shownId='';
+ frame('dm:'+u,'Direct message',`<div class="flex justify-between gap-2 items-center px-5 py-2.5 border-b border-black/10 dark:border-white/10"><button id="peer" class="text-sm font-bold truncate">View profile</button><button id="allDM" class="${muted} font-bold">Inbox</button></div>`+chatBody(),'Private · sending from '+room,false);
+ action('peer',()=>go(()=>profile(u)));action('allDM',()=>go(inbox,true));
+ chat(dmFeed(me,u),u,room);
+ let recipient,following=false;
+ function restrict(){
+  const valid=allowed(recipient,following);
+  $('message').disabled=!valid;$('send').disabled=!valid;
+  $('message').placeholder=valid?'Private message':'This member restricts DMs';
+ }
+ restrict();
+ listen(card(u),s=>{recipient=s.data();$('peer').textContent='@'+(recipient?.username||'Member');restrict()});
+ listen(edge(u,me),s=>{following=s.exists();restrict()});
+}
+function chatBody(){return `<div id="stream" aria-live="polite" class="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3">Loading…</div>
+ <div id="suggest" class="flex flex-wrap gap-2 px-4"></div>
+ <form id="composer" class="shrink-0 flex items-center gap-2 px-4 py-3 border-t border-black/10 dark:border-white/10 pb-[max(12px,env(safe-area-inset-bottom))]">
+ <input id="message" aria-label="Message" maxlength="1500" autocomplete="off" class="${field} !mt-0 min-w-0" required>
+ <button id="send" class="${green} w-12 shrink-0" aria-label="Send">${icon('arrow-up')}</button></form>`}
+async function sendDM(peer,r,text){
+ const m=doc(dmFeed(me,peer)),batch=writeBatch(db);
+ const data={senderId:me,recipientId:peer,roomId:r,text,timestamp:serverTimestamp()};
+ batch.set(m,data);
+ batch.set(dialogRef(me,peer),{...data,id:m.id,read:true});
+ batch.set(dialogRef(peer,me),{...data,id:m.id,read:false});
+ await batch.commit();
+}
+function chat(source,peer,r){
+ const key=epoch,input=$('message'),stream=$('stream'),send=$('send'),draft=peer?'dm:'+peer:r;
+ const members=new Map(),watched=new Map();
+ let list=[],cap=50,stop,busy=false,first=true,loadingHistory=false;
+ input.placeholder='Message '+r;input.value=drafts[draft]||'';
+ input.oninput=()=>{
+  drafts[draft]=input.value;
+  if(peer)return;
+  const match=input.value.match(/(?:^|\s)@([\w.-]*)$/),box=$('suggest');box.replaceChildren();
+  if(match)for(const p of [...members.values()].filter(p=>p&&p.username.toLowerCase().startsWith(match[1].toLowerCase())).slice(0,4)){
+   const b=document.createElement('button');b.className=btn+' '+soft;b.textContent='@'+p.username;
+   b.onclick=()=>{input.value=input.value.slice(0,input.value.lastIndexOf('@'))+b.textContent+' ';input.oninput();input.focus()};box.append(b);
+  }
+ };
+ $('composer').onsubmit=async e=>{
+  e.preventDefault();const raw=input.value,text=raw.trim();if(!text||busy||input.disabled)return;
+  busy=true;send.disabled=true;
+  try{
+   if(peer)await sendDM(peer,r,text);else await addDoc(source,{text,uid:me,timestamp:serverTimestamp()});
+   if(drafts[draft]===raw)delete drafts[draft];
+   if(key===epoch&&input.value===raw){input.value='';$('suggest').replaceChildren();stream.scrollTop=stream.scrollHeight}
+  }catch(error){fail(error)}finally{busy=false;send.disabled=input.disabled}
+ };
+ function paint(){
+  const nearBottom=stream.scrollHeight-stream.clientHeight-stream.scrollTop<72,prev=stream.scrollTop;
+  const old=stream.scrollHeight;
+  const older=list.length===cap?`<button id="earlier" class="${muted} text-center w-full py-3">Load earlier messages</button>`:'';
+  stream.innerHTML=older+list.map((d,i)=>{
+   const u=peer?d.senderId:d.uid,mine=u===me;
+   const p=members.get(u)||{...fallback,username:String(d.username||'Member').slice(0,32)};
+   const col=/^#[a-fA-F0-9]{6}$/.test(p.color)?p.color:'#10b981';
+   const msg=esc(d.text).replace(/@[\w.-]+/g,m=>`<strong class="underline">${m}</strong>`);
+   return `<div class="flex gap-2.5 py-2.5 ${mine?'flex-row-reverse':''}">
+   <button class="self-start shrink-0" aria-label="View @${esc(p.username)}" data-uid="${safe(u)?esc(u):''}">${avatar(p,'w-9 h-9 text-xs')}</button>
+   <div class="min-w-0 max-w-[80%] flex flex-col ${mine?'items-end':'items-start'}"><div class="flex items-center flex-wrap gap-2 mb-1.5">
+   <button data-uid="${safe(u)?esc(u):''}" class="font-bold text-xs px-2 py-1 rounded-lg max-w-full truncate" style="color:${col};background:${parseInt(col.slice(1,3),16)*.3+parseInt(col.slice(3,5),16)*.59+parseInt(col.slice(5),16)*.11>137?'#14211e':'#f5f5f5'}">@${esc(p.username)}</button>
+   <span class="text-[10px] text-neutral-500 dark:text-neutral-400">${peer?'From '+esc(d.roomId)+' · ':''}${esc(time(d.timestamp))}</span></div>
+   <div class="text-sm leading-5 px-3.5 py-2.5 max-w-full break-words whitespace-pre-wrap rounded-2xl ${mine?'bg-emerald-700 text-white rounded-tr-sm':'bg-neutral-100 dark:bg-white/10 rounded-tl-sm'}">${d.repostEmoji?'Reacted '+esc(d.repostEmoji)+' · ':''}${msg}</div></div>
+   ${peer?'':`<button class="self-center text-neutral-500 p-1" aria-label="React" data-react="${i}">${icon('face-smile')}</button>`}</div>`;
+  }).join('')+(!list.length?empty(peer?'Start a conversation':'First in '+r,peer?'Only the two of you can read this thread.':'Share your take to start the discussion.'):'');
+  stream.querySelectorAll('[data-uid]').forEach(b=>b.onclick=()=>safe(b.dataset.uid)?go(()=>profile(b.dataset.uid)):note('This message predates member profiles.'));
+  stream.querySelectorAll('[data-react]').forEach(b=>b.onclick=()=>{
+   const box=$('suggest'),d=list[b.dataset.react];box.replaceChildren();
+   reactions.forEach(emoji=>{
+    const el=document.createElement('button');el.className='py-2 text-lg';el.textContent=emoji;
+    el.onclick=async()=>{box.replaceChildren();try{await addDoc(source,{uid:me,text:d.text,repostEmoji:emoji,timestamp:serverTimestamp()})}catch(e){fail(e)}};
+    box.append(el);
+   });
+  });
+  action('earlier',()=>{loadingHistory=true;cap+=50;subscribe()});
+  stream.scrollTop=loadingHistory?prev+Math.max(0,stream.scrollHeight-old):nearBottom||first?stream.scrollHeight:prev;loadingHistory=false;
+  if(list.length)first=false;
+  if(peer&&list.length){shownId=list.at(-1).key;if(stream.scrollHeight-stream.scrollTop-stream.clientHeight<70)markVisible()}
+ }
+ stream.onscroll=()=>{if(peer&&stream.scrollHeight-stream.scrollTop-stream.clientHeight<70)markVisible()};
+ function subscribe(){
+  stop?.();
+  stop=onSnapshot(query(source,orderBy('timestamp','desc'),limit(cap)),s=>{
+   if(epoch!==key)return;
+   list=s.docs.map(x=>({...x.data({serverTimestamps:'estimate'}),key:x.id})).reverse();
+   const active=new Set(list.map(d=>peer?d.senderId:d.uid));
+   watched.forEach((off,u)=>{if(!active.has(u)){off();watched.delete(u);members.delete(u)}});
+   for(const d of list){
+    const u=peer?d.senderId:d.uid;
+    if(!safe(u)||watched.has(u))continue;
+    watched.set(u,onSnapshot(card(u),x=>{if(key===epoch){members.set(u,x.data());paint()}},fail));
+   }
+   paint();
+  },e=>{stream.textContent='Unable to load messages.';fail(e)});
+ }
+ clean.push(()=>{stop?.();watched.forEach(f=>f())});subscribe();
+}
+function refreshClip(){
+ $('glSave').textContent=saved.some(d=>d.key===clip?.youtubeId)?'Remove from saved':'Save highlight';
+}
+window.glClip=data=>{clip=data;$('glSave').hidden=!/^[\w-]{11}$/.test(data.youtubeId);refreshClip()};
+const savedRef=id=>doc(db,'users',me,'highlights',id);
+action('glSave',async()=>{
+ if(!me)return launch(home);
+ if(!clip||!/^[\w-]{11}$/.test(clip.youtubeId))return;
+ const ref=savedRef(clip.youtubeId);
+ try{if(saved.some(d=>d.key===clip.youtubeId))await deleteDoc(ref);
+ else await setDoc(ref,{title:clip.title||'',subtitle:clip.subtitle||'',description:clip.description||'',videoId:clip.videoId||'',timestamp:serverTimestamp()})}
+ catch(e){alert('Could not save this highlight. Please retry.')}
+});
+function highlights(){
+ frame('saved','Saved highlights',saved.map((d,i)=>`<div class="py-4 flex gap-2 items-center"><button id="play${i}" class="flex-1 text-left text-sm font-bold">${icon('play')} ${esc(d.title)}</button><button id="drop${i}" class="${muted}">Remove</button></div>`).join('')||empty('No highlights saved','Use Save highlight in the video player to keep a clip here.'));
+ saved.forEach((d,i)=>{
+  action('drop'+i,()=>deleteDoc(savedRef(d.key)));
+  action('play'+i,()=>{if(!/^[\w-]{11}$/.test(d.key))return;close();openVideoModal(d.key,d.title,d.subtitle,esc(d.description),d.videoId)});
+ });
+}
+}
 window.subscribeNewsletter = async () => {
     const input = document.querySelector('input[type="email"][placeholder="EMAIL ADDRESS"]');
     const btn = input.nextElementSibling;
@@ -13368,243 +13595,6 @@ window.subscribeNewsletter = async () => {
         btn.style.opacity = '1';
     }
 };
-window.uploadProfilePic = async function(input) {
-    if (!auth.currentUser || !input.files[0]) return;
-    const file = input.files[0];
-    const avatarImg = document.getElementById('dashAvatarImg');
-    const avatarIcon = document.getElementById('dashAvatarIcon');
-    
-    // Optimistic preview
-    const localUrl = URL.createObjectURL(file);
-    avatarImg.src = localUrl;
-    avatarImg.classList.remove('hidden');
-    avatarIcon.classList.add('hidden');
-
-    try {
-        const sRef = storageRef(storage, `avatars/${auth.currentUser.uid}`);
-        await uploadBytes(sRef, file);
-        const downloadUrl = await getDownloadURL(sRef);
-        
-        await setDoc(doc(db, "users", auth.currentUser.uid), {
-            profilePic: downloadUrl
-        }, { merge: true });
-
-        // Cache locally so new messages use it
-        window._currentProfilePic = downloadUrl;
-    } catch (e) {
-        console.error("Upload failed:", e);
-    }
-};
-
-
-function listenForDirectMessages(userId) {
-    const badge = document.getElementById('dm-notification-badge');
-    
-    // We query a hypothetical 'private_messages' collection
-    // where the 'recipientId' matches the current logged-in user
-    // and 'status' is 'unread'
-    const dmQuery = query(
-        collection(db, "private_messages"), 
-        where("recipientId", "==", userId),
-        where("status", "==", "unread")
-    );
-
-    onSnapshot(dmQuery, (snapshot) => {
-        if (!snapshot.empty) {
-            // SHOW the red dot if there are unread DMs
-            badge.classList.remove('hidden');
-            badge.classList.add('flex'); 
-        } else {
-            // HIDE the red dot if no unread DMs
-            badge.classList.add('hidden');
-            badge.classList.remove('flex');
-        }
-    });
-}
-
-// Update your onAuthStateChanged to trigger this
-onAuthStateChanged(auth, async (user) => {
-    if (user) {
-        listenForDirectMessages(user.uid);
-    }
-    // no redirect -- let guests browse freely
-    listenForMessages();
-});
-
-// Function to simulate receiving a DM (For testing purposes)
-window.simulateIncomingDM = async (senderName) => {
-    if (!auth.currentUser) return;
-    
-    await addDoc(collection(db, "private_messages"), {
-        senderName: senderName,
-        recipientId: auth.currentUser.uid,
-        text: "Yo, did you see that play?",
-        status: "unread",
-        timestamp: serverTimestamp()
-    });
-};
-
-// Function to clear notifications when chat is opened
-const originalToggleChat = window.toggleChat;
-window.toggleChat = async () => {
-    const chatWindow = document.getElementById('chatWindow');
-    const isOpening = chatWindow.classList.contains('opacity-0');
-    
-    if (isOpening && auth.currentUser) {
-        // Optional: Mark DMs as read in Firebase when they open the chat
-        // This is where the red dot actually becomes "functional"
-        const badge = document.getElementById('dm-notification-badge');
-        badge.classList.add('hidden');
-    }
-    
-    // Trigger the actual UI toggle
-    originalToggleChat();
-};
-// --- FIXED MESSAGE LISTENER ---
-function listenForMessages() {
-    const q = query(collection(db, "messages"), orderBy("timestamp", "asc"));
-
-    onSnapshot(q, (snapshot) => {
-        const container = document.getElementById('message-container');
-        container.innerHTML = "";
-
-        snapshot.forEach((doc) => {
-            const data = doc.data();
-            const isRepost = data.repostEmoji ? true : false;
-            
-            const nameColor = data.nameColor || '#fbbf24'; 
-            const textColor = data.textColor || (document.documentElement.classList.contains('dark') ? '#e5e5e5' : '#111111');
-let formattedText = data.text;
-// Regex finds @ followed by alphanumeric chars
-const mentionRegex = /@(\w+)/g;
-
-formattedText = formattedText.replace(mentionRegex, (match, username) => {
-    // Check if this user is in our online list to get their color
-    const mentionedUser = onlineUsers.find(u => u.username.toLowerCase() === username.toLowerCase());
-    const highlightColor = mentionedUser ? mentionedUser.color : nameColor;
-    
-    return `<span class="font-black px-1 rounded" style="color: ${highlightColor}; background: ${highlightColor}15;">@${username}</span>`;
-});
-            const messageHtml = `
-    <div class="flex gap-3 mb-5 group relative items-start">
-        <div onclick="openUserProfile('${data.username}')" 
-             class="w-8 h-8 rounded-full flex-shrink-0 overflow-hidden cursor-pointer hover:scale-110 transition-transform shadow-md flex-shrink-0"
-             style="background: ${nameColor};">
-            ${data.profilePic 
-                ? `<img src="${data.profilePic}" class="w-full h-full object-cover">`
-                : `<span class="w-full h-full flex items-center justify-center text-[10px] font-black text-white">${data.username.substring(0,2).toUpperCase()}</span>`
-            }
-        </div>
-        
-        <div class="space-y-0.5 max-w-[80%]">
-            <p class="text-[9px] font-black uppercase tracking-widest opacity-50 dark:text-white text-black mb-1"
-               style="color: ${nameColor}">
-                ${data.username}
-                ${data.repostEmoji ? `<span class="opacity-60 lowercase ml-1">reacted ${data.repostEmoji}</span>` : ''}
-            </p>
-            <p onclick="showReactions(event, '${doc.id}', '${data.text.replace(/'/g, "\\'").replace(/"/g, '\\"')}')"
-               class="text-sm font-medium leading-relaxed cursor-pointer hover:opacity-70 transition-opacity dark:text-white/80 text-black/80">
-                ${formattedText}
-            </p>
-        </div>
-    </div>`;
-
-            container.innerHTML += messageHtml;
-        });
-        container.scrollTop = container.scrollHeight;
-    });
-}
-
-// --- FIXED REACTION POPOVER ENGINE ---
-window.showReactions = (event, msgId, originalText) => {
-    // Prevent event bubbling so it doesn't instantly close
-    event.stopPropagation();
-
-    const existing = document.querySelector('.reaction-popover');
-    if (existing) existing.remove();
-
-    const popover = document.createElement('div');
-    popover.className = 'reaction-popover';
-    
-    // Position fix: Place it above the bubble that was clicked
-    popover.style.position = 'absolute';
-    popover.style.bottom = '110%';
-    popover.style.left = '0';
-
-    reactions.forEach(emoji => {
-        const span = document.createElement('span');
-        span.className = 'reaction-emoji';
-        span.innerText = emoji;
-        span.onclick = (e) => {
-            e.stopPropagation();
-            handleRepost(emoji, originalText);
-            popover.remove();
-        };
-        popover.appendChild(span);
-    });
-
-    // Attach to the current target (the message bubble)
-    event.currentTarget.appendChild(popover);
-
-    // Global click listener to close popover when clicking away
-    const closeListener = () => {
-        popover.remove();
-        document.removeEventListener('click', closeListener);
-    };
-    setTimeout(() => {
-        document.addEventListener('click', closeListener);
-    }, 10);
-};
-
-// --- COLOR CUSTOMIZATION ENGINE ---
-
-window.saveChatColors = async () => {
-    if (!auth.currentUser) return;
-    const btn = document.getElementById('updateColorsBtn');
-    const btnText = document.getElementById('btnText');
-    const nameColor = document.getElementById('nameColorPicker').value;
-    btn.disabled = true;
-    btnText.innerText = "Saving...";
-    try {
-        await setDoc(doc(db, "users", auth.currentUser.uid), {
-            chatNameColor: nameColor
-        }, { merge: true });
-        btnText.innerText = "Saved!";
-        setTimeout(() => { btn.disabled = false; btnText.innerText = "Save Color"; }, 2000);
-    } catch (e) {
-        btnText.innerText = "Save Color";
-        btn.disabled = false;
-    }
-};
-
-
-// Update your sendMessage function to include the chosen colors
-async function sendMessage() {
-    const input = document.getElementById('chat-input');
-    const message = input.value.trim();
-    
-    if (message !== "" && auth.currentUser) {
-        // Fetch current user colors from the DOM pickers 
-        // (or you can cache them from the user doc on load)
-        const nameColor = document.getElementById('nameColorPicker').value;
-        const textColor = document.getElementById('textColorPicker').value;
-
-        try {
-            await addDoc(collection(db, "messages"), {
-    text: message,
-    username: currentUsername,
-    timestamp: serverTimestamp(),
-    uid: auth.currentUser.uid,
-    nameColor: document.getElementById('nameColorPicker').value,
-    profilePic: window._currentProfilePic || null
-});
-
-            input.value = "";
-        } catch (e) {
-            console.error("Error sending message: ", e);
-        }
-    }
-}
     // --- ARTICLE LIKES & METRICS LOGIC ---
 window.shareStory = async () => {
   const id = window._currentArticleId;
@@ -13713,162 +13703,6 @@ async function updateArticleCommentCount(articleId) {
 }
 
 
-    async function handleRepost(emoji, text) {
-        try {
-            await addDoc(collection(db, "messages"), {
-                text: text,
-                username: currentUsername,
-                repostEmoji: emoji,
-                timestamp: serverTimestamp(),
-                uid: auth.currentUser.uid,
-                type: "repost"
-            });
-        } catch (e) {
-            console.error("Repost failed", e);
-        }
-    }
-
-    window.showReactions = (event, msgId, originalText) => {
-        const existing = document.querySelector('.reaction-popover');
-        if (existing) existing.remove();
-
-        const popover = document.createElement('div');
-        popover.className = 'reaction-popover';
-
-        reactions.forEach(emoji => {
-            const span = document.createElement('span');
-            span.className = 'reaction-emoji';
-            span.innerText = emoji;
-            span.onclick = () => handleRepost(emoji, originalText);
-            popover.appendChild(span);
-        });
-
-        event.currentTarget.parentElement.appendChild(popover);
-
-        setTimeout(() => {
-            document.addEventListener('click', () => popover.remove(), { once: true });
-        }, 10);
-    };
-
-    // ── 5. EVENT LISTENERS ───────────────────────────────────────────────────────
-    document.getElementById('send-btn').addEventListener('click', sendMessage);
-    document.getElementById('chat-input').addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') sendMessage();
-    });
-
-onAuthStateChanged(auth, async (user) => {
-    window._firebaseUser = user;  
-    if (!user) {
-        // login disabled temporarily
-        listenForMessages();
-        updateCommentCount();
-        return;
-    }
-
-
-        try {
-            const snap = await getDoc(doc(db, "users", user.uid));
-            //
-            if (snap.exists()) {
-                const data = snap.data();
-                const displayName = data.username || data.firstName || user.email;
-                document.getElementById('userDisplayName').innerText = displayName;
-                currentUsername = displayName;
-                // Load saved name color
-if (data.chatNameColor) {
-    document.getElementById('nameColorPicker').value = data.chatNameColor;
-}
-
-// Load profile pic
-if (data.profilePic) {
-    window._currentProfilePic = data.profilePic;
-    const img = document.getElementById('dashAvatarImg');
-    const icon = document.getElementById('dashAvatarIcon');
-    if (img && icon) {
-        img.src = data.profilePic;
-        img.classList.remove('hidden');
-        icon.classList.add('hidden');
-    }
-}
-
-                        // --- REAL-TIME PRESENCE LOGIC START ---
-        const userStatusRef = ref(rtdb, '/status/' + user.uid);
-        const connectedRef = ref(rtdb, '.info/connected');
-
-        onValue(connectedRef, (snap) => {
-            if (snap.val() === true) {
-                // Remove record when user closes tab/disconnects
-                onDisconnect(userStatusRef).remove();
-                
-                // Set user as online
-                set(userStatusRef, {
-                    state: 'online',
-                    last_changed: rtdbTimestamp(),
-                    username: currentUsername
-                });
-            }
-        });
-        
-// Load saved name color
-if (data.chatNameColor) {
-    document.getElementById('nameColorPicker').value = data.chatNameColor;
-}
-
-// Load profile pic
-if (data.profilePic) {
-    window._currentProfilePic = data.profilePic;
-    const img = document.getElementById('dashAvatarImg');
-    const icon = document.getElementById('dashAvatarIcon');
-    if (img && icon) {
-        img.src = data.profilePic;
-        img.classList.remove('hidden');
-        icon.classList.add('hidden');
-    }
-}
-
-        // Listen for the total count and update UI
-// Listen for the total count and update UI
-const onlineCountRef = ref(rtdb, '/status');
-onValue(onlineCountRef, (snapshot) => {
-    const onlineCount = snapshot.size || 0;
-    
-    // 1. Update the Text in the Chat Window
-    const countDisplay = document.getElementById('online-user-count');
-    if (countDisplay) {
-        countDisplay.innerText = `${onlineCount.toLocaleString()} Online`;
-    }
-
-    // 2. Update the Green Ping in the Navbar
-    const navDot = document.getElementById('navbar-online-dot');
-    if (navDot) {
-        if (onlineCount > 0) {
-            navDot.classList.remove('hidden'); // Show if 1 or more people are on
-        } else {
-            navDot.classList.add('hidden');    // Hide if 0 people are on
-        }
-    }
-});
-
-        // --- REAL-TIME PRESENCE LOGIC END ---
-
-            }
-            
-        } catch (err) {
-            console.error("Failed to load user profile:", err);
-        }
-
-listenForMessages();
-    updateCommentCount(); // <--- Initialize the counter here
-});
-
-    window.handleLogout = async () => {
-        try {
-            await signOut(auth);
-            window.location.href = 'login.html';
-        } catch (error) {
-            console.error("Logout Error:", error);
-        }
-    };
 let currentArticleId = null;
 
 setInterval(() => {
@@ -14255,81 +14089,6 @@ openAuthPrompt();
         }
     });
 }
-// --- AUTOCOMPLETE & MENTION SYSTEM ---
-let onlineUsers = []; // Stores {uid, username, color}
-
-// Listen for online users to populate the autocomplete
-function listenForOnlineUsers() {
-    const onlineCountRef = ref(rtdb, '/status');
-    onValue(onlineCountRef, (snapshot) => {
-        onlineUsers = [];
-        snapshot.forEach((child) => {
-            const val = child.val();
-            if (val.state === 'online') {
-                onlineUsers.push({
-                    uid: child.key,
-                    username: val.username,
-                    // We'll fetch the color from their message history or user doc
-                    color: val.chatNameColor || '#10b981' 
-                });
-            }
-        });
-    });
-}
-
-const chatInput = document.getElementById('chat-input');
-const autocompleteList = document.createElement('div');
-autocompleteList.id = 'mention-autocomplete';
-autocompleteList.className = 'fixed hidden bg-white dark:bg-neutral-900 border border-green-500/20 rounded-xl shadow-2xl z-[110] overflow-hidden min-w-[150px]';
-document.body.appendChild(autocompleteList);
-
-chatInput.addEventListener('input', (e) => {
-    const value = e.target.value;
-    const cursorPosition = e.target.selectionStart;
-    const lastAt = value.lastIndexOf('@', cursorPosition - 1);
-
-    if (lastAt !== -1) {
-        const query = value.substring(lastAt + 1, cursorPosition).toLowerCase();
-        const matches = onlineUsers.filter(u => u.username.toLowerCase().startsWith(query));
-
-        if (matches.length > 0) {
-            showAutocomplete(matches, lastAt);
-        } else {
-            autocompleteList.classList.add('hidden');
-        }
-    } else {
-        autocompleteList.classList.add('hidden');
-    }
-});
-
-function showAutocomplete(matches, atIndex) {
-    const rect = chatInput.getBoundingClientRect();
-    autocompleteList.style.left = `${rect.left}px`;
-    autocompleteList.style.bottom = `${window.innerHeight - rect.top + 10}px`;
-    autocompleteList.innerHTML = '';
-
-    matches.forEach(user => {
-        const item = document.createElement('div');
-        item.className = 'px-4 py-3 hover:bg-green-500/10 cursor-pointer text-xs font-black uppercase tracking-widest dark:text-white flex items-center gap-2';
-        item.innerHTML = `<span class="w-2 h-2 rounded-full" style="background:${user.color}"></span> ${user.username}`;
-        item.onclick = () => {
-            const before = chatInput.value.substring(0, atIndex);
-            const after = chatInput.value.substring(chatInput.selectionStart);
-            chatInput.value = `${before}@${user.username} ${after}`;
-            autocompleteList.classList.add('hidden');
-            chatInput.focus();
-        };
-        autocompleteList.appendChild(item);
-    });
-    autocompleteList.classList.remove('hidden');
-}
-
-// Close autocomplete when clicking away
-document.addEventListener('click', (e) => {
-    if (e.target !== chatInput) autocompleteList.classList.add('hidden');
-});
-
-
 </script>
 
 <div id="authPromptModal" class="fixed inset-0 z-[600] hidden items-center justify-center p-4 transition-all duration-500">
@@ -14346,7 +14105,7 @@ document.addEventListener('click', (e) => {
         </p>
 
         <div class="space-y-3">
-            <a href="login.html" class="block w-full py-4 bg-black dark:bg-white text-white dark:text-black rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] shadow-xl hover:bg-green-600 dark:hover:bg-green-600 dark:hover:text-white transition-all active:scale-95">
+            <a href="login1.html" class="block w-full py-4 bg-black dark:bg-white text-white dark:text-black rounded-2xl font-black uppercase text-[10px] tracking-[0.2em] shadow-xl hover:bg-green-600 dark:hover:bg-green-600 dark:hover:text-white transition-all active:scale-95">
                 Sign In Now
             </a>
             <button onclick="closeAuthPrompt()" class="block w-full py-4 bg-transparent text-black/30 dark:text-white/30 rounded-2xl font-black uppercase text-[9px] tracking-widest hover:text-black dark:hover:text-white transition-all">
