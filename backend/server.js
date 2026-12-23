@@ -16,7 +16,9 @@ const server = http.createServer(app);
 const wss = new WebSocketServer({ server });
 
 // --- RESEND ---
-const resend = new Resend(process.env.RESEND_API_KEY);
+const resend = process.env.RESEND_API_KEY?.trim()
+  ? new Resend(process.env.RESEND_API_KEY.trim())
+  : null;
 
 if (!admin.apps.length) {
   const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
