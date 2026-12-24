@@ -11418,6 +11418,12 @@ card.type = 'button';
 
 card.className = `
     group relative isolate
+    [html:not(.dark)_&]:!bg-slate-100
+[html:not(.dark)_&]:bg-blend-screen
+[html:not(.dark)_&]:!text-slate-950
+[html:not(.dark)_&]:!border-slate-200
+[html:not(.dark)_&_[class*="text-white/"]]:!text-slate-600
+[html:not(.dark)_&_.text-red-300]:!text-red-700
 min-w-[240px] max-w-[240px]
 overflow-hidden rounded-2xl
     border border-white/10
@@ -11802,6 +11808,24 @@ function sheet(title) {
     d.className = `
         fixed inset-0 m-auto
         w-full max-w-[1120px]
+        [html:not(.dark)_&]:!bg-slate-50
+[html:not(.dark)_&]:!text-slate-950
+[html:not(.dark)_&_:is(.top-0,header,section,aside,details,article>div,td:first-child,select)]:!bg-white
+[html:not(.dark)_&_:is(thead>tr,th)]:!bg-emerald-50
+[html:not(.dark)_&_:is(.text-white,select,th,table,[data-ath])]:!text-slate-900
+[html:not(.dark)_&_:is([class*="text-white/"],.text-slate-300,.text-slate-400)]:!text-slate-600
+[html:not(.dark)_&_[class*=text-emerald]]:!text-emerald-700
+[html:not(.dark)_&_:is(.text-red-300,.text-rose-300)]:!text-rose-700
+[html:not(.dark)_&_[class*=border-white]]:!border-slate-200
+[html:not(.dark)_&_[class*=from-emerald-900]]:!bg-none
+[html:not(.dark)_&_[class*=from-emerald-900]]:!bg-emerald-50
+[html:not(.dark)_&_section_[style*=color]]:!bg-slate-900
+dark:[&_:is(table,th:first-child,[data-ath])]:!text-slate-100
+[&_table]:!table-auto [&_table]:!w-max [&_table]:min-w-full
+[&_td_[data-ath]]:!w-32 [&_td]:px-3
+[&_td_[data-ath]_span]:!whitespace-normal
+[&_td_[data-ath]_span]:break-words
+[&_td_[data-ath]_span]:min-w-0
         max-h-[96dvh]
         overflow-auto overscroll-contain
         bg-[#060f16] text-slate-100
