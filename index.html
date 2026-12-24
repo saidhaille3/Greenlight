@@ -11974,7 +11974,7 @@ function grid(stats) {
     `;
 
 }
-function court(plays) {
+function court(shots, last) {
 
     const pt = (x, y, z = 0) => [
 
@@ -11988,29 +11988,7 @@ function court(plays) {
     const line = (a, b, c, d) =>
         `<path d="M${pt(a,b)}L${pt(c,d)}"/>`;
 
-    const shots = plays.filter(play => {
-
-        const {x, y} = play.coordinate || {};
-
-        return (
-            play.shootingPlay &&
-            !/free throw/i.test(play.text) &&
-            Number.isFinite(x) &&
-            Number.isFinite(y) &&
-            x >= 0 &&
-            x <= 50 &&
-            y >= -5.25 &&
-            y <= 41.75
-        );
-
-    });
-
-    const last = shots.at(-1);
-
-    const color = play =>
-        play.scoringPlay
-            ? '#55ffbd'
-            : '#ff9672';
+    const color = play => play.ink;
 
     const arc = (x, y, radius, start, end) => {
 
@@ -12251,59 +12229,1254 @@ function court(plays) {
 
                 </g>
 
-                ${shots.map(play => `
+                                ${shots.map(shot => {
+
+                    const {x, y} = shot.coordinate;
+
+                    shot.xy = pt(x, y);
+
+                    const shape = shot.i === 1
+
+                        ? `<path d="M0 -9 L9 0 L0 9 L-9 0 Z"/>`
+
+                        : `<circle r="7"/>`;
+
+                    return `
+
+                        <g
+                            transform="translate(${shot.xy})"
+                            class="cursor-pointer">
+
+                            <g
+                                fill="#041015"
+                                stroke="#041015"
+                                stroke-width="5">
+
+                                ${shape}
+
+                            </g>
+
+                            <g
+                                fill="${
+                                    shot.scoringPlay
+                                        ? shot.ink
+                                        : '#041015'
+                                }"
+
+                                stroke="${shot.ink}"
+
+                                stroke-width="2.5">
+
+                                ${shape}
+
+                            </g>
+
+                            ${shot === last ? `
+
+                                <circle
+                                    r="14"
+                                    fill="none"
+                                    stroke="${shot.ink}"
+                                    stroke-width="2"
+                                    opacity=".65"
+                                    filter="url(#glGlow)"
+                                />
+
+                            ` : ''}
+
+                        </g>
+
+                    `;
+
+                }).join('')}
+
+                ${last ? `
 
                     <circle
-                        transform="translate(${
-                            pt(
-                                play.coordinate.x,
-                                play.coordinate.y
-                            )
-                        })"
-
-                        r="${play === last ? 7 : 4}"
-
-                        fill="${
-                            play.scoringPlay
-                                ? color(play)
-                                : '#0a1920'
-                        }"
-
-                        stroke="${color(play)}"
-
+                        transform="translate(${last.xy})"
+                        r="13"
+                        fill="none"
+                        stroke="white"
                         stroke-width="2"
-
-                        ${play === last
-                            ? 'filter="url(#glGlow)"'
-                            : ''}
+                        pointer-events="none"
                     />
 
-                `).join('')}
+                    <g pointer-events="none">
 
-                ${last ? trail(last) : ''}
+                        ${trail(last)}
+
+                    </g>
+
+                ` : ''}
 
             </svg>
 
         </div>
 
-        <div class="flex flex-wrap items-center
-            gap-4 mt-3 text-[10px] font-bold">
-
-            <span class="text-emerald-300">
-                ● MADE
-            </span>
-
-            <span class="text-orange-300">
-                ○ MISSED
-            </span>
-
-            <span class="text-white/40">
-                ${shots.length} mapped attempts
-            </span>
-
-        </div>
-
     `;
+
+}
+function shotCenter(stage) {
+
+    // Saved selections for the currently open game
+
+    let side = -1;
+    let period = '';
+    let who = '';
+    let pick = '';
+    let cache = '';
+
+    const quarterName = n =>
+        n > 4 ? 'OT' + (n - 4) : 'Q' + n;
+
+    return function refreshCourt(teams, plays, groups) {
+
+        // =========================================
+        // PLAYER IDENTIFICATION
+        // =========================================
+
+        const roster = new Map();
+
+        for (const group of groups) {
+
+            for (const stats of group.statistics || []) {
+
+                for (const entry of stats.athletes || []) {
+
+                    const athlete = entry.athlete;
+
+                    if (athlete?.id) {
+
+                        roster.set(
+                            String(athlete.id),
+                            athlete
+                        );
+
+                    }
+
+                }
+
+            }
+
+        }
+
+
+        // =========================================
+        // SMART TEAM COLOR SYSTEM
+        // =========================================
+
+        const colors = teams.map(team => {
+
+            const hex = String(
+                team.team.color || ''
+            ).replace('#', '');
+
+            if (!/^[a-f0-9]{6}$/i.test(hex)) {
+                return null;
+            }
+
+            return hex.match(/../g).map(value =>
+
+                Math.round(
+                    105 + .58 * parseInt(value, 16)
+                )
+
+            );
+
+        });
+
+        // Prevent two teams from looking identical
+
+        if (
+
+            !colors[0] ||
+
+            !colors[1] ||
+
+            Math.hypot(
+
+                ...colors[0].map(
+                    (value, index) =>
+                        value - colors[1][index]
+                )
+
+            ) < 115
+
+        ) {
+
+            colors.splice(
+
+                0,
+
+                2,
+
+                [82, 239, 255],
+
+                [255, 180, 76]
+
+            );
+
+        }
+
+        const ink = i =>
+            'rgb(' + colors[i].join(',') + ')';
+
+        const tag = i =>
+
+            (i === 1 ? '◆ ' : '● ') +
+
+            esc(teams[i].team.abbreviation);
+
+
+        // =========================================
+        // PROCESS REAL SHOT LOCATIONS
+        // =========================================
+
+        const rows = [];
+
+        for (const play of plays) {
+
+            const {x, y} = play.coordinate || {};
+
+            if (
+
+                !play.shootingPlay ||
+
+                /free throw/i.test(
+                    play.text + ' ' + play.type?.text
+                ) ||
+
+                !Number.isFinite(x) ||
+
+                !Number.isFinite(y) ||
+
+                x < 0 ||
+
+                x > 50 ||
+
+                y < -5.25 ||
+
+                y > 41.75
+
+            ) continue;
+
+            const i = teams.findIndex(team =>
+
+                team.team.id != null &&
+
+                String(team.team.id) ===
+                String(play.team?.id)
+
+            );
+
+            if (i < 0) continue;
+
+            const athlete =
+                play.participants?.[0]?.athlete || {};
+
+            const id = String(athlete.id || '');
+
+            const person = roster.get(id) || athlete;
+
+            const name =
+
+                person.displayName ||
+
+                person.fullName ||
+
+                play.text?.split(
+                    / makes | misses /i
+                )[0] ||
+
+                'Unknown shooter';
+
+            const n = Number(play.period?.number);
+
+            const clock =
+                play.clock?.displayValue || '--';
+
+            const distance = Math.round(
+
+                Math.hypot(x - 25, y)
+
+            );
+
+            rows.push({
+
+                ...play,
+
+                i,
+
+                id,
+
+                name,
+
+                person,
+
+                n,
+
+                clock,
+
+                key: String(
+
+                    play.id ?? [
+
+                        i,
+
+                        n,
+
+                        clock,
+
+                        play.text,
+
+                        rows.length
+
+                    ]
+
+                ),
+
+                ink: ink(i),
+
+                dist: distance
+
+            });
+
+        }
+
+
+        // =========================================
+        // PREVENT UNNECESSARY LIVE REDRAWS
+        // =========================================
+
+        const signature = JSON.stringify([
+
+            teams.map(team => team.team),
+
+            rows.map(shot => [
+
+                shot.key,
+
+                shot.name,
+
+                shot.coordinate,
+
+                shot.scoringPlay,
+
+                shot.text,
+
+                shot.clock,
+
+                shot.id,
+
+                shot.i,
+
+                shot.n
+
+            ])
+
+        ]);
+
+        if (signature === cache) return;
+
+        cache = signature;
+
+
+        // =========================================
+        // RENDER INTERACTIVE COURT
+        // =========================================
+
+        function draw() {
+
+            const pool = rows.filter(shot =>
+
+                side === -1 || side === shot.i
+
+            );
+
+            const visible = pool.filter(shot =>
+
+                (!period ||
+                    String(shot.n) === period)
+
+                &&
+
+                (!who || who === shot.id)
+
+            );
+
+            const current =
+
+                visible.find(shot => shot.key === pick) ||
+
+                visible.at(-1);
+
+            const people = new Map(
+
+                pool
+
+                    .filter(shot => shot.id)
+
+                    .map(shot => [
+
+                        shot.id,
+
+                        shot.name
+
+                    ])
+
+            );
+
+            const option = (value, label, selected) => `
+
+                <option
+                    value="${esc(value)}"
+
+                    ${value === selected
+                        ? 'selected'
+                        : ''}>
+
+                    ${esc(label)}
+
+                </option>
+
+            `;
+
+            const select = `
+
+                min-w-0 w-full
+                bg-[#102630]
+                rounded-xl
+                px-3 h-11
+                text-sm font-semibold
+                text-white
+                border border-white/10
+                outline-none
+                focus:border-emerald-300/70
+
+            `;
+
+
+            stage.innerHTML = `
+
+                <!-- HEADING -->
+
+                <div class="flex items-center
+                    justify-between mb-4">
+
+                    <div>
+
+                        <div class="text-[9px]
+                            uppercase tracking-[.25em]
+                            text-emerald-300
+                            font-black mb-1">
+
+                            Court Vision
+
+                        </div>
+
+                        <h3 class="text-xl
+                            font-black tracking-tight">
+
+                            Shot Map
+
+                        </h3>
+
+                    </div>
+
+                    <button data-reset
+                        class="flex items-center gap-1.5
+                        text-[11px] font-bold
+                        text-white/60
+                        hover:text-emerald-300
+                        px-3 py-2 rounded-full
+                        bg-white/5">
+
+                        <svg
+                            viewBox="0 0 24 24"
+                            class="w-3.5 h-3.5"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="M3 12a9 9 0 1 0 3-7"/>
+
+                            <path d="M3 4v6h6"/>
+
+                        </svg>
+
+                        Reset
+
+                    </button>
+
+                </div>
+
+
+                <!-- TEAM SELECTORS -->
+
+                <div class="grid grid-cols-3
+                    gap-1.5 p-1.5 mb-4
+                    rounded-[20px]
+                    bg-black/30
+                    border border-white/5">
+
+                    ${[0, -1, 1].map(i => {
+
+                        const active = side === i;
+
+                        const logo = i < 0
+
+                            ? ''
+
+                            : teams[i].team.logo ||
+
+                              teams[i].team.logos?.[0]?.href;
+
+                        return `
+
+                            <button
+
+                                data-team="${i}"
+
+                                aria-pressed="${active}"
+
+                                class="relative flex
+                                    flex-wrap items-center
+                                    justify-center
+                                    gap-1.5
+                                    min-h-12
+                                    rounded-[15px]
+                                    border
+                                    py-2
+                                    text-xs sm:text-sm
+                                    font-black
+                                    transition-all
+                                    duration-300
+                                    active:scale-95
+
+                                    ${active
+
+                                        ? `bg-white/10
+                                           border-current
+                                           shadow-lg`
+
+                                        : `border-transparent
+                                           hover:bg-white/5`}
+
+                                "
+
+                                style="color:${
+                                    i < 0 ? 'white' : ink(i)
+                                }">
+
+                                ${logo ? `
+
+                                    <img
+
+                                        class="w-6 h-6
+                                            sm:w-8 sm:h-8
+                                            object-contain
+                                            drop-shadow-lg"
+
+                                        src="${esc(logo)}"
+
+                                        alt=""
+
+                                    >
+
+                                ` : ''}
+
+                                <span>
+
+                                    ${i < 0
+
+                                        ? 'BOTH'
+
+                                        : tag(i)}
+
+                                </span>
+
+                            </button>
+
+                        `;
+
+                    }).join('')}
+
+                </div>
+
+
+                <!-- QUARTER AND PLAYER FILTERS -->
+
+                <div class="grid
+                    grid-cols-[2fr_3fr]
+                    gap-2 mb-3">
+
+                    <div class="min-w-0">
+
+                        <label class="block text-[9px]
+                            uppercase tracking-[.17em]
+                            font-black text-slate-400
+                            mb-1.5">
+
+                            Period
+
+                        </label>
+
+                        <select
+                            aria-label="Quarter"
+                            class="${select}"
+                            data-q>
+
+                            ${option(
+                                '',
+                                'All periods',
+                                period
+                            )}
+
+                            ${Array.from({
+
+                                length: Math.max(
+
+                                    4,
+
+                                    ...rows.map(
+                                        shot => shot.n || 0
+                                    )
+
+                                )
+
+                            }, (_, index) =>
+
+                                option(
+
+                                    String(index + 1),
+
+                                    quarterName(index + 1),
+
+                                    period
+
+                                )
+
+                            ).join('')}
+
+                        </select>
+
+                    </div>
+
+                    <div class="min-w-0">
+
+                        <label class="block text-[9px]
+                            uppercase tracking-[.17em]
+                            font-black text-slate-400
+                            mb-1.5">
+
+                            Shooter
+
+                        </label>
+
+                        <select
+                            aria-label="Shooter"
+                            class="${select}"
+                            data-p>
+
+                            ${option(
+                                '',
+                                'All players',
+                                who
+                            )}
+
+                            ${[...people]
+
+                                .sort((a, b) =>
+                                    a[1].localeCompare(b[1])
+                                )
+
+                                .map(([value, label]) =>
+
+                                    option(value, label, who)
+
+                                ).join('')}
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+
+                <!-- HOLOGRAPHIC COURT -->
+
+                ${court(visible, current)}
+
+
+                <!-- MARKER LEGEND -->
+
+                <div class="flex items-center
+                    justify-center flex-wrap
+                    gap-x-5 gap-y-2
+                    text-[10px] sm:text-xs
+                    font-bold text-slate-300
+                    my-4">
+
+                    <span class="flex items-center gap-1.5">
+
+                        <span class="w-2.5 h-2.5
+                            rounded-full bg-white">
+                        </span>
+
+                        Made
+
+                    </span>
+
+                    <span class="flex items-center gap-1.5">
+
+                        <span class="w-2.5 h-2.5
+                            rounded-full
+                            border-2 border-white">
+                        </span>
+
+                        Missed
+
+                    </span>
+
+                    <span class="text-white/40">
+
+                        Tap a shot
+
+                    </span>
+
+                </div>
+
+
+                <!-- TEAM SHOOTING PERCENTAGES -->
+
+                <div class="grid
+
+                    ${side < 0
+                        ? 'grid-cols-2'
+                        : 'grid-cols-1'}
+
+                    gap-2.5">
+
+                    ${(side < 0 ? [0, 1] : [side])
+
+                        .map(i => {
+
+                            const attempts =
+
+                                visible.filter(
+                                    shot => shot.i === i
+                                );
+
+                            const made =
+
+                                attempts.filter(
+                                    shot => shot.scoringPlay
+                                ).length;
+
+                            const percentage =
+
+                                attempts.length
+
+                                    ? 100 * made /
+                                      attempts.length
+
+                                    : 0;
+
+                            return `
+
+                                <div class="relative
+                                    overflow-hidden
+                                    rounded-[20px]
+                                    bg-white/[.045]
+                                    border border-white/10
+                                    p-3 sm:p-4">
+
+                                    <div class="absolute
+                                        -top-8 -right-8
+                                        w-24 h-24
+                                        blur-2xl rounded-full
+                                        opacity-10"
+
+                                        style="background:${ink(i)}">
+
+                                    </div>
+
+                                    <div class="relative">
+
+                                        <div class="text-xs
+                                            font-black
+                                            tracking-wider"
+
+                                            style="color:${ink(i)}">
+
+                                            ${tag(i)}
+
+                                        </div>
+
+                                        <div class="text-2xl
+                                            sm:text-3xl
+                                            font-black
+                                            tracking-tight
+                                            tabular-nums my-1">
+
+                                            ${attempts.length
+
+                                                ? percentage
+                                                    .toFixed(1) + '%'
+
+                                                : '--'}
+
+                                        </div>
+
+                                        <div class="text-[11px]
+                                            font-semibold
+                                            text-white/50">
+
+                                            ${made}/${attempts.length}
+                                            mapped FG
+
+                                        </div>
+
+                                        <div class="mt-3
+                                            h-1.5 rounded-full
+                                            overflow-hidden
+                                            bg-black/30">
+
+                                            <div
+
+                                                class="h-full
+                                                    rounded-full
+                                                    transition-all
+                                                    duration-500"
+
+                                                style="
+                                                    width:${percentage}%;
+                                                    background:${ink(i)}
+                                                ">
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            `;
+
+                        }).join('')}
+
+                </div>
+
+
+                <!-- SELECTED SHOT INTELLIGENCE -->
+
+                ${current ? `
+
+                    <div class="relative mt-4
+                        overflow-hidden
+                        bg-black/20
+                        border border-white/10
+                        p-4 rounded-[22px]">
+
+                        <div class="absolute
+                            inset-y-4 left-0
+                            w-[3px] rounded-full"
+
+                            style="background:${current.ink}">
+
+                        </div>
+
+                        <div class="flex items-center
+                            justify-between mb-3">
+
+                            <span class="text-[9px]
+                                font-black uppercase
+                                tracking-[.2em]
+                                text-slate-400">
+
+                                ${pick
+                                    ? 'Selected attempt'
+                                    : 'Latest attempt'}
+
+                            </span>
+
+                            <span class="text-[10px]
+                                font-black rounded-full
+                                px-3 py-1
+
+                                ${current.scoringPlay
+
+                                    ? `text-emerald-300
+                                       bg-emerald-400/10`
+
+                                    : `text-rose-300
+                                       bg-rose-400/10`}">
+
+                                ${current.scoringPlay
+                                    ? 'MADE'
+                                    : 'MISSED'}
+
+                            </span>
+
+                        </div>
+
+
+                        <div class="flex items-center gap-3">
+
+                            ${current.id
+
+                                ? pic(
+
+                                    {
+
+                                        ...current.person,
+
+                                        id: current.id
+
+                                    },
+
+                                    'w-16 h-16 sm:w-20 sm:h-20'
+
+                                )
+
+                                : ''}
+
+                            <div class="min-w-0">
+
+                                <h4 class="text-lg
+                                    sm:text-xl
+                                    font-black
+                                    leading-tight
+                                    tracking-tight">
+
+                                    ${esc(current.name)}
+
+                                </h4>
+
+                                <p class="text-xs
+                                    font-black mt-1.5"
+
+                                    style="color:${current.ink}">
+
+                                    ${tag(current.i)}
+
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="grid grid-cols-3
+                            gap-2 mt-4">
+
+                            <div class="rounded-xl
+                                p-2.5 bg-white/5">
+
+                                <div class="text-[9px]
+                                    uppercase font-bold
+                                    text-white/40">
+
+                                    Distance
+
+                                </div>
+
+                                <div class="font-black
+                                    text-base mt-1">
+
+                                    ≈${current.dist} ft
+
+                                </div>
+
+                            </div>
+
+                            <div class="rounded-xl
+                                p-2.5 bg-white/5">
+
+                                <div class="text-[9px]
+                                    uppercase font-bold
+                                    text-white/40">
+
+                                    Quarter
+
+                                </div>
+
+                                <div class="font-black
+                                    text-base mt-1">
+
+                                    ${quarterName(current.n)}
+
+                                </div>
+
+                            </div>
+
+                            <div class="rounded-xl
+                                p-2.5 bg-white/5">
+
+                                <div class="text-[9px]
+                                    uppercase font-bold
+                                    text-white/40">
+
+                                    Clock
+
+                                </div>
+
+                                <div class="font-black
+                                    text-base mt-1
+                                    tabular-nums">
+
+                                    ${esc(current.clock)}
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <p class="mt-4 text-xs
+                            text-slate-300 leading-relaxed">
+
+                            ${esc(current.text)}
+
+                        </p>
+
+
+                        <div class="mt-4">
+
+                            <select
+
+                                aria-label="Choose shot"
+
+                                class="${select}"
+
+                                data-shot>
+
+                                ${option(
+                                    '',
+                                    'Follow latest shot',
+                                    pick
+                                )}
+
+                                ${visible
+
+                                    .slice()
+
+                                    .reverse()
+
+                                    .map(shot =>
+
+                                        option(
+
+                                            shot.key,
+
+                                            quarterName(shot.n) +
+
+                                            ' · ' +
+
+                                            shot.clock +
+
+                                            ' · ' +
+
+                                            shot.name +
+
+                                            ' · ' +
+
+                                            (shot.scoringPlay
+                                                ? 'Made'
+                                                : 'Missed'),
+
+                                            pick
+
+                                        )
+
+                                    ).join('')}
+
+                            </select>
+
+                        </div>
+
+                    </div>
+
+                ` : `
+
+                    <div class="text-center
+                        rounded-2xl bg-white/5
+                        p-6 mt-4">
+
+                        <p class="text-sm
+                            text-slate-400">
+
+                            No mapped shots for this selection.
+
+                        </p>
+
+                    </div>
+
+                `}
+
+
+                <p class="text-[10px]
+                    leading-relaxed text-white/40 mt-3">
+
+                    Mapped field goals only ·
+                    Estimated distance ·
+                    Illustrated trajectory
+
+                </p>
+
+            `;
+
+
+            // =====================================
+            // TOUCH-OPTIMIZED SHOT SELECTION
+            // =====================================
+
+            const svg = stage.querySelector('svg[viewBox="0 0 600 365"]');
+
+            if (svg) {
+
+                svg.onclick = event => {
+
+                    const matrix = svg.getScreenCTM();
+
+                    if (!matrix) return;
+
+                    const position = new DOMPoint(
+
+                        event.clientX,
+
+                        event.clientY
+
+                    ).matrixTransform(matrix.inverse());
+
+                    let best = 24 / matrix.a;
+
+                    let hit;
+
+                    for (const shot of visible) {
+
+                        const [x, y] = shot.xy;
+
+                        const distance = Math.hypot(
+
+                            x - position.x,
+
+                            y - position.y
+
+                        );
+
+                        if (distance <= best) {
+
+                            hit = shot;
+
+                            best = distance;
+
+                        }
+
+                    }
+
+                    if (hit) {
+
+                        pick = hit.key;
+
+                        draw();
+
+                    }
+
+                };
+
+            }
+
+
+            // =====================================
+            // TEAM SELECTOR AND RESET
+            // =====================================
+
+            stage.onclick = event => {
+
+                const button =
+                    event.target.closest('button');
+
+                if (!button) return;
+
+                if (button.hasAttribute('data-reset')) {
+
+                    side = -1;
+
+                    period = '';
+
+                    who = '';
+
+                } else if (
+                    button.hasAttribute('data-team')
+                ) {
+
+                    side = Number(button.dataset.team);
+
+                    if (!rows.some(shot =>
+
+                        shot.id === who &&
+
+                        (side < 0 || shot.i === side)
+
+                    )) {
+
+                        who = '';
+
+                    }
+
+                } else {
+
+                    return;
+
+                }
+
+                pick = '';
+
+                draw();
+
+            };
+
+
+            // =====================================
+            // QUARTER, PLAYER AND SHOT FILTERS
+            // =====================================
+
+            stage.onchange = event => {
+
+                const target = event.target;
+
+                if (target.hasAttribute('data-q')) {
+
+                    period = target.value;
+
+                }
+
+                if (target.hasAttribute('data-p')) {
+
+                    who = target.value;
+
+                }
+
+                pick = target.hasAttribute('data-shot')
+
+                    ? target.value
+
+                    : '';
+
+                draw();
+
+            };
+
+        }
+
+        draw();
+
+    };
 
 }
 function player({a, r, team}) {
@@ -12672,13 +13845,17 @@ window.openGameModal = gameId => {
 
     stage.className = panel;
 
-    log.className = panel;
+log.className = panel;
 
-    let timer;
+// Persistent interactive shot chart
 
-    let busy = false;
+const updateShotCenter = shotCenter(stage);
 
-    let previous;
+let timer;
+
+let busy = false;
+
+let previous;
 
     dialog.addEventListener('close', () => {
 
@@ -12722,7 +13899,8 @@ window.openGameModal = gameId => {
 
             const plays = data.plays || [];
 
-            const groups = data.boxscore?.players || [];
+const groups = data.boxscore?.players || [];
+updateShotCenter(teams, plays, groups);
 
             const hash = JSON.stringify([
 
@@ -12835,40 +14013,7 @@ window.openGameModal = gameId => {
 
                 }
 
-                stage.innerHTML = `
-
-                    <div class="flex items-center
-                        justify-between">
-
-                        <h3 class="font-black
-                            text-lg tracking-tight">
-
-                            Shot Map
-
-                        </h3>
-
-                        <span class="text-[10px]
-                            text-emerald-300
-                            tracking-widest font-bold">
-
-                            BOTH TEAMS
-
-                        </span>
-
-                    </div>
-
-                    ${court(plays)}
-
-                    <div class="text-[10px] mt-3
-                        text-white/40">
-
-                        Reported shot locations ·
-                        Illustrated trajectory
-
-                    </div>
-
-                `;
-
+                
                 const oldScroll =
                     log.querySelector('[data-feed]')
                         ?.scrollTop || 0;
