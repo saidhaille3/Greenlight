@@ -13215,7 +13215,1287 @@ function header(p,u){
  <button id="glPhoto" aria-label="${u===me?'Change profile photo':'Profile photo'}" class="relative rounded-full ring-2 ring-amber-300/90 ring-offset-2 ring-offset-emerald-950 flex" ${u===me?'':'disabled'}>${avatar(p,'w-16 h-16 text-lg')}${u===me?`<span class="absolute -bottom-1 -right-1 w-6 h-6 grid place-items-center text-xs rounded-full bg-white text-black">${icon('camera')}</span>`:''}</button>
  <div class="min-w-0"><h3 class="text-xl font-extrabold tracking-tight break-words">@${esc(p.username)}</h3><p class="text-xs text-white/75 mt-1 break-words">${esc([p.name,p.age?'Age '+p.age:''].filter(Boolean).join(' · '))}</p></div></div>
  ${p.bio?`<p class="relative mt-5 text-sm break-words whitespace-pre-wrap">${esc(p.bio)}</p>`:''}
- <div class="mt-5 flex border-t border-white/15 pt-4">${['Followers','Following'].map(k=>`<button class="flex-1 hover:text-emerald-300 first:border-r border-white/20" id="to${k}"><strong class="block text-xl" id="stat${k}">…</strong><span class="text-xs text-white/75">${k}</span></button>`).join('')}</div></div>`;
+<div class="mt-5 flex border-t border-white/15 pt-4">
+
+  ${['Followers','Following'].map(k=>`
+
+    <button
+      id="to${k}"
+      class="flex-1 hover:text-emerald-300
+      first:border-r border-white/20 transition">
+
+      <strong
+        class="block text-xl"
+        id="stat${k}">
+        …
+      </strong>
+
+      <span class="text-xs text-white/75">
+        ${k}
+      </span>
+
+    </button>
+
+  `).join('')}
+
+</div>
+
+</div>
+
+<button
+  data-page="${esc(u)}"
+  class="w-full mt-3 py-3.5 rounded-2xl
+  flex items-center justify-center gap-2
+  bg-emerald-600/10 dark:bg-emerald-400/10
+  text-emerald-700 dark:text-emerald-400
+  hover:bg-emerald-600 hover:text-white
+  active:scale-[0.98]
+  font-bold text-sm
+  transition-all duration-300">
+
+  <i class="fa-solid fa-user"></i>
+
+  ${u === me ? 'My Page' : 'View Full Profile'}
+
+  <i class="fa-solid fa-arrow-right text-xs"></i>
+
+</button>`;
+}
+// ========================================
+// GREENLIGHT MEMBER PAGES
+// ========================================
+
+view.addEventListener('click', e => {
+
+  const u = e.target.closest(
+    '[data-page]'
+  )?.dataset.page;
+
+  if (safe(u)) {
+    go(() => memberPage(u));
+  }
+
+});
+
+function memberPage(u) {
+
+  const mine = u === me;
+
+  const root = doc(db, 'pages', u);
+
+  const posts = collection(root, 'entries');
+
+  const glass = `
+    rounded-[1.75rem]
+    border border-black/5 dark:border-white/10
+    bg-white/80 dark:bg-white/[.06]
+    backdrop-blur-xl
+    shadow-sm
+    p-4 sm:p-5
+  `;
+
+  frame(
+    'page',
+    mine ? 'My Page' : 'Member Page',
+
+    `
+
+    <div class="grid gap-5 lg:gap-7
+      lg:grid-cols-[280px_minmax(0,1fr)]
+      items-start">
+
+      <!-- PERSONAL PROFILE -->
+
+      <aside class="lg:sticky lg:top-0 space-y-4">
+
+        <div class="${glass} !p-0 overflow-hidden">
+
+          <div id="wpCover"
+            class="relative h-36 sm:h-44
+            bg-gradient-to-br
+            from-emerald-500
+            via-emerald-900
+            to-black">
+          </div>
+
+          <div id="wpIdentity"
+            class="relative px-5 pb-5 -mt-10">
+          </div>
+
+        </div>
+
+        <!-- PHOTO ALBUMS -->
+
+        <div>
+          <h3 class="${small} mb-3">
+            Photo Albums
+          </h3>
+
+          <div id="wpAlbums"
+            class="flex gap-2 overflow-x-auto
+            no-scrollbar lg:flex-wrap">
+          </div>
+        </div>
+
+      </aside>
+
+      <!-- PERSONAL TIMELINE -->
+
+      <main class="min-w-0 space-y-4">
+
+        ${mine ? `
+
+        <details
+          class="${glass}"
+          id="wpEditor">
+
+          <summary
+            class="font-bold cursor-pointer
+            text-emerald-700 dark:text-emerald-300
+            outline-none">
+
+            + Create Post
+
+          </summary>
+
+          <textarea
+            id="wpText"
+            maxlength="3000"
+            rows="4"
+            placeholder="What's your take?"
+            class="${field} resize-none mt-4">
+          </textarea>
+
+          <input
+            id="wpLink"
+            type="url"
+            maxlength="2048"
+            placeholder="Article or link • https://"
+            class="${field}">
+
+          <label class="block mt-4 text-xs font-bold">
+
+            Photo or video · 30 MB
+
+            <input
+              id="wpFile"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
+
+              class="block mt-2 w-full
+              text-xs
+              file:rounded-xl
+              file:border-0
+              file:p-3
+              file:mr-3
+              file:font-bold
+              file:bg-emerald-100
+              file:text-emerald-900
+              file:cursor-pointer">
+
+          </label>
+
+          <div id="wpPreview"></div>
+
+          <input
+            id="wpAlbum"
+            list="wpNames"
+            maxlength="48"
+            placeholder="New or existing photo album"
+            class="${field}">
+
+          <datalist id="wpNames"></datalist>
+
+          <p class="${muted} my-3 leading-relaxed">
+            Visible to signed-in members.
+            Media links can be shared.
+          </p>
+
+          <button
+            id="wpPublish"
+            class="${green} w-full">
+            Publish
+          </button>
+
+        </details>
+
+        ` : ''}
+
+        <!-- NAVIGATION -->
+
+        <nav
+          id="wpTabs"
+          class="flex gap-2 overflow-x-auto no-scrollbar">
+        </nav>
+
+        <!-- POSTS AND GALLERY -->
+
+        <div
+          id="wpFeed"
+          class="space-y-4">
+        </div>
+
+      </main>
+
+    </div>
+
+    `
+  );
+
+  const key = epoch;
+
+  const wide = 'sm:!max-w-[min(96vw,1060px)]';
+
+  panel.classList.add(wide);
+
+  $('glBody').classList.add(
+    'bg-gradient-to-br',
+    'from-emerald-500/10',
+    'via-transparent',
+    'to-amber-400/10'
+  );
+
+  let settings = {
+    cover: '',
+    pin: ''
+  };
+
+  let rows = [];
+  let tab = 'Posts';
+  let album = '';
+  let preview = '';
+  let off = [];
+
+  const urls = new Map();
+
+  function reset() {
+    off.splice(0).forEach(f => f());
+  }
+
+  clean.push(() => {
+    reset();
+    panel.classList.remove(wide);
+    URL.revokeObjectURL(preview);
+  });
+
+  // ========================================
+  // LIVE PROFILE INFORMATION
+  // ========================================
+
+  listen(card(u), snapshot => {
+
+    const p = snapshot.data() || fallback;
+
+    $('wpIdentity').innerHTML = `
+
+      <div class="inline-flex ring-4
+        ring-white dark:ring-neutral-900
+        rounded-full shadow-lg">
+
+        ${avatar(p, 'w-20 h-20')}
+
+      </div>
+
+      <h2 class="text-xl font-black
+        tracking-tight mt-3 break-words">
+        @${esc(p.username)}
+      </h2>
+
+      <p class="text-sm mt-2 mb-4
+        whitespace-pre-wrap break-words
+        opacity-75 leading-relaxed">
+        ${esc(p.bio)}
+      </p>
+
+      <div class="flex flex-wrap gap-1.5">
+        ${badges(p.favorites)}
+      </div>
+
+      <button
+        id="wpProfile"
+        class="${btn} ${soft} mt-4 w-full">
+
+        ${mine ? 'Edit Profile' : 'Follow & Message'}
+
+      </button>
+
+    `;
+
+    action(
+      'wpProfile',
+      () => mine ? go(edit) : back()
+    );
+
+  });
+
+  // ========================================
+  // FIREBASE MEDIA STORAGE
+  // ========================================
+
+  async function mediaRef(id) {
+
+    const sdk = await import(
+      'https://www.gstatic.com/firebasejs/10.8.0/firebase-storage.js'
+    );
+
+    const storage = sdk.getStorage(app);
+
+    const reference = sdk.ref(
+      storage,
+      'pageMedia/' + u + '/' + id
+    );
+
+    return [sdk, reference];
+
+  }
+
+  function load(el, id) {
+
+    if (!urls.has(id)) {
+
+      urls.set(
+        id,
+        mediaRef(id).then(
+          ([sdk, reference]) =>
+            sdk.getDownloadURL(reference)
+        )
+      );
+
+    }
+
+    urls.get(id)
+      .then(url => {
+
+        if (el.isConnected) {
+          el.src = url;
+        }
+
+      })
+      .catch(() => {
+
+        urls.delete(id);
+
+        el.replaceWith('Media unavailable');
+
+      });
+
+  }
+
+  // ========================================
+  // ARTICLE AND EXTERNAL LINK CARDS
+  // ========================================
+
+  function link(url) {
+
+    if (!url) return '';
+
+    try {
+
+      const address = new URL(url);
+
+      if (
+        address.protocol === 'https:' &&
+        !address.username &&
+        !address.password
+      ) {
+
+        return `
+
+          <a
+            href="${esc(address.href)}"
+            target="_blank"
+            rel="noopener noreferrer"
+
+            class="flex items-center justify-between
+            gap-3 mt-4 p-4 rounded-2xl
+            bg-emerald-500/10
+            hover:bg-emerald-500/20
+            transition-all duration-300">
+
+            <div class="min-w-0">
+
+              <p class="text-[9px] font-black
+                tracking-widest uppercase
+                text-emerald-700 dark:text-emerald-400">
+                Shared Link
+              </p>
+
+              <p class="font-bold text-sm
+                mt-1 truncate">
+                ${esc(address.hostname)}
+              </p>
+
+            </div>
+
+            <i class="fa-solid
+              fa-arrow-up-right-from-square
+              text-emerald-600">
+            </i>
+
+          </a>
+
+        `;
+
+      }
+
+    } catch {}
+
+    return '';
+
+  }
+
+  // ========================================
+  // CREATE POSTS
+  // ========================================
+
+  if (mine) {
+
+    const file = $('wpFile');
+    const text = $('wpText');
+    const url = $('wpLink');
+    const name = $('wpAlbum');
+
+    file.onchange = () => {
+
+      URL.revokeObjectURL(preview);
+
+      const f = file.files[0];
+      const box = $('wpPreview');
+
+      box.replaceChildren();
+
+      if (!f) return;
+
+      const allowedTypes = [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'video/mp4',
+        'video/webm'
+      ];
+
+      if (
+        f.size > 30 * 1024 * 1024 ||
+        !allowedTypes.includes(f.type)
+      ) {
+
+        file.value = '';
+
+        return note(
+          'Use JPG, PNG, WebP, MP4 or WebM up to 30 MB.'
+        );
+
+      }
+
+      const el = document.createElement(
+        f.type.startsWith('video') ? 'video' : 'img'
+      );
+
+      el.controls = true;
+
+      el.className = `
+        mt-4 rounded-2xl
+        max-h-64 mx-auto
+        object-contain
+      `;
+
+      el.src = preview = URL.createObjectURL(f);
+
+      box.append(el);
+
+    };
+
+    action('wpPublish', async e => {
+
+      const f = file.files[0];
+
+      const kind = f
+        ? f.type.startsWith('video')
+          ? 'video'
+          : 'photo'
+        : '';
+
+      const data = {
+
+        text: text.value.trim(),
+
+        url: url.value.trim(),
+
+        kind,
+
+        album: name.value.trim(),
+
+        at: serverTimestamp()
+
+      };
+
+      if (!data.text && !data.url && !f) {
+
+        return note(
+          'Write something or add media.'
+        );
+
+      }
+
+      if (data.url && !link(data.url)) {
+
+        return note('Use an https:// link.');
+
+      }
+
+      if (data.album && kind !== 'photo') {
+
+        return note(
+          'Choose a photo for this album.'
+        );
+
+      }
+
+      const ref = doc(posts);
+
+      const button = e.currentTarget;
+
+      button.textContent = 'Publishing…';
+
+      const fields = [text, url, name, file];
+
+      fields.forEach(el => el.disabled = true);
+
+      let uploaded;
+
+      try {
+
+        if (f) {
+
+          const [sdk, reference] =
+            await mediaRef(ref.id);
+
+          await sdk.uploadBytes(reference, f);
+
+          uploaded = () =>
+            sdk.deleteObject(reference);
+
+        }
+
+        await setDoc(ref, data);
+
+      } catch (err) {
+
+        if (uploaded) {
+          await uploaded().catch(() => {});
+        }
+
+        throw err;
+
+      } finally {
+
+        button.textContent = 'Publish';
+
+        fields.forEach(el => el.disabled = false);
+
+      }
+
+      if (epoch !== key) return;
+
+      text.value = '';
+      url.value = '';
+      file.value = '';
+      name.value = '';
+
+      file.onchange();
+
+      $('wpEditor').open = false;
+
+      tab = 'Posts';
+      album = '';
+
+      paint();
+
+    });
+
+  }
+
+  // ========================================
+  // TIMELINE, PHOTOS AND ALBUMS
+  // ========================================
+
+  function paint() {
+
+    reset();
+
+    const photos = rows.filter(
+      x => x.kind === 'photo'
+    );
+
+    const albums = [
+
+      ...new Set(
+        photos.map(x => x.album).filter(Boolean)
+      )
+
+    ];
+
+    const cover = $('wpCover');
+
+    cover.replaceChildren();
+
+    if (photos.some(x => x.id === settings.cover)) {
+
+      cover.innerHTML = `
+
+        <img
+          class="w-full h-full object-cover"
+          alt="Profile cover">
+
+      `;
+
+      load(cover.firstElementChild, settings.cover);
+
+    }
+
+    function tabs(box, names, selected, choose) {
+
+      box.replaceChildren();
+
+      names.forEach(n => {
+
+        const b = document.createElement('button');
+
+        b.className = btn +
+          ' shrink-0 max-w-full truncate ' +
+
+          (selected === n
+
+            ? 'bg-emerald-700 text-white shadow-sm'
+
+            : soft
+
+          );
+
+        b.textContent = n;
+
+        b.onclick = () => {
+
+          choose(n);
+
+          paint();
+
+        };
+
+        box.append(b);
+
+      });
+
+    }
+
+    tabs(
+      $('wpTabs'),
+
+      ['Posts', 'Photos', 'Videos'],
+
+      tab,
+
+      selected => {
+
+        tab = selected;
+
+        album = '';
+
+      }
+    );
+
+    tabs(
+
+      $('wpAlbums'),
+
+      albums,
+
+      album,
+
+      selected => {
+
+        tab = 'Photos';
+
+        album = selected;
+
+      }
+
+    );
+
+    if (!albums.length) {
+
+      $('wpAlbums').innerHTML = `
+
+        <p class="${muted}">
+
+          ${mine
+            ? 'Create an album when posting a photo.'
+            : 'No albums yet.'}
+
+        </p>
+
+      `;
+
+    }
+
+    if (mine) {
+
+      $('wpNames').innerHTML = albums.map(n =>
+
+        `<option value="${esc(n)}"></option>`
+
+      ).join('');
+
+    }
+
+    const feed = $('wpFeed');
+
+    feed.replaceChildren();
+
+    const visible = tab === 'Photos'
+
+      ? photos.filter(
+          x => !album || x.album === album
+        )
+
+      : tab === 'Videos'
+
+      ? rows.filter(
+          x => x.kind === 'video'
+        )
+
+      : [...rows].sort(
+
+          (a, b) =>
+
+            Number(b.id === settings.pin) -
+
+            Number(a.id === settings.pin)
+
+        );
+
+    if (!visible.length) {
+
+      feed.innerHTML = empty(
+
+        'Nothing here yet',
+
+        mine
+          ? 'Create a post to get started.'
+          : 'Check back later.'
+
+      );
+
+      return;
+
+    }
+
+    // PHOTO GRID
+
+    if (tab === 'Photos') {
+
+      const grid = document.createElement('div');
+
+      grid.className = `
+        grid grid-cols-3
+        sm:grid-cols-4
+        gap-2
+      `;
+
+      feed.append(grid);
+
+      visible.forEach(x => {
+
+        const b = document.createElement('button');
+
+        b.className = `
+          rounded-2xl overflow-hidden
+          aspect-square bg-black/5
+          shadow-sm
+        `;
+
+        b.innerHTML = `
+
+          <img
+            alt="Open photo"
+            loading="lazy"
+            class="w-full h-full
+            object-cover hover:scale-105
+            transition-transform duration-300">
+
+        `;
+
+        grid.append(b);
+
+        load(b.firstElementChild, x.id);
+
+        b.onclick = () => {
+
+          feed.replaceChildren();
+
+          post(x);
+
+          $('glBody').scrollTop = 0;
+
+        };
+
+      });
+
+      return;
+
+    }
+
+    visible.forEach(post);
+
+  }
+
+  // ========================================
+  // INDIVIDUAL POST
+  // ========================================
+
+  function post(x) {
+
+    const ref = doc(posts, x.id);
+
+    const likes = collection(ref, 'likes');
+
+    const comments = collection(ref, 'comments');
+
+    const a = document.createElement('article');
+
+    a.className = glass;
+
+    const pinned = settings.pin === x.id;
+
+    a.innerHTML = `
+
+      <div class="flex items-center gap-2
+        text-xs font-medium opacity-60">
+
+        ${pinned ? `
+          <i class="fa-solid fa-thumbtack
+            text-amber-500"></i>
+          Pinned ·
+        ` : ''}
+
+        ${esc(time(x.at))}
+
+        ${esc(x.album)}
+
+      </div>
+
+      <p class="mt-3 whitespace-pre-wrap
+        break-words leading-relaxed">
+
+        ${esc(x.text)}
+
+      </p>
+
+      ${link(x.url)}
+
+      ${x.kind === 'photo' ? `
+
+        <img
+          alt="Post photo"
+          loading="lazy"
+          class="mt-4 rounded-2xl
+          max-h-[70dvh] mx-auto
+          object-contain">
+
+      ` : x.kind === 'video' ? `
+
+        <video
+          controls
+          playsinline
+          preload="none"
+          class="mt-4 rounded-2xl
+          w-full bg-black">
+        </video>
+
+      ` : ''}
+
+      <div class="flex gap-3 flex-wrap
+        items-center mt-4 pt-2
+        border-t border-black/10
+        dark:border-white/10
+        text-xs font-bold">
+
+        <button data-like
+          class="py-3 transition-colors">
+          ♡ Like
+        </button>
+
+        <button data-reply
+          class="py-3 hover:text-emerald-600">
+
+          <i class="fa-regular fa-comment"></i>
+          Comments
+
+        </button>
+
+        ${mine ? `
+
+          <button data-pin
+            class="hover:text-amber-500">
+
+            ${pinned ? 'Unpin' : 'Pin'}
+
+          </button>
+
+          ${x.kind === 'photo' ? `
+
+            <button data-cover
+              class="hover:text-emerald-600">
+
+              ${settings.cover === x.id
+                ? 'Clear Cover'
+                : 'Set Cover'}
+
+            </button>
+
+          ` : ''}
+
+          <button
+            data-delete
+            class="text-red-500 ml-auto py-3">
+
+            Delete
+
+          </button>
+
+        ` : ''}
+
+      </div>
+
+      <!-- COMMENTS -->
+
+      <div data-thread hidden>
+
+        <div data-list></div>
+
+        <form class="flex items-center gap-2 mt-3">
+
+          <input
+            maxlength="800"
+            required
+            placeholder="Add a comment"
+            class="${field} min-w-0 !mt-0">
+
+          <button class="${green}">
+            Send
+          </button>
+
+        </form>
+
+      </div>
+
+    `;
+
+    $('wpFeed').append(a);
+
+    const q = selector => a.querySelector(selector);
+
+    if (x.kind) {
+
+      load(q('img,video'), x.id);
+
+    }
+
+    // ========================================
+    // REAL-TIME LIKES
+    // ========================================
+
+    const like = q('[data-like]');
+
+    const mineLike = doc(likes, me);
+
+    like.setAttribute('aria-label', 'Like post');
+
+    off.push(
+
+      onSnapshot(likes, snapshot => {
+
+        const liked = snapshot.docs.some(
+          d => d.id === me
+        );
+
+        like.textContent =
+          (liked ? '♥ ' : '♡ ') + snapshot.size;
+
+        like.setAttribute(
+          'aria-pressed',
+          liked
+        );
+
+        like.classList.toggle(
+          'text-rose-500',
+          liked
+        );
+
+        like.onclick = () => (
+
+          liked
+
+            ? deleteDoc(mineLike)
+
+            : setDoc(mineLike, {
+                at: serverTimestamp()
+              })
+
+        ).catch(fail);
+
+      }, fail)
+
+    );
+
+    // ========================================
+    // REAL-TIME COMMENTS
+    // ========================================
+
+    const thread = q('[data-thread]');
+
+    let started = false;
+
+    q('[data-reply]').onclick = () => {
+
+      thread.hidden = !thread.hidden;
+
+      if (started) return;
+
+      started = true;
+
+      off.push(
+
+        onSnapshot(
+
+          query(comments, orderBy('at')),
+
+          snapshot => {
+
+            const list = q('[data-list]');
+
+            list.replaceChildren();
+
+            snapshot.forEach(d => {
+
+              const c = d.data();
+
+              const line =
+                document.createElement('div');
+
+              line.className = `
+                text-sm my-3 p-3
+                rounded-2xl bg-black/[.03]
+                dark:bg-white/[.05]
+                break-words
+              `;
+
+              line.innerHTML = `
+
+                <button
+                  class="font-bold
+                  text-emerald-700
+                  dark:text-emerald-400">
+
+                  Member
+
+                </button>
+
+                ${esc(c.text)}
+
+              `;
+
+              const author =
+                line.firstElementChild;
+
+              getDoc(card(c.uid))
+                .then(snapshot => {
+
+                  author.textContent =
+                    '@' + (
+                      snapshot.data()?.username ||
+                      'Member'
+                    );
+
+                })
+                .catch(fail);
+
+              author.onclick = () =>
+                go(() => profile(c.uid));
+
+              if (mine || c.uid === me) {
+
+                const del =
+                  document.createElement('button');
+
+                del.textContent = 'Remove';
+
+                del.className = `
+                  text-xs ml-2
+                  text-red-500
+                  hover:underline
+                `;
+
+                del.onclick = () =>
+                  deleteDoc(d.ref).catch(fail);
+
+                line.append(del);
+
+              }
+
+              list.append(line);
+
+            });
+
+          },
+
+          fail
+
+        )
+
+      );
+
+    };
+
+    q('form').onsubmit = async e => {
+
+      e.preventDefault();
+
+      const i = q('input');
+
+      const text = i.value.trim();
+
+      if (!text || i.disabled) return;
+
+      i.disabled = true;
+
+      try {
+
+        await addDoc(comments, {
+
+          uid: me,
+
+          text,
+
+          at: serverTimestamp()
+
+        });
+
+        i.value = '';
+
+      } catch (err) {
+
+        fail(err);
+
+      } finally {
+
+        i.disabled = false;
+
+      }
+
+    };
+
+    // ========================================
+    // PAGE OWNER CONTROLS
+    // ========================================
+
+    if (mine) {
+
+      for (const k of ['pin', 'cover']) {
+
+        const b = q('[data-' + k + ']');
+
+        if (b) {
+
+          b.onclick = () =>
+
+            setDoc(root, {
+
+              ...settings,
+
+              [k]: settings[k] === x.id
+                ? ''
+                : x.id
+
+            }).catch(fail);
+
+        }
+
+      }
+
+      q('[data-delete]').onclick = async () => {
+
+        if (!confirm('Delete this post?')) return;
+
+        try {
+
+          await deleteDoc(ref);
+
+          if (x.kind) {
+
+            const [sdk, reference] =
+              await mediaRef(x.id);
+
+            await sdk.deleteObject(reference);
+
+          }
+
+        } catch (err) {
+
+          fail(err);
+
+        }
+
+      };
+
+    }
+
+  }
+
+  // ========================================
+  // RESTORE SAVED PAGE SETTINGS
+  // ========================================
+
+  listen(root, snapshot => {
+
+    if (snapshot.exists()) {
+
+      settings = snapshot.data();
+
+    }
+
+    paint();
+
+  });
+
+  // ========================================
+  // REAL-TIME PERSONAL TIMELINE
+  // ========================================
+
+  listen(
+
+    query(posts, orderBy('at', 'desc')),
+
+    snapshot => {
+
+      rows = snapshot.docs
+
+        .filter(d => d.data().at)
+
+        .map(d => ({
+
+          ...d.data(),
+
+          id: d.id
+
+        }));
+
+      paint();
+
+    }
+
+  );
+
 }
 function home(){
  const p=publicFields(me,self);
@@ -13234,22 +14514,357 @@ function home(){
  for(const [id,fn] of Object.entries({edit,faves,enter:()=>lounge(room),inbox,searchPeople:search,saved:highlights,privacy}))action(id,()=>go(fn));
  action('exit',logout);
 }
-async function upload(e){
- const f=e.target.files[0],u=me;e.target.value='';
- if(!f)return;
- const button=$('glPhoto');button.disabled=true;
- try{
-  if(!f.type.startsWith('image/')||f.type==='image/svg+xml'||f.size>15*1024*1024)throw Error('Choose a device photo under 15 MB.');
-  note('Preparing photo…');
-  const img=new Image(),url=URL.createObjectURL(f);
-  try{img.src=url;await img.decode()}catch{throw Error('Try a JPEG, PNG or WebP image.')}finally{URL.revokeObjectURL(url)}
-  const w=img.naturalWidth,h=img.naturalHeight,m=Math.min(w,h),c=document.createElement('canvas');
-  c.width=c.height=192;c.getContext('2d').drawImage(img,(w-m)/2,(h-m)/2,m,m,0,0,192,192);
-  let src=c.toDataURL('image/jpeg',.84);
-  if(src.length>49000)src=c.toDataURL('image/jpeg',.55);
-  if(src.length>49000||!src.startsWith('data:image/jpeg'))throw Error('Try a smaller image.');
-  await saveMember(u,{profilePic:src});note('Photo saved');
- }catch(err){fail(err)}finally{button.disabled=false}
+async function upload(e) {
+  const file = e.target.files[0];
+  const owner = me;
+
+  e.target.value = '';
+
+  if (!file) return;
+
+  if (
+    !file.type.startsWith('image/') ||
+    file.type === 'image/svg+xml' ||
+    file.size > 15 * 1024 * 1024
+  ) {
+    note('Choose a photo under 15 MB.');
+    return;
+  }
+
+  const image = new Image();
+  const url = URL.createObjectURL(file);
+
+  try {
+    image.src = url;
+    await image.decode();
+  } catch {
+    note('Try a JPEG, PNG or WebP photo.');
+    return;
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+
+  if (owner !== me || !panel.open) return;
+
+  const editor = document.createElement('dialog');
+
+  editor.className = `
+    fixed inset-0 m-auto
+    w-[94vw] max-w-[460px]
+    max-h-[94dvh] overflow-y-auto
+    rounded-[2.25rem]
+    border border-black/10 dark:border-white/10
+    bg-white/95 dark:bg-[#101513]/95
+    text-neutral-950 dark:text-white
+    backdrop-blur-3xl
+    backdrop:bg-black/70
+    backdrop:backdrop-blur-md
+    shadow-2xl p-0
+  `;
+
+  editor.innerHTML = `
+    <div class="relative overflow-hidden p-6 sm:p-8">
+
+      <div class="absolute -top-32 -right-24
+        w-72 h-72 rounded-full bg-emerald-500/10
+        blur-3xl pointer-events-none"></div>
+
+      <div class="relative flex items-center justify-between">
+
+        <div>
+          <p class="text-[10px] font-black uppercase
+            tracking-[0.22em] text-emerald-600
+            dark:text-emerald-400">
+            Greenlight
+          </p>
+
+          <h2 class="text-2xl font-black tracking-tight mt-1">
+            Adjust photo
+          </h2>
+        </div>
+
+        <button id="cropCancel"
+          aria-label="Cancel"
+          class="w-10 h-10 rounded-full
+          bg-black/5 dark:bg-white/10
+          hover:bg-black/10 transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+
+      </div>
+
+      <div class="relative mx-auto mt-7
+        w-full max-w-[310px] aspect-square">
+
+        <canvas id="cropCanvas"
+          width="512" height="512"
+          class="w-full h-full rounded-full
+          touch-none select-none cursor-grab
+          active:cursor-grabbing
+          ring-2 ring-emerald-500
+          ring-offset-4 ring-offset-white
+          dark:ring-offset-[#101513]
+          shadow-xl">
+        </canvas>
+
+      </div>
+
+      <p class="text-center text-xs font-medium
+        text-neutral-500 dark:text-neutral-400 mt-6">
+        Drag your photo to reposition
+      </p>
+
+      <div class="flex items-center gap-4 mt-6">
+
+        <i class="fa-solid fa-minus text-xs opacity-50"></i>
+
+        <input id="cropZoom"
+          aria-label="Photo zoom"
+          type="range"
+          min="1" max="5" step="0.01" value="1"
+          class="w-full accent-emerald-600 cursor-pointer">
+
+        <i class="fa-solid fa-plus text-xs opacity-50"></i>
+
+      </div>
+
+      <div class="flex justify-between items-center mt-4">
+
+        <button id="cropReset"
+          class="text-xs font-bold
+          text-emerald-600 dark:text-emerald-400">
+          Reset
+        </button>
+
+        <span id="cropPercent"
+          class="text-xs font-bold opacity-50">
+          100%
+        </span>
+
+      </div>
+
+      <p id="cropError"
+        role="alert"
+        class="text-sm text-red-500 mt-3 empty:hidden">
+      </p>
+
+      <button id="cropSave"
+        class="relative w-full mt-6 py-4
+        rounded-2xl bg-emerald-600
+        hover:bg-emerald-500
+        active:scale-[0.98]
+        text-white font-extrabold
+        text-sm transition-all duration-200
+        disabled:opacity-50">
+        Save photo
+      </button>
+
+      ${self.profilePic ? `
+        <button id="cropRemove"
+          class="relative w-full mt-3 py-3
+          text-sm font-bold text-red-500
+          hover:text-red-600 transition">
+          Remove profile photo
+        </button>
+      ` : ''}
+
+    </div>
+  `;
+
+  document.body.appendChild(editor);
+  editor.showModal();
+
+  const find = id => editor.querySelector('#' + id);
+
+  const canvas = find('cropCanvas');
+  const ctx = canvas.getContext('2d');
+  const slider = find('cropZoom');
+
+  const size = 512;
+
+  const baseScale = Math.max(
+    size / image.naturalWidth,
+    size / image.naturalHeight
+  );
+
+  let zoom = 1;
+  let x = 0;
+  let y = 0;
+  let drag = null;
+  let saving = false;
+
+  function draw() {
+    const width = image.naturalWidth * baseScale * zoom;
+    const height = image.naturalHeight * baseScale * zoom;
+
+    const maxX = (width - size) / 2;
+    const maxY = (height - size) / 2;
+
+    x = Math.max(-maxX, Math.min(maxX, x));
+    y = Math.max(-maxY, Math.min(maxY, y));
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+
+    ctx.drawImage(
+      image,
+      (size - width) / 2 + x,
+      (size - height) / 2 + y,
+      width,
+      height
+    );
+
+    find('cropPercent').textContent =
+      Math.round(zoom * 100) + '%';
+  }
+
+  canvas.onpointerdown = event => {
+    if (saving || drag) return;
+
+    canvas.setPointerCapture(event.pointerId);
+
+    drag = {
+      id: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originalX: x,
+      originalY: y
+    };
+  };
+
+  canvas.onpointermove = event => {
+    if (!drag || event.pointerId !== drag.id) return;
+
+    const ratio = size / canvas.getBoundingClientRect().width;
+
+    x = drag.originalX +
+      (event.clientX - drag.startX) * ratio;
+
+    y = drag.originalY +
+      (event.clientY - drag.startY) * ratio;
+
+    draw();
+  };
+
+  canvas.onpointerup =
+  canvas.onpointercancel =
+  canvas.onlostpointercapture = event => {
+    if (drag?.id === event.pointerId) drag = null;
+  };
+
+  slider.oninput = () => {
+    const next = Number(slider.value);
+
+    x *= next / zoom;
+    y *= next / zoom;
+
+    zoom = next;
+    draw();
+  };
+
+  find('cropReset').onclick = () => {
+    zoom = 1;
+    x = 0;
+    y = 0;
+    slider.value = '1';
+
+    draw();
+  };
+
+  find('cropCancel').onclick = () => {
+    if (!saving) editor.close();
+  };
+
+  editor.oncancel = event => {
+    if (saving) event.preventDefault();
+  };
+
+  async function savePhoto(src) {
+    if (saving || owner !== me) return;
+
+    saving = true;
+
+    const save = find('cropSave');
+
+    save.disabled = true;
+    save.textContent = 'Saving…';
+
+    try {
+      await saveMember(owner, {
+        profilePic: src
+      });
+
+      if (owner !== me) {
+        editor.close();
+        return;
+      }
+
+      self = { ...self, profilePic: src };
+
+      updateNav();
+      editor.close();
+
+      note(src ? 'Photo saved' : 'Photo removed');
+
+    } catch (error) {
+      find('cropError').textContent =
+        'Unable to save your photo. Please try again.';
+    } finally {
+      saving = false;
+      save.disabled = false;
+      save.textContent = 'Save photo';
+    }
+  }
+
+  find('cropSave').onclick = async () => {
+    const output = document.createElement('canvas');
+
+    output.width = 192;
+    output.height = 192;
+
+    const outputCtx = output.getContext('2d');
+
+    outputCtx.imageSmoothingEnabled = true;
+    outputCtx.imageSmoothingQuality = 'high';
+
+    outputCtx.drawImage(canvas, 0, 0, 192, 192);
+
+    let src = '';
+
+    for (const quality of [.92, .84, .72, .60, .48]) {
+      src = output.toDataURL('image/jpeg', quality);
+
+      if (src.length <= 49000) break;
+    }
+
+    if (src.length > 49000 || !src.startsWith('data:image/jpeg')) {
+      find('cropError').textContent =
+        'This photo could not be compressed. Try another photo.';
+      return;
+    }
+
+    await savePhoto(src);
+  };
+
+  if (find('cropRemove')) {
+    find('cropRemove').onclick = async () => {
+      if (confirm('Remove your profile photo?')) {
+        await savePhoto('');
+      }
+    };
+  }
+
+  draw();
+
+  await new Promise(resolve => {
+    editor.addEventListener('close', () => {
+      editor.remove();
+      resolve();
+    }, { once: true });
+  });
 }
 const input=(label,id,v,len,type='text')=>`<label class="block text-xs font-bold">${label}<input id="${id}" class="${field}" type="${type}" maxlength="${len}" value="${esc(v)}"></label>`;
 const check=(label,id,on)=>`<label class="flex items-center justify-between py-3 text-sm font-medium">${label}<input type="checkbox" class="w-5 h-5 accent-emerald-600" id="${id}" ${on?'checked':''}></label>`;
@@ -13448,15 +15063,58 @@ function chat(source,peer,r){
  const members=new Map(),watched=new Map();
  let list=[],cap=50,stop,busy=false,first=true,loadingHistory=false;
  input.placeholder='Message '+r;input.value=drafts[draft]||'';
- input.oninput=()=>{
-  drafts[draft]=input.value;
-  if(peer)return;
-  const match=input.value.match(/(?:^|\s)@([\w.-]*)$/),box=$('suggest');box.replaceChildren();
-  if(match)for(const p of [...members.values()].filter(p=>p&&p.username.toLowerCase().startsWith(match[1].toLowerCase())).slice(0,4)){
-   const b=document.createElement('button');b.className=btn+' '+soft;b.textContent='@'+p.username;
-   b.onclick=()=>{input.value=input.value.slice(0,input.value.lastIndexOf('@'))+b.textContent+' ';input.oninput();input.focus()};box.append(b);
-  }
- };
+input.oninput = () => {
+  drafts[draft] = input.value;
+
+  if (peer) return;
+
+  const box = $('suggest');
+  box.replaceChildren();
+
+  const match = input.value.match(/(?:^|\s)@([\w.-]*)$/);
+
+  if (!match) return;
+
+  const search = match[1].toLowerCase();
+
+  const matches = [...members.values()].filter(p =>
+    p?.username &&
+    p.username.toLowerCase().startsWith(search)
+  );
+
+  matches.forEach(p => {
+    const b = document.createElement('button');
+
+    b.type = 'button';
+
+    b.className = `
+      shrink-0 px-4 py-2 rounded-full
+      bg-white/90 dark:bg-neutral-900
+      border border-black/5 dark:border-white/10
+      text-sm font-bold shadow-sm
+      transition-all duration-200
+      active:scale-95
+    `;
+
+    b.style.color = /^#[a-f0-9]{6}$/i.test(p.color)
+      ? p.color : '#10b981';
+
+    b.textContent = '@' + p.username;
+
+    b.onmousedown = e => e.preventDefault();
+
+    b.onclick = () => {
+      input.value =
+        input.value.slice(0, input.value.lastIndexOf('@')) +
+        '@' + p.username + ' ';
+
+      input.focus();
+      input.oninput();
+    };
+
+    box.appendChild(b);
+  });
+};
  $('composer').onsubmit=async e=>{
   e.preventDefault();const raw=input.value,text=raw.trim();if(!text||busy||input.disabled)return;
   busy=true;send.disabled=true;
@@ -13474,7 +15132,38 @@ function chat(source,peer,r){
    const u=peer?d.senderId:d.uid,mine=u===me;
    const p=members.get(u)||{...fallback,username:String(d.username||'Member').slice(0,32)};
    const col=/^#[a-fA-F0-9]{6}$/.test(p.color)?p.color:'#10b981';
-   const msg=esc(d.text).replace(/@[\w.-]+/g,m=>`<strong class="underline">${m}</strong>`);
+   const msg = esc(d.text).replace(
+  /(^|[^\w@.+-])@([\w.-]+)/g,
+  (full, prefix, username) => {
+
+    const name = username.replace(/\.+$/, '');
+
+    const taggedUser = [...members.values()].find(
+      member =>
+        member?.username?.toLowerCase() === name.toLowerCase()
+    );
+
+    if (!taggedUser) return full;
+
+    const color = /^#[a-fA-F0-9]{6}$/.test(taggedUser.color)
+      ? taggedUser.color
+      : '#10b981';
+
+    const brightness =
+      parseInt(color.slice(1, 3), 16) * 0.299 +
+      parseInt(color.slice(3, 5), 16) * 0.587 +
+      parseInt(color.slice(5, 7), 16) * 0.114;
+
+    const background =
+      brightness > 137 ? '#14211e' : '#f5f5f5';
+
+    return `${prefix}<span
+      class="inline-block font-extrabold rounded-md px-1.5 py-0.5"
+      style="color:${color};background:${background}"
+    >@${name}</span>${username.slice(name.length)}`;
+
+  }
+);
    return `<div class="flex gap-2.5 py-2.5 ${mine?'flex-row-reverse':''}">
    <button class="self-start shrink-0" aria-label="View @${esc(p.username)}" data-uid="${safe(u)?esc(u):''}">${avatar(p,'w-9 h-9 text-xs')}</button>
    <div class="min-w-0 max-w-[80%] flex flex-col ${mine?'items-end':'items-start'}"><div class="flex items-center flex-wrap gap-2 mb-1.5">
@@ -13484,6 +15173,86 @@ function chat(source,peer,r){
    ${peer?'':`<button class="self-center text-neutral-500 p-1" aria-label="React" data-react="${i}">${icon('face-smile')}</button>`}</div>`;
   }).join('')+(!list.length?empty(peer?'Start a conversation':'First in '+r,peer?'Only the two of you can read this thread.':'Share your take to start the discussion.'):'');
   stream.querySelectorAll('[data-uid]').forEach(b=>b.onclick=()=>safe(b.dataset.uid)?go(()=>profile(b.dataset.uid)):note('This message predates member profiles.'));
+  
+  if (!peer) {
+  stream.querySelectorAll(
+    'button[data-uid]:not([aria-label])'
+  ).forEach(button => {
+
+    let holdTimer;
+    let held = false;
+    let startX, startY;
+
+    button.classList.add(
+      'select-none',
+      'touch-pan-y',
+      '[-webkit-touch-callout:none]'
+    );
+
+    button.oncontextmenu = e => e.preventDefault();
+
+    button.onpointerdown = e => {
+      if (e.button !== 0 || !e.isPrimary) return;
+
+      held = false;
+      startX = e.clientX;
+      startY = e.clientY;
+
+      clearTimeout(holdTimer);
+
+      holdTimer = setTimeout(() => {
+        const member = members.get(button.dataset.uid);
+
+        if (!member?.username || !button.isConnected) return;
+
+        held = true;
+
+        const space =
+          input.value && !/\s$/.test(input.value)
+            ? ' ' : '';
+
+        const mention = space + '@' + member.username + ' ';
+
+        if (input.value.length + mention.length > 1500) return;
+
+        input.value += mention;
+        input.focus({ preventScroll: true });
+        input.oninput();
+
+      }, 450);
+    };
+
+    button.onpointermove = e => {
+      if (Math.hypot(
+        e.clientX - startX,
+        e.clientY - startY
+      ) > 10) {
+        clearTimeout(holdTimer);
+      }
+    };
+
+    button.onpointerup =
+    button.onpointercancel =
+    button.onpointerleave = () => {
+      clearTimeout(holdTimer);
+    };
+
+    button.addEventListener('touchend', e => {
+      if (held && e.cancelable) e.preventDefault();
+    }, { passive: false });
+
+    button.addEventListener('click', e => {
+      if (held && e.detail !== 0) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        held = false;
+      }
+    }, true);
+
+  });
+}
+  
+  
   stream.querySelectorAll('[data-react]').forEach(b=>b.onclick=()=>{
    const box=$('suggest'),d=list[b.dataset.react];box.replaceChildren();
    reactions.forEach(emoji=>{
