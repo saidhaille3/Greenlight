@@ -13176,7 +13176,9 @@ onAuthStateChanged(auth,async user=>{
   const snap=await getDoc(account(u));if(u!==me)return;
   if(snap.data()?.username){
    self=snap.data();updateNav();
-   await saveMember(u);
+saveMember(u).catch(err => {
+  console.warn('Background profile sync failed', err);
+});
    if(u!==me)return;
    session.push(onSnapshot(account(u),s=>{self=s.data();updateNav();if(screen==='home'&&self)home()},fail));
    session.push(onSnapshot(query(collection(db,'inboxes',u,'dialogs'),orderBy('timestamp','desc')),s=>{
@@ -13482,10 +13484,7 @@ function memberPage(u) {
   // LIVE PROFILE INFORMATION
   // ========================================
 
-  listen(card(u), snapshot => {
-
-    const p = snapshot.data() || fallback;
-
+function drawIdentity(p) {
     $('wpIdentity').innerHTML = `
 
       <div class="inline-flex ring-4
@@ -13521,12 +13520,30 @@ function memberPage(u) {
 
     `;
 
-    action(
-      'wpProfile',
-      () => mine ? go(edit) : back()
-    );
+action(
+  'wpProfile',
+  () => mine ? go(edit) : back()
+);
 
-  });
+}
+
+if (mine && self) {
+  drawIdentity(publicFields(u, self));
+}
+
+listen(card(u), snapshot => {
+
+  const latest = snapshot.data();
+
+  drawIdentity(
+    latest || (
+      mine && self
+        ? publicFields(u, self)
+        : fallback
+    )
+  );
+
+});
 
   // ========================================
   // FIREBASE MEDIA STORAGE
@@ -16328,7 +16345,29 @@ input.oninput = () => {
    if(key===epoch&&input.value===raw){input.value='';$('suggest').replaceChildren();stream.scrollTop=stream.scrollHeight}
   }catch(error){fail(error)}finally{busy=false;send.disabled=input.disabled}
  };
- function paint(){
+let paintFrame = 0;
+
+clean.push(() => {
+  cancelAnimationFrame(paintFrame);
+});
+
+function paint() {
+
+  if (paintFrame || key !== epoch) return;
+
+  paintFrame = requestAnimationFrame(() => {
+
+    paintFrame = 0;
+
+    if (key === epoch) {
+      renderChat();
+    }
+
+  });
+
+}
+
+function renderChat() {
   const nearBottom=stream.scrollHeight-stream.clientHeight-stream.scrollTop<72,prev=stream.scrollTop;
   const old=stream.scrollHeight;
   const older=list.length===cap?`<button id="earlier" class="${muted} text-center w-full py-3">Load earlier messages</button>`:'';
