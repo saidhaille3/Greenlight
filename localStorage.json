@@ -1,3 +1,4 @@
 {
-  "nfl_sync_color" : "{\"color\":\"maintenance\",\"label\":\"Under Maintenance\",\"pillBg\":\"rgba(0,0,0,0.9)\",\"pillBorder\":\"rgba(251,191,36,0.6)\"}"
+  "nfl_sync_color" : "{\"color\":\"maintenance\",\"label\":\"Under Maintenance\",\"pillBg\":\"rgba(0,0,0,0.9)\",\"pillBorder\":\"rgba(251,191,36,0.6)\"}",
+  "gl-draft-rep" : "{\"p\":0,\"lv\":1,\"seen\":[],\"xp\":150}"
 }
