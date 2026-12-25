@@ -450,16 +450,8 @@ router.use((req, res, next) => {
   req.method === 'OPTIONS' ? res.sendStatus(204) : next();
 });
 const safe = f => (req, res) => f(req, res).catch(e => { console.error('Draft desk', e.message || e); if (!res.headersSent) res.status(503).json({ error: 'The draft desk is catching up. Try again in a minute.' }); });
-router.get('/', (req, res) => res.json({
-    ready: !!W,
-    day: W?.day || '',
-    scout: SCOUT,
-    voice: VOICE,
-    apiKeyDetected: !!env.ELEVENLABS_API_KEY,
-    voiceIdDetected: !!env.ELEVENLABS_VOICE_ID,
-    validVoiceIds: VOICES.length,
-    version: 3
-}));
+router.get('/', (req, res) => res.json({ ready: !!W, day: W?.day || '', scout: SCOUT, voice: VOICE, v: 2 }));
+require('./field.cjs').mount(router,get,Object.keys(E.BY));
 router.get('/world', safe(async (req, res) => { const w = await fresh(true); if (!w || !w.ok) return res.status(503).json({ error: 'warming up' }); res.set({ 'Content-Type': 'application/json; charset=utf-8', 'Content-Encoding': 'gzip', 'Cache-Control': 'public, max-age=600', Vary: 'Origin, Accept-Encoding' }); res.end(packed); }));
 
 /* ---------- one prospect: news for everyone, network reports kept for four days ---------- */
@@ -473,11 +465,11 @@ router.get('/prospect', safe(async (req, res) => {
   res.set('Cache-Control', 'no-store').json({ news: n?.l || [], file: f || null, more: wait });
 }));
 async function dossier(p) {
-  const { j, urls } = await ask(`Today is ${dayOf(Date.now())}. Build a scouting file on ${p.n}, ${p.p}, ${p.sc}, a 2027 NBA draft prospect. Search for scouting reports, big boards and mock drafts from different outlets, and for this month's news about him.
+  const { j, urls } = await ask(`Today is ${dayOf(Date.now())}. Build a scouting file on ${p.n}, ${p.p}, ${p.sc}, a 2027 NBA draft prospect. Compare scouting coverage from major publishers including ESPN, CBS Sports, NBC Sports, Sports Illustrated, Yahoo Sports, FOX Sports, The Athletic, Bleacher Report and NBA.com, plus independent specialists such as No Ceilings, Tankathon, NBA Draft Room and Rookie Report. Use public pages actually found for the 2027 class. Keep mocks labeled as projected picks. Omit unverifiable views and duplicate syndicated reporting. Include this month's news about him.
 ${RULES} Summarize each outlet's view in your own words. Do not copy their sentences.
-Reply with <json>{"reports":[{"outlet":"name","rank":"their rank or projected pick, or empty","take":"their view in under 26 words","url":"","date":"YYYY-MM-DD or empty"}],"buzz":[{"text":"what people are talking about, under 22 words","url":""}],"comp":""}</json> with up to 7 reports from different outlets and up to 4 buzz items. Leave comp empty unless an outlet names a player comparison, then write it as "Player, per Outlet".`, 6, 4500);
+Reply with <json>{"reports":[{"outlet":"name","rank":"their rank or projected pick, or empty","take":"their view in under 26 words","url":"","date":"YYYY-MM-DD or empty"}],"buzz":[{"text":"what people are talking about, under 22 words","url":""}],"comp":""}</json> with up to 12 reports from different outlets and up to 4 buzz items. Leave comp empty unless an outlet names a player comparison, then write it as "Player, per Outlet".`, 6, 4500);
   const ok = u => typeof u === 'string' && urls.has(u), seen = new Set();
-  return { at: Date.now(), reports: (j?.reports || []).filter(x => x?.take && ok(x.url) && !seen.has(x.outlet) && seen.add(x.outlet)).slice(0, 7).map(x => ({ outlet: cut(x.outlet, 40), rank: cut(x.rank, 24), take: cut(x.take, 220), url: x.url, date: cut(x.date, 10) })), buzz: (j?.buzz || []).filter(x => x?.text && ok(x.url)).slice(0, 4).map(x => ({ text: cut(x.text, 180), url: x.url })), comp: cut(j?.comp, 60) };
+  return { at: Date.now(), reports: (j?.reports || []).filter(x => x?.take && ok(x.url) && !seen.has(x.outlet) && seen.add(x.outlet)).slice(0, 12).map(x => ({ outlet: cut(x.outlet, 40), rank: cut(x.rank, 24), take: cut(x.take, 220), url: x.url, date: cut(x.date, 10) })), buzz: (j?.buzz || []).filter(x => x?.text && ok(x.url)).slice(0, 4).map(x => ({ text: cut(x.text, 180), url: x.url })), comp: cut(j?.comp, 60) };
 }
 
 /* ---------- careers: the one sim each member attached to a profile, judged by real results ---------- */
