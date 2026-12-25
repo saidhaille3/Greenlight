@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GLS | The Front Office</title>
-<meta name="description" content="Run an NBA front office on draft night. Sixty picks, real contracts, real trades."><meta name="theme-color" content="#070d0d">
+<meta name="description" content="Run an NBA front office."><meta name="theme-color" content="#070d0d">
 <script>try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.remove('dark')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=Inter:wght@400;450;500;550;600&family=Space+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -7043,30 +7043,899 @@ const leagueName=g=>fixtureSources[g.s]?.[0]||'Basketball';
 const matchName=g=>g.a+(g.neutral?' vs ':' at ')+g.h;
 let tripMode='duels',tripText='',tripLimit=28;
 function trips(v){
- PF=null;
- if(v){tripText=v.startsWith('p:')?prospect(v.slice(2))?.n||'':'';tripMode=v.startsWith('p:')?'all':v;tripLimit=28}
- const desk=inOffice(),count=tripRoster().filter(q=>!q.done).length;
- openS('Scouting calendar',`<div class="fo-stack"><div class="fo-split"><span class="fo-kicker fo-text-brass">${dateShort(gday())} · Eastern</span><span class="fo-key">${desk?count+' trips booked':'Schedule preview'}</span></div>
- <div class="fo-pills">${[['duels','Head to head'],['all','All games'],['watch','My top 10'],['split','Split opinions'],['trips','Itinerary']].map(([k,t])=>pickBtn('trips',k,t,tripMode)).join('')}</div>
- <input id="tripFilter" type="search" class="fo-input" placeholder="Player, school, city or date" aria-label="Filter games" value="${esc(tripText)}">
- <p class="fo-caption">${desk?'Send one scout to evaluate both sides. A school’s schedule does not guarantee playing time.':'Open a career to send your staff. Dates are published fixtures. Scout observations are simulated.'}</p><div id="tripList"></div></div>`,(desk?navBtn('scouts','','Hire scouts'):'')+navBtn('close','','Done',true),1);
- $('#tripFilter').oninput=e=>{tripText=e.target.value;tripLimit=28;drawTrips()};drawTrips()
+
+  PF = null;
+
+  if(v){
+    tripText = v.startsWith('p:')
+      ? prospect(v.slice(2))?.n || ''
+      : '';
+
+    tripMode = v.startsWith('p:')
+      ? 'all'
+      : v;
+
+    tripLimit = 28;
+  }
+
+  const desk = inOffice();
+
+  const count = tripRoster().filter(
+    q => !q.done
+  ).length;
+
+  const completed = tripRoster().filter(
+    q => q.done
+  ).length;
+
+  const filters = [
+    ['duels','Head to head'],
+    ['all','All games'],
+    ['watch','My top 10'],
+    ['split','Split opinions'],
+    ['trips','My itinerary']
+  ];
+
+  openS(
+
+    'Scouting calendar',
+
+    `
+
+    <div class="fo-stack">
+
+      <!-- CALENDAR HEADER -->
+
+      <div class="fo-glass fo-stack">
+
+        <div class="fo-split">
+
+          <div>
+
+            <span class="
+              fo-kicker
+              fo-text-brass
+            ">
+              Scouting operations
+            </span>
+
+            <div class="
+              fo-text-xl
+              fo-font-semibold
+              fo-mt-1
+            ">
+              ${esc(SE.fmt(gday(),{
+                weekday:'long',
+                month:'long',
+                day:'numeric'
+              }))}
+            </div>
+
+          </div>
+
+          <span class="fo-flag">
+            ET
+          </span>
+
+        </div>
+
+        ${desk ? `
+
+          <div class="
+            fo-grid
+            fo-grid-cols-3
+            fo-gap-2
+          ">
+
+            <div class="
+              fo-panel
+              fo-text-center
+              fo-p-3
+            ">
+
+              <div class="
+                fo-value
+                fo-text-mint
+              ">
+                ${staff().length}
+              </div>
+
+              <span class="fo-key">
+                Scouts
+              </span>
+
+            </div>
+
+            <div class="
+              fo-panel
+              fo-text-center
+              fo-p-3
+            ">
+
+              <div class="
+                fo-value
+                fo-text-brass
+              ">
+                ${count}
+              </div>
+
+              <span class="fo-key">
+                Booked
+              </span>
+
+            </div>
+
+            <div class="
+              fo-panel
+              fo-text-center
+              fo-p-3
+            ">
+
+              <div class="fo-value">
+                ${completed}
+              </div>
+
+              <span class="fo-key">
+                Filed
+              </span>
+
+            </div>
+
+          </div>
+
+        ` : ''}
+
+      </div>
+
+
+      <!-- FILTER CONTROLS -->
+
+      <div class="
+        fo-grid
+        fo-grid-cols-2
+        fo-gap-2
+      ">
+
+        <select
+          id="tripModeSelect"
+          class="fo-input fo-text-sm"
+          aria-label="Scouting filter"
+        >
+
+          ${filters.map(([key,label])=>`
+
+            <option
+              value="${key}"
+              ${tripMode===key?'selected':''}
+            >
+              ${label}
+            </option>
+
+          `).join('')}
+
+        </select>
+
+        <button
+          data-a="trips"
+          data-v="trips"
+          class="${
+            tripMode==='trips'
+              ? 'fo-gold'
+              : 'fo-action'
+          }"
+        >
+
+          ${ic('clock')}
+
+          Itinerary ${count ? `(${count})` : ''}
+
+        </button>
+
+      </div>
+
+
+      <!-- SEARCH -->
+
+      <input
+        id="tripFilter"
+        type="search"
+        class="fo-input"
+        placeholder="Search prospects, schools or dates"
+        aria-label="Search scouting calendar"
+        autocomplete="off"
+        value="${esc(tripText)}"
+      >
+
+
+      <!-- MATCHUPS -->
+
+      <div id="tripList"></div>
+
+
+      <!-- COVERAGE NOTICE -->
+
+      <details class="fo-panel">
+
+        <summary class="
+          fo-text-xs
+          fo-text-sub
+          fo-cursor-pointer
+        ">
+          Schedule and scouting information
+        </summary>
+
+        <p class="fo-caption fo-mt-2">
+
+          ${desk
+            ? 'One scout can evaluate multiple prospects at the same game. Assignments are subject to scheduling and travel availability.'
+            : 'Start a career to assign scouts to upcoming games.'
+          }
+
+          Published schedules do not guarantee
+          individual player appearances.
+          Scouting evaluations are simulated.
+
+        </p>
+
+      </details>
+
+    </div>
+
+    `,
+
+    (desk
+      ? navBtn('scouts','','Hire scouts')
+      : ''
+    ) +
+
+    navBtn('close','','Done',true),
+
+    1
+
+  );
+
+
+  // FILTER EVENTS
+
+  $('#tripModeSelect').onchange = e => {
+
+    trips(e.target.value);
+
+  };
+
+
+  // LIVE SEARCH
+
+  $('#tripFilter').oninput = e => {
+
+    tripText = e.target.value;
+    tripLimit = 28;
+
+    drawTrips();
+
+  };
+
+
+  drawTrips();
+
 }
+
+
+
+// ========================================
+// SCOUTING CALENDAR RESULTS
+// ========================================
+
 function drawTrips(){
- const q=tripText.trim().toLowerCase(),shortlist=myOrder().slice(0,10);
- const gms=tripMode==='trips'?tripRoster().map(z=>z.game).sort((a,b)=>a.d.localeCompare(b.d)):feed.games.filter(g=>g.d>gday());
- const rows=gms.filter(g=>{
-  if(!participants(g).length)return false;
-  if(tripMode==='duels'&&!opposed(g))return false;
-  if(tripMode==='watch'&&!participants(g).some(p=>shortlist.includes(p.id)))return false;
-  if(tripMode==='split'&&!participants(g).some(p=>spread(p)>16))return false;
-  return !q||[g.h,g.a,g.d,g.v,dateShort(g.d),...participants(g).map(p=>p.n)].join(' ').toLowerCase().includes(q);
- });
- $('#tripList').innerHTML=`<span class="fo-key">${rows.length} games</span>`+(rows.slice(0,tripLimit).map(g=>{
-  const ps=participants(g),b=booked(g.id);
-  return `<button class="fo-row" data-a="fixture" data-v="${esc(g.id)}"><span class="fo-text-center fo-w-[42px]"><small class="fo-kicker fo-text-brass">${dateShort(g.d).split(' ')[0]}</small><b class="fo-text-xl">${+g.d.slice(-2)}</b></span><div class="fo-sub"><span class="fo-key">${opposed(g)?'Head to head · ':''}${leagueName(g)} · ${ps.length} tracked</span><b class="fo-block fo-leading-snug">${esc(matchName(g))}</b><span class="fo-caption">${esc(headline(g))}</span>${b?`<b class="fo-key fo-mt-1 fo-text-mint">${b.done?'Report filed':'Assigned'} · ${esc(SCB[b.sid]?.n)}</b>`:''}</div>›</button>`
- }).join('')||'<p class="fo-caption fo-py-5">No games here. Try All games or another search. Coverage is limited to published dates.</p>')+(rows.length>tripLimit?navBtn('moreGames','','Show more games'):'')
+
+  const q = tripText.trim().toLowerCase();
+
+  const shortlist = myOrder().slice(0,10);
+
+  const games = tripMode==='trips'
+
+    ? tripRoster()
+        .map(z=>z.game)
+        .sort((a,b)=>a.d.localeCompare(b.d))
+
+    : feed.games.filter(g=>g.d>gday());
+
+
+  const rows = games.filter(g=>{
+
+    const players = participants(g);
+
+    if(!players.length) return false;
+
+    if(
+      tripMode==='duels' &&
+      !opposed(g)
+    ) return false;
+
+    if(
+      tripMode==='watch' &&
+      !players.some(p=>shortlist.includes(p.id))
+    ) return false;
+
+    if(
+      tripMode==='split' &&
+      !players.some(p=>spread(p)>16)
+    ) return false;
+
+    return !q || [
+
+      g.h,
+      g.a,
+      g.d,
+      g.v,
+      dateShort(g.d),
+
+      ...players.map(p=>p.n)
+
+    ].join(' ').toLowerCase().includes(q);
+
+  });
+
+
+  const results = $('#tripList');
+
+  if(!results) return;
+
+
+  // EMPTY STATE
+
+  if(!rows.length){
+
+    results.innerHTML = `
+
+      <div class="
+        fo-glass
+        fo-text-center
+        fo-py-5
+        fo-stack
+      ">
+
+        <div class="
+          fo-text-lg
+          fo-font-semibold
+        ">
+
+          ${tripMode==='trips'
+            ? 'Your itinerary is empty'
+            : 'No matching games'
+          }
+
+        </div>
+
+        <p class="fo-caption">
+
+          ${tripMode==='trips'
+            ? 'Choose an upcoming matchup and send a scout.'
+            : 'Try another search or explore all upcoming games.'
+          }
+
+        </p>
+
+        ${navBtn(
+          'trips',
+          'all',
+          'Explore all games',
+          true
+        )}
+
+      </div>
+
+    `;
+
+    return;
+
+  }
+
+
+  // RESULTS HEADER
+
+  let html = `
+
+    <div class="
+      fo-split
+      fo-mt-2
+      fo-mb-3
+    ">
+
+      <span class="
+        fo-kicker
+        fo-text-brass
+      ">
+
+        ${tripMode==='trips'
+          ? 'Scouting itinerary'
+          : 'Upcoming matchups'
+        }
+
+      </span>
+
+      <span class="fo-key">
+
+        ${rows.length}
+        ${rows.length===1?'game':'games'}
+
+      </span>
+
+    </div>
+
+  `;
+
+
+  let lastDate = '';
+
+
+  // BUILD MATCHUP CARDS
+
+  rows.slice(0,tripLimit).forEach(g=>{
+
+    const players = participants(g);
+
+    const booking = booked(g.id);
+
+    const duel = opposed(g);
+
+    const watch = players.some(
+      p=>shortlist.includes(p.id)
+    );
+
+    const away = players
+      .filter(p=>p.sc===g.a)
+      .sort((a,b)=>a.r-b.r);
+
+    const home = players
+      .filter(p=>p.sc===g.h)
+      .sort((a,b)=>a.r-b.r);
+
+    const awayStar = away[0];
+
+    const homeStar = home[0];
+
+    const league = leagueName(g).split(' · ')[0];
+
+
+    // GROUP GAMES BY DATE
+
+    if(g.d!==lastDate){
+
+      lastDate = g.d;
+
+      html += `
+
+        <div class="
+          fo-split
+          fo-mt-4
+          fo-mb-3
+        ">
+
+          <div class="
+            fo-flex
+            fo-items-center
+            fo-gap-2
+          ">
+
+            <span class="
+              fo-text-brass
+              fo-text-sm
+              fo-font-semibold
+            ">
+
+              ${esc(SE.fmt(g.d,{
+                weekday:'long',
+                month:'short',
+                day:'numeric'
+              }))}
+
+            </span>
+
+          </div>
+
+          <span class="fo-key">
+
+            ${SE.gap(gday(),g.d)===1
+              ? 'Tomorrow'
+              : SE.gap(gday(),g.d)>1
+                ? 'In '+SE.gap(gday(),g.d)+' days'
+                : g.d===gday()
+                  ? 'Today'
+                  : 'Past'
+            }
+
+          </span>
+
+        </div>
+
+      `;
+
+    }
+
+
+    // PROSPECT DISPLAY
+
+    const playerLine = p => {
+
+      if(!p){
+
+        return `
+
+          <span class="fo-key">
+            No tracked prospect
+          </span>
+
+        `;
+
+      }
+
+      const ranked = shortlist.includes(p.id);
+
+      return `
+
+        <span class="
+          fo-flex
+          fo-items-center
+          fo-gap-1.5
+          fo-mt-1
+        ">
+
+          <span class="
+            fo-text-xs
+            fo-font-semibold
+            fo-shrink-0
+            ${p.r<=10
+              ? 'fo-text-brass'
+              : 'fo-text-mint'
+            }
+          ">
+            #${p.r}
+          </span>
+
+          <span class="
+            fo-text-xs
+            fo-leading-snug
+            fo-text-sub
+          ">
+            ${esc(p.n)}
+          </span>
+
+          ${ranked ? `
+
+            <span
+              class="fo-text-brass"
+              aria-label="My top ten"
+            >
+              ★
+            </span>
+
+          ` : ''}
+
+        </span>
+
+        <span class="fo-key fo-mt-1">
+          ${esc(p.p)}
+        </span>
+
+      `;
+
+    };
+
+
+    // MATCHUP
+
+    html += `
+
+      <button
+
+        data-a="fixture"
+
+        data-v="${esc(g.id)}"
+
+        class="
+          fo-glass
+          fo-block
+          fo-w-full
+          fo-text-left
+          fo-mb-3
+        "
+
+        style="
+          background:
+            radial-gradient(
+              ellipse at 100% 0%,
+              ${booking
+                ? booking.done
+                  ? 'rgba(52,211,153,.14)'
+                  : 'rgba(167,139,250,.16)'
+                : duel
+                  ? 'rgba(36,211,157,.13)'
+                  : 'rgba(65,140,255,.13)'
+              },
+              transparent 65%
+            ),
+            var(--glass);
+
+          border-color:
+            ${booking
+              ? booking.done
+                ? 'rgba(52,211,153,.32)'
+                : 'rgba(167,139,250,.32)'
+              : duel
+                ? 'rgba(52,211,153,.22)'
+                : 'rgba(96,165,250,.22)'
+            };
+
+          box-shadow:
+            inset 0 1px 0 rgba(255,255,255,.05),
+            0 5px 14px rgba(0,0,0,.08);
+
+          transition:
+            transform .2s ease,
+            border-color .2s ease;
+        "
+
+      >
+
+
+        <!-- GAME TYPE -->
+
+        <span class="fo-split">
+
+          <span class="
+            fo-flex
+            fo-items-center
+            fo-gap-2
+            fo-flex-wrap
+          ">
+
+            <span
+
+              class="fo-kicker"
+
+              style="color:${
+                booking
+                  ? booking.done
+                    ? '#34d399'
+                    : '#a78bfa'
+                  : duel
+                    ? '#34d399'
+                    : '#60a5fa'
+              }"
+
+            >
+
+              ${booking
+                ? booking.done
+                  ? '✓ Report filed'
+                  : 'Scout assigned'
+                : duel
+                  ? 'Head to head'
+                  : 'Scouting opportunity'
+              }
+
+            </span>
+
+            ${watch ? `
+
+              <span class="
+                fo-text-brass
+                fo-text-xs
+              ">
+                ★
+              </span>
+
+            ` : ''}
+
+          </span>
+
+
+          <span class="
+            fo-key
+            fo-shrink-0
+          ">
+
+            ${esc(league)}
+
+          </span>
+
+        </span>
+
+
+        <!-- TEAMS -->
+
+        <span class="
+          fo-grid
+          fo-grid-cols-2
+          fo-gap-3
+          fo-mt-4
+        ">
+
+
+          <span class="
+            fo-block
+            fo-min-w-0
+          ">
+
+            <span class="
+              fo-block
+              fo-font-semibold
+              fo-leading-tight
+            " style="font-size:16px">
+
+              ${esc(g.a)}
+
+            </span>
+
+            ${playerLine(awayStar)}
+
+          </span>
+
+
+          <span class="
+            fo-block
+            fo-min-w-0
+          ">
+
+            <span class="
+              fo-block
+              fo-font-semibold
+              fo-leading-tight
+            " style="font-size:16px">
+
+              ${esc(g.h)}
+
+            </span>
+
+            ${playerLine(homeStar)}
+
+          </span>
+
+        </span>
+
+
+        <!-- VENUE -->
+
+        ${g.v ? `
+
+          <span class="
+            fo-key
+            fo-mt-3
+          ">
+
+            ${esc(g.v)}
+
+          </span>
+
+        ` : ''}
+
+
+        <!-- CARD FOOTER -->
+
+        <span class="
+          fo-split
+          fo-mt-3
+          fo-pt-3
+          fo-border-t
+          fo-border-solid
+          fo-border-hair
+        " style="border-width:1px 0 0">
+
+
+          <span class="
+            fo-flex
+            fo-items-center
+            fo-gap-2
+          ">
+
+            <span class="
+              fo-text-xs
+              fo-text-sub
+            ">
+
+              ${players.length}
+
+              ${players.length===1
+                ? 'prospect'
+                : 'prospects'
+              }
+
+            </span>
+
+          </span>
+
+
+          <span class="
+            fo-text-xs
+            fo-font-semibold
+          " style="color:${
+            booking
+              ? booking.done
+                ? '#34d399'
+                : '#a78bfa'
+              : '#e6c27c'
+          }">
+
+            ${booking
+              ? booking.done
+                ? 'View report ›'
+                : 'View assignment ›'
+              : 'View matchup ›'
+            }
+
+          </span>
+
+        </span>
+
+
+        <!-- ASSIGNED SCOUT -->
+
+        ${booking ? `
+
+          <span class="
+            fo-flex
+            fo-items-center
+            fo-gap-2
+            fo-mt-3
+          ">
+
+            ${ava(SCB[booking.sid],30)}
+
+            <span class="
+              fo-text-xs
+              fo-text-sub
+            ">
+
+              ${esc(SCB[booking.sid]?.n||'Scout')}
+
+            </span>
+
+          </span>
+
+        ` : ''}
+
+
+      </button>
+
+    `;
+
+  });
+
+
+  // LOAD MORE
+
+  if(rows.length>tripLimit){
+
+    html += `
+
+      <button
+
+        class="
+          fo-action
+          fo-w-full
+          fo-mt-3
+        "
+
+        data-a="moreGames"
+
+      >
+
+        Load more games
+        (${rows.length-tripLimit} remaining)
+
+      </button>
+
+    `;
+
+  }
+
+
+  results.innerHTML = html;
+
 }
+
+
 function clash(g,sid){
  return tripRoster().find(q=>q.sid===sid&&q.id!==g.id&&(q.game.d===g.d||Math.abs(SE.gap(q.game.d,g.d))===1&&region(g)!==region(q.game)))
 }
