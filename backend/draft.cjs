@@ -3,6 +3,8 @@
 //   app.use('/api/draft', require('./draft.cjs')); // the draft game
 // It uses FIREBASE_SERVICE_ACCOUNT and ANTHROPIC_API_KEY, which you already have in Render.
 // Optional settings: DRAFT_SCOUT=off (no Claude calls), DRAFT_SCOUT_LIMIT (player reports per day, 25), DRAFT_MODEL, DRAFT_DAY (2027-06-23T23:00:00Z).
+// The owner's voice on calls: ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID (one id, or several with commas so teams get different owners).
+// Optional: ELEVENLABS_MODEL (eleven_multilingual_v2), ELEVENLABS_DAILY (new letters voiced per day, 4000).
 const express = require('express'), zlib = require('zlib');
 const router = express.Router(), env = process.env;
 /* ===== DATA =====
@@ -448,7 +450,7 @@ router.use((req, res, next) => {
   req.method === 'OPTIONS' ? res.sendStatus(204) : next();
 });
 const safe = f => (req, res) => f(req, res).catch(e => { console.error('Draft desk', e.message || e); if (!res.headersSent) res.status(503).json({ error: 'The draft desk is catching up. Try again in a minute.' }); });
-router.get('/', (req, res) => res.json({ ready: !!W, day: W?.day || '', scout: SCOUT, v: 1 }));
+router.get('/', (req, res) => res.json({ ready: !!W, day: W?.day || '', scout: SCOUT, voice: VOICE, v: 2 }));
 router.get('/world', safe(async (req, res) => { const w = await fresh(true); if (!w || !w.ok) return res.status(503).json({ error: 'warming up' }); res.set({ 'Content-Type': 'application/json; charset=utf-8', 'Content-Encoding': 'gzip', 'Cache-Control': 'public, max-age=600', Vary: 'Origin, Accept-Encoding' }); res.end(packed); }));
 
 /* ---------- one prospect: news for everyone, network reports kept for four days ---------- */
@@ -482,5 +484,23 @@ async function career(uid) {
 router.get('/gm/:uid', safe(async (req, res) => { if (!/^[\w-]{1,128}$/.test(req.params.uid)) return res.status(400).json({ error: 'Bad id' }); const v = await career(req.params.uid); v ? res.set('Cache-Control', 'no-store').json(v) : res.status(404).json({ error: 'No career yet' }); }));
 let top = { t: 0, l: [] };
 router.get('/careers', safe(async (req, res) => { const db = store(); if (db && Date.now() - top.t > 6e5) { const s = await db.collection('draftGM').orderBy('score', 'desc').limit(50).get(); top = { t: Date.now(), l: s.docs.map(d => { const x = d.data(); return { uid: d.id, username: x.username, team: x.team, grade: x.grade, score: x.score || 0, rank: x.rank || 0, fired: x.fired || '' }; }) }; } res.json({ list: top.l }); }));
+/* ---------- the owner's voice: ElevenLabs speaks each line once, then it is saved and reused for free ---------- */
+const VOICES = (env.ELEVENLABS_VOICE_ID || '').split(',').map(x => x.trim()).filter(x => /^[A-Za-z0-9]{10,40}$/.test(x)), VMODEL = env.ELEVENLABS_MODEL || 'eleven_multilingual_v2';
+const VOICE = !!env.ELEVENLABS_API_KEY && VOICES.length > 0, spoken = new Map(), making = new Map(); let talk = { d: '', chars: 0, by: {} };
+async function sayLine(id, voice, text) {
+  const db = store(), ref = db?.doc('draftVoice/' + id); const s = await ref?.get().catch(() => null); if (s?.exists) return Buffer.from(s.data().mp3);
+  const max = +env.ELEVENLABS_DAILY || 4000; if (talk.chars + text.length > max) throw Object.assign(Error('voice limit for today'), { code: 429 }); talk.chars += text.length;
+  const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_128`, { method: 'POST', signal: AbortSignal.timeout(18000), headers: { 'xi-api-key': env.ELEVENLABS_API_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ text, model_id: VMODEL, voice_settings: /v3/.test(VMODEL) ? { stability: 0.5 } : { stability: 0.42, similarity_boost: 0.8, style: 0.3, use_speaker_boost: true } }) });
+  if (!r.ok) { talk.chars -= text.length; throw Error('ElevenLabs ' + r.status + ' ' + (await r.text()).slice(0, 300)); }
+  const mp3 = Buffer.from(await r.arrayBuffer()); if (mp3.length < 9e5) ref?.set({ mp3, text, at: Date.now() }).catch(e => console.error('Voice line not saved', e.message)); return mp3;
+}
+router.post('/voice', express.json({ limit: '4kb' }), async (req, res) => {
+  if (!VOICE) return res.status(501).json({ error: 'No voice set up' }); let uid; try { uid = await who(req); } catch { return res.status(401).json({ error: 'Sign in to hear the call' }); }
+  const text = String(req.body?.text || '').replace(/\$([\d.]+)M\b/g, '$1 million dollars').replace(/\s+/g, ' ').trim(), team = String(req.body?.team || ''); if (!text || text.length > 280 || !Object.hasOwn(E.T, team)) return res.status(400).json({ error: 'Bad line' });
+  const d = dayOf(Date.now()); if (talk.d !== d) talk = { d, chars: 0, by: {} }; if ((talk.by[uid] = (talk.by[uid] || 0) + 1) > 80) return res.status(429).json({ error: 'That is a lot of calls for one day' });
+  const voice = VOICES[Object.keys(E.T).indexOf(team) % VOICES.length], id = require('crypto').createHash('sha256').update(voice + VMODEL + text).digest('hex').slice(0, 40);
+  try { let b = spoken.get(id); if (!b) { if (!making.has(id)) making.set(id, sayLine(id, voice, text).finally(() => making.delete(id))); b = await making.get(id); spoken.set(id, b); if (spoken.size > 120) spoken.delete(spoken.keys().next().value); } res.set({ 'Content-Type': 'audio/mpeg', 'Cache-Control': 'private, max-age=86400' }).send(b); }
+  catch (e) { console.error('Owner voice', e.message); res.status(e.code === 429 ? 429 : 503).json({ error: 'No voice right now' }); }
+});
 setTimeout(() => fresh(false).catch(() => {}), 8000).unref?.(); setInterval(() => fresh(false).catch(() => {}), 36e5).unref?.();
 module.exports = router;
