@@ -5315,7 +5315,21 @@ function podium(fxv){const k=U.pick,t=TM[k],r=base.T[k],ks=E.picksOf(base,k),n=k
  <div class="plogo"><div class="sw" style="--fx:${fxv||0}px">${logo(k)}</div></div><div class="pname"><h2>${t.city} ${t.nm}</h2><p>${MODE[E.mode(base,k)]}. Needs ${E.topNeeds(base,k).map(q=>POS[q]).join(' and ')}</p><p class="gm">You take over from ${esc(GMS[k])}</p></div>
  <div class="stat4"><div><b>${r.w}-${r.l}</b><span>Record</span></div><div><b>${m1(E.payroll(base,k)).replace(/\.\dM/,'M')}</b><span>Payroll</span></div><div><b>${n.length}</b><span>Picks</span></div><div><b>${f.length}</b><span>Future firsts</span></div></div><div class="rivs"><span>Rivals</span>${RIV[k].map(x=>`<button data-a="team" data-v="${x}" aria-label="${TM[x].nm}">${logo(x,30)}</button>`).join('')}</div>`}
 const segs=(a,o,cur)=>`<div class="seg" role="group">${o.map(([v,n])=>`<button data-a="${a}" data-v="${v}" class="${String(v)===String(cur)?'on':''}" aria-pressed="${String(v)===String(cur)}">${n}</button>`).join('')}</div>`;
-function setup(){return `<div class="gl rules">${ownerSetup()}<div><h3>Difficulty</h3>${segs('diff',[[0,'Rookie'],[1,'Pro'],[2,'All-Star'],[3,'Hall']],U.diff)}<p>${DIFF[U.diff].d}</p></div><div><h3>Time to pick</h3>${segs('clk',[[30,'30s'],[60,'1 min'],[120,'2 min'],[0,'No clock']],U.clock)}</div><div><h3>Expiring contracts</h3>${segs('exp',[['open','Can be traded'],['real','Locked']],U.exp)}<p>${U.exp==='open'?'Everyone on a roster is on the table.':'The real rule: a deal that ends this summer can’t move on draft night.'}</p></div><div><h3>Trade deadline</h3>${segs('dl',[['on','February 11'],['off','No deadline']],U.dl)}<p>${U.dl==='off'?'Deal whenever you want, all season.':'The desk closes on the real date and opens again when your season is over.'}</p></div><div><h3>Trading picks</h3>${segs('rule',[['open','Trade any pick'],['real','NBA rule']],U.rule)}<p>${U.rule==='open'?'Every first and second is yours to deal.':'The real rule: no going without a first two years in a row, and picks tied to older trades stay put.'}</p></div></div>`}
+function setup(){return `<div class="gl rules"><div><h3>Difficulty</h3>${segs('diff',[[0,'Rookie'],[1,'Pro'],[2,'All-Star'],[3,'Hall']],U.diff)}<p>${DIFF[U.diff].d}</p></div><div><h3>Time to pick</h3><div class="fo-panel fo-mt-2">
+  <div class="fo-split">
+    <span>First round</span>
+    <strong class="fo-text-mint">5:00</strong>
+  </div>
+
+  <div class="fo-split fo-mt-2">
+    <span>Second round</span>
+    <strong class="fo-text-mint">4:00</strong>
+  </div>
+
+  <p class="fo-caption fo-mt-3">
+    NBA draft timing applies automatically.
+  </p>
+</div></div><div><h3>Expiring contracts</h3>${segs('exp',[['open','Can be traded'],['real','Locked']],U.exp)}<p>${U.exp==='open'?'Everyone on a roster is on the table.':'The real rule: a deal that ends this summer can’t move on draft night.'}</p></div><div><h3>Trade deadline</h3>${segs('dl',[['on','February 11'],['off','No deadline']],U.dl)}<p>${U.dl==='off'?'Deal whenever you want, all season.':'The desk closes on the real date and opens again when your season is over.'}</p></div><div><h3>Trading picks</h3>${segs('rule',[['open','Trade any pick'],['real','NBA rule']],U.rule)}<p>${U.rule==='open'?'Every first and second is yours to deal.':'The real rule: no going without a first two years in a row, and picks tied to older trades stay put.'}</p></div></div>`}
 function setTeam(k,d){U.pick=k;if(TM[k].cf!==U.conf){U.conf=TM[k].cf;const x=$('#divs');if(x)x.innerHTML=divs()}mem.set('gl-draft-team',k);tint(k);$('#pod').innerHTML=podium(d*70);document.querySelectorAll('#divs .dv button').forEach(b=>b.classList.toggle('on',b.dataset.v===k));$('[data-a=start]').textContent=`Take the ${TM[k].nm} job`}
 /* ---------- the shell ---------- */
 const shellTop=()=>{const pay=E.payroll(G,G.you),rm=CAP.a1-pay;return `<button class="tap" data-a="menu" aria-label="Menu">${logo(G.you,42)}</button><div class="capbar"><b>${TM[G.you].nm}</b><span>${G.cal?`${G.T[G.you].w}-${G.T[G.you].l}, `:''}${rm>=0?m1(rm)+' apron room':m1(-rm)+' over apron'}</span></div>${G.job?`<button class="jobb" data-a="job" aria-label="Job security ${G.job.v} percent" style="--v:${G.job.v}%;--jc:${jobC(G.job.v)}"><b class="num">${G.job.v}</b><i></i></button>`:''}<div class="mini" id="mini" hidden></div>${G.job&&!RM?`<button class="ic mb" data-a="inbox" aria-label="Messages">${ic('msg')}<em id="mbdg" ${unread()?'':'hidden'}>${unread()||''}</em></button><button class="ic" data-a="mute" aria-label="${mute?'Turn sound on':'Turn sound off'}">${ic(mute?'mute':'snd')}</button>`:topbtns()}`};
@@ -5360,16 +5374,248 @@ const line=id=>`<p>${esc(E.short(G,id))}<em>${esc(sub(id))}</em></p>`,alive=tr=>
 function advice(){const k=E.clockTeam(G),b=E.best(G,G.you,1)[0],top=E.left(G)[0],n=E.topNeeds(G,G.you)[0];if(k===G.you)return top.r+3<b.r||top.r===b.r?`${top.n} is the best player left${fitTxt(G.you,top)?' and he fits':''}. ${top.r<G.cur?`My board had him at ${top.r}. That’s a gift.`:`I’d take him.`}`:`I like ${b.n} here. We’re thin at ${POS[n]}, and ${top.n} is the best name if you’d rather take talent.`;
  const nx=E.picksOf(G,G.you).filter(x=>x.y===2027&&x.slot>G.cur).sort((a,b)=>a.slot-b.slot)[0];if(!nx)return 'We’re out of picks tonight. If someone slides, I’ll tell you who to call.';const d=nx.slot-G.cur-1,sl=E.left(G).find(p=>p.r<G.cur-3);if(sl)return `${sl.n} is still there. We had him at ${sl.r}.`;return d<=1?'We’re up next. Have two names ready.':`${d} picks until we’re up at ${nx.slot}. ${PR[Math.min(99,nx.slot-1)].n} is the name to watch.`}
 function draftS(){const k=E.clockTeam(G),t=TM[k],me=k===G.you,n=G.cur+1,last=G.log.filter(l=>l.t!=='open').slice(0,wide()?9:6);
- return strip()+`<section class="gl clock" style="--ta:${t.c1}"><div class="orb" id="orb"><svg class="rg" viewBox="0 0 200 200" aria-hidden="true"><circle class="t" cx="100" cy="100" r="97"/><circle class="v" id="ring" cx="100" cy="100" r="97" stroke-dasharray="609.5" stroke-dashoffset="0"/></svg><span class="hl"></span><span class="sw" style="--fx:50px">${logo(k)}</span></div>
+ return strip()+`
+${G.clockViolations >= 1 && G.job ? `
+  <div class="
+    fo-rounded-xl
+    fo-bg-[#491b24]
+    fo-border
+    fo-border-solid
+    fo-border-[#ff646440]
+    fo-p-3
+    fo-mb-3
+  ">
+    <div class="fo-split">
+      <span class="fo-text-[#ff8585] fo-font-semibold fo-text-xs fo-uppercase fo-tracking-wider">
+        Final warning
+      </span>
+
+      <strong class="fo-text-[#ff8585]">
+        1 / 2
+      </strong>
+    </div>
+
+    <p class="fo-caption fo-mt-2">
+      Your next missed selection deadline will
+      result in immediate termination.
+    </p>
+  </div>
+` : ''}
+<section class="gl clock" style="--ta:${t.c1}"><div class="orb" id="orb"><svg class="rg" viewBox="0 0 200 200" aria-hidden="true"><circle class="t" cx="100" cy="100" r="97"/><circle class="v" id="ring" cx="100" cy="100" r="97" stroke-dasharray="609.5" stroke-dashoffset="0"/></svg><span class="hl"></span><span class="sw" style="--fx:50px">${logo(k)}</span></div>
  <h2>${me?'You’re on the clock':RM&&RM.seats[k]?`${esc(RM.name(k))} is on the clock`:`${t.city} is on the clock`}</h2><p class="say">Pick ${n}, ${n<=30?'first':'second'} round${G.K[G.order[G.cur]].orig!==k?`, from ${TM[G.K[G.order[G.cur]].orig].city}`:''}</p>${me?`<div class="big-t" id="bigt"></div><div class="row"><button class="btn go" data-a="tab" data-v="board">Make the pick</button><button class="btn" data-a="shopk" data-v="${G.order[G.cur]}">Trade down</button></div>`:RM?`<p class="say num" id="rclk" style="font-size:24px"></p>`:`<div class="row"><button class="ic" data-a="play" aria-label="${U.play?'Pause':'Play'}" style="width:50px;height:50px">${ic(U.play?'pause':'play')}</button><button class="btn" data-a="fast" aria-pressed="${!!U.fast}">${U.fast?'3x':'1x'} speed</button><button class="btn" data-a="simme">${ic('ff')}${E.picksOf(G,G.you).some(x=>x.y===2027)?'My pick':'Finish'}</button></div>`}</section>
  ${callCard()}<div class="gl tip"><div class="bot">${bot()}</div><p><small>Pulse</small>${esc(advice())}</p></div>
  ${me?`<section class="gl sec"><h3>${RM?`For you at ${n}`:'Your scouts say'}</h3><div class="list">${(RM||!G.hid?E.best(G,G.you,4):staffBest(4)).map(p=>prow(p)).join('')}</div>${RM||!G.hid?'':`<p class="note">${staff().length?`${E.list(staff().slice(0,3).map(s=>s.n.split(' ')[0]))}${staff().length>3?' and the rest':''} put this together. It’s only as good as they are.`:'You have no scouts, so this is the public board.'}</p>`}</section>`:''}
  ${last.length?`<section class="gl sec"><h3>Just in</h3><div class="list">${last.map(logRow).join('')}</div></section>`:''}`}
 function logRow(l){if(l.t==='pick'){const p=PR[l.r-1],df=l.slot-l.r;return `<button class="r tap" data-a="pro" data-v="${l.r}">${logo(l.k,38)}<span class="t"><b>${esc(p.n)}</b><span>No. ${l.slot}, ${p.p}, ${esc(p.sc)}</span></span><span class="e">${df>=6?'<span class="good">Steal</span>':df<=-9?'<span class="bad">Reach</span>':''}</span></button>`}
  return `<div class="r">${logo(l.rec.recs[0].k,38)}<span class="t"><b>Trade: ${l.rec.recs.map(r=>TM[r.k].nm).join(' and ')}</b>${l.rec.recs.map(r=>`<span style="white-space:normal">${r.k} get ${esc(r.got.join(', '))}</span>`).join('')}</span><span class="e"></span></div>`}
+ function officialDraftClock() {
+  if (!G) return 300;
+
+  // Picks 1–30
+  if (G.cur < 30) return 300;
+
+  // Picks 31–60
+  return 240;
+}
 /* clock and the other 29 teams */
-function mini(){const m=$('#mini');if(!m)return;const me=G.phase==='draft'&&E.clockTeam(G)===G.you;m.hidden=!me||!G.clock;if(me&&G.clock){const s=Math.max(0,Math.ceil(left_));m.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');m.classList.toggle('hot',s<=10);const b=$('#bigt');if(b)b.textContent=m.textContent;const r=$('#ring');if(r)r.style.strokeDashoffset=609.5*(1-left_/G.clock);const o=$('#orb');if(o)o.classList.toggle('hot',s<=10)}}
-let onClk=-1;function loop(){clearTimeout(aiT);if(!G||G.phase!=='draft'||U.scr!=='game')return;if(RM)return RM.loop();if(E.clockTeam(G)===G.you){if(onClk!==G.cur){onClk=G.cur;left_=G.clock;sfx.ring();if(Math.random()<.68)setTimeout(()=>{if(G&&G.phase==='draft'&&E.clockTeam(G)===G.you&&!$('#sheet').classList.contains('on'))incoming()},2600);clearInterval(tick);if(G.clock)tick=setInterval(()=>{if(busy||document.hidden||U.scr!=='game')return;if(!G||G.phase!=='draft'||E.clockTeam(G)!==G.you){clearInterval(tick);return}left_-=slowOn()?.22:1;if(left_<=5&&left_>0&&!slowOn())sfx.tick();mini();if(left_<=0){clearInterval(tick);const q=autoR();closeS();LN=[];endLines();toast('Time ran out. The league took the top name on your list.');if(G.job)E.mood(G,-6,'Let the clock run out');mine(q)}},1000)}mini();return}
+function mini(){const m=$('#mini');if(!m)return;const me=G.phase==='draft'&&E.clockTeam(G)===G.you;m.hidden=!me||!officialDraftClock();if(me&&officialDraftClock()){const s=Math.max(0,Math.ceil(left_));m.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');m.classList.toggle('hot',s<=10);const b=$('#bigt');if(b)b.textContent=m.textContent;const r=$('#ring');if(r)r.style.strokeDashoffset=609.5*(1-left_/officialDraftClock());const o=$('#orb');if(o)o.classList.toggle('hot',s<=10)}}
+function draftClockViolation() {
+  if (!G || G.phase !== 'draft' || RM) return;
+  if (E.clockTeam(G) !== G.you) return;
+
+  clearInterval(tick);
+  clearTimeout(aiT);
+
+  busy = true;
+  closeS();
+  endLines();
+  endCall();
+
+  U.tr = null;
+  U.call = null;
+
+  G.clockViolations = (G.clockViolations || 0) + 1;
+
+  const current = G.cur;
+  const pickNumber = current + 1;
+
+  // SECOND VIOLATION -- TERMINATION
+  if (G.clockViolations >= 2 && G.job) {
+
+    G.job.log.unshift({
+      d: -G.job.v,
+      why: 'Missed two draft selection deadlines.',
+      at: Date.now()
+    });
+
+    G.job.v = 0;
+    G.job.fired = true;
+
+    save();
+    fired();
+    return;
+  }
+
+  // FIRST VIOLATION -- JOB SECURITY
+  if (G.job) {
+    const penalty = Math.min(15, Math.max(0, G.job.v - 1));
+
+    E.mood(
+      G,
+      -penalty,
+      'Missed the deadline at pick No. ' + pickNumber
+    );
+  }
+
+  // FINAL PICK -- FORFEITURE
+  if (current === G.order.length - 1) {
+
+    const lastPick = G.K[G.order[current]];
+
+    lastPick.used = 1;
+    lastPick.forfeited = true;
+
+    G.cur++;
+    G.phase = 'done';
+
+    busy = false;
+    save();
+
+    toast('Selection forfeited. The draft is over.');
+
+    finish();
+    return;
+  }
+
+  // EXCHANGE THE TWO DRAFT POSITIONS
+  const currentPick = G.K[G.order[current]];
+  const nextPick = G.K[G.order[current + 1]];
+
+  const nextTeam = nextPick.own;
+
+  currentPick.own = nextTeam;
+  nextPick.own = G.you;
+
+  onClk = -1;
+  left_ = 0;
+
+  U.play = true;
+  U.tab = wide() ? 'board' : 'draft';
+
+  // Adjacent picks owned by the same franchise
+  if (nextTeam === G.you) {
+    E.pick(G, E.choose(G, G.you).r);
+    prune();
+  }
+
+  save();
+
+  busy = false;
+
+  sfx.no();
+  all();
+
+  openS(
+    'Draft clock violation',
+
+    `
+    <div class="fo-stack">
+
+      <div class="fo-panel">
+
+        <div class="fo-kicker fo-text-brass">
+          Official league notification
+        </div>
+
+        <h2 class="fo-text-2xl fo-mt-2">
+          Selection deadline missed
+        </h2>
+
+        <p class="fo-caption fo-mt-3">
+          Your franchise failed to submit its
+          selection within the allotted time.
+        </p>
+
+      </div>
+
+      <div class="fo-grid fo-grid-cols-2 fo-gap-3">
+
+        <div class="fo-panel fo-text-center">
+          <span class="fo-key">Original pick</span>
+
+          <strong class="fo-text-4xl">
+            #${pickNumber}
+          </strong>
+        </div>
+
+        <div class="fo-panel fo-text-center">
+          <span class="fo-key">New pick</span>
+
+          <strong class="fo-text-4xl fo-text-[#ff7272]">
+            #${pickNumber + 1}
+          </strong>
+        </div>
+
+      </div>
+
+      <div class="fo-panel">
+
+        <div class="fo-kicker fo-text-[#ff7272]">
+          ${G.job ? 'Ownership · Final warning' : 'Draft penalty'}
+        </div>
+
+        <p class="fo-caption fo-mt-3">
+          ${nextTeam === G.you
+            ? 'Your assistant GM submitted the first of your consecutive selections.'
+            : TM[nextTeam].city + ' ' + TM[nextTeam].nm +
+              ' will now select ahead of you.'}
+        </p>
+
+        ${G.job ? `
+          <p class="fo-mt-3">
+            "I gave you an entire scouting department,
+            months of preparation and a draft board.
+            You had one job tonight."
+          </p>
+
+          <p class="fo-mt-3 fo-text-[#ff7272] fo-font-semibold">
+            Another missed deadline will result
+            in immediate termination.
+          </p>
+        ` : ''}
+
+      </div>
+
+    </div>
+    `,
+
+    navBtn('close', '', 'Continue draft', true),
+    1
+  );
+}
+let onClk=-1;function loop(){clearTimeout(aiT);if(!G||G.phase!=='draft'||U.scr!=='game')return;if(RM)return RM.loop();if(E.clockTeam(G)===G.you){if(onClk!==G.cur){onClk=G.cur;left_=officialDraftClock();sfx.ring();if(Math.random()<.68)setTimeout(()=>{if(G&&G.phase==='draft'&&E.clockTeam(G)===G.you&&!$('#sheet').classList.contains('on'))incoming()},2600);clearInterval(tick);if(officialDraftClock())tick=setInterval(()=>{if(busy||document.hidden||U.scr!=='game')return;if(!G||G.phase!=='draft'||E.clockTeam(G)!==G.you){clearInterval(tick);return}const previousTime = left_;
+
+left_ = Math.max(0, left_ - 1);
+
+if (previousTime > 60 && left_ <= 60) {
+  toast("Assistant GM: One minute remaining.");
+}
+
+if (previousTime > 30 && left_ <= 30) {
+  sfx.ring();
+
+  toast("Assistant GM: Thirty seconds. We need a decision.");
+}
+
+if (previousTime > 15 && left_ <= 15) {
+  sfx.ring();
+
+  toast("Draft room: Fifteen seconds. Submit the pick.");
+}
+
+if (previousTime > 5 && left_ <= 5) {
+  toast("Assistant GM: Five seconds!");
+};if(left_<=5&&left_>0&&!slowOn())sfx.tick();mini();if(left_<=0){draftClockViolation();return;}},1000)}mini();return}
  clearInterval(tick);onClk=-1;mini();if(!U.play||busy||$('#sheet').classList.contains('on')||U.tab==='trade')return;aiT=setTimeout(ai,(U.fast?620:G.cur<5?2900:2100)*(slowOn()?6:1))}
 function ai(){if(RM)return;if(!G||G.phase!=='draft'||E.clockTeam(G)===G.you)return loop();if(Math.random()<.07){const r=E.leagueDeal(G);if(r){toast(`${logo(r.recs[1].k,26)}${TM[r.recs[1].k].nm} trade up to ${G.cur+1}`);stage();return loop()}}
  const d=E.pick(G,E.choose(G,E.clockTeam(G)).r);sfx.pick();save();if(G.phase==='done')return finish();if(!busy&&!U.own&&!LN.length&&Math.random()<.05&&ownerRing('draft'))return;const nx=E.picksOf(G,G.you).filter(x=>x.y===2027&&x.slot>G.cur)[0];if(!LN.length&&Math.random()<(nx&&nx.slot-G.cur<8?.17:.055))incoming();if(U.call&&U.call.till<G.cur)U.call=null;prune();stage();dock();if(U.tab==='board')boardList();else if(U.tab==='league')pane();loop()}
@@ -5804,7 +6050,7 @@ function lnTick(){
   if(l.st==='ring'){l.t-=dt;if(l.t<=0){dropL(l,'miss',-3-ego(l.k)*5);continue}}
   if(l.st==='hold'){l.t-=dt;l.hold+=dt;if(l.t<=0){sfx.hang();dropL(l,'hold',-6-ego(l.k)*10);toast(`${logo(l.k,26)}${TM[l.k].city} hung up`);continue}}
   const r=$(`#lines [data-l="${l.id}"] .pr`);if(r)r.style.strokeDashoffset=151*(1-l.t/l.max);const pod=$(`#lines [data-l="${l.id}"]`);if(pod)pod.classList.toggle('hot',l.st!=='live'&&l.t/l.max<.34)}
- const c=$('#lnc');if(c&&G.clock&&E.clockTeam(G)===G.you)c.textContent=Math.floor(left_/60)+':'+String(Math.max(0,Math.ceil(left_%60))%60).padStart(2,'0')}
+ const c=$('#lnc');if(c&&officialDraftClock()&&E.clockTeam(G)===G.you)c.textContent=Math.floor(left_/60)+':'+String(Math.max(0,Math.ceil(left_%60))%60).padStart(2,'0')}
 function endLines(){clearInterval(lnT);if(LN.length||document.documentElement.classList.contains('slow')){LN=[];bend(false)}LN=[];const e=$('#lines');if(e){e.classList.remove('on');setTimeout(()=>{if(!LN.length)e.innerHTML=''},450)}}
 /* a line closes. What they send you afterwards depends on who they are and how you left it */
 function dropL(l,why,dr){
@@ -5904,7 +6150,25 @@ function redraw(){U.scr==='game'?all():U.scr==='team'?teamScreen():U.scr==='bb'?
 const askRow=(a,i)=>{const ok=a.done===1||a.done!==-1&&E.askOk(G,a);return `<div class="ask ${a.done===-1?'no':ok?'yes':''}"><i>${a.done===-1?ic('x'):ok?'<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>':''}</i><span>${esc(a.x)}${a.y&&i!==false?`<small>${esc(a.y)}</small>`:''}</span></div>`};
 function jobS(){const J=G.job;openS('Job security',`<div class="jbig" style="--v:${J.v}%;--jc:${jobC(J.v)}"><span>${J.v>=65?'You’re safe':J.v>=35?'People are talking':'One bad night from the door'}</span><b class="num">${J.v}</b><i></i></div>${management()}<h4 class="lh">What the owner wants</h4>${J.ask.map(a=>askRow(a)).join('')}${G.real&&G.cal?`<p class="note">You’re ${G.T[G.you].w}-${G.T[G.you].l}. The real ${TM[G.you].nm} are ${G.real.w}-${G.real.l}.</p>`:''}<h4 class="lh">How you got here</h4><div class="list">${J.log.map(l=>`<div class="r"><span class="t"><b style="white-space:normal">${esc(l.why)}</b><span>${ago(l.at)}</span></span><span></span><span class="e"><b class="${l.d>0?'good':'bad'}">${l.d>0?'+':''}${l.d}</b></span></div>`).join('')||'<p class="note">Nothing yet. Every trade, pick and phone call moves this.</p>'}</div>`)}
 function firedS(){return `<section class="gl grade in"><div class="G" style="font-size:clamp(64px,19vw,112px);line-height:1">Fired</div><q>${esc(G.quote||'Leave the badge on the desk.')}</q><p>${esc((G.job.log[0]||{}).why||'')}</p></section><div class="row f"><button class="btn" data-a="hub">My front office</button><button class="btn go" data-a="again">Start over</button></div><section class="gl sec"><h3>How it fell apart</h3><div class="list">${G.job.log.slice(0,8).map(l=>`<div class="r"><span class="t"><b style="white-space:normal">${esc(l.why)}</b></span><span></span><span class="e"><b class="${l.d>0?'good':'bad'}">${l.d>0?'+':''}${l.d}</b></span></div>`).join('')}</div></section>`}
-function fired(){LN=[];endLines();power(-Math.max(18,REP.p*.18));G.phase='fired';G.quote=E.say(['Security will walk you down. Leave the badge.','I’m done hearing about the plan.','We’re going in another direction. Tonight.']);clearInterval(tick);clearTimeout(aiT);U.tr=U.call=null;save();busy=true;sfx.no();cine(`<div class="verdict n">${logo(G.you)}<div class="rs">You’re fired</div><q>${esc(G.quote)}</q><button class="btn" data-a="outdoor">Pack up</button></div>`)}
+function fired(){LN=[];endLines();power(-Math.max(18,REP.p*.18));G.phase='fired';G.quote = G.clockViolations >= 2
+  ? E.say([
+      "Twice. You missed the clock twice. You're done.",
+
+      "Thirty teams managed to prepare for tonight. You couldn't manage a clock.",
+
+      "I can forgive a bad evaluation. I cannot forgive incompetence.",
+
+      "The entire basketball world just watched us embarrass ourselves. Clean out your office.",
+
+      "Our scouts spent an entire year preparing for tonight. You wasted their work.",
+
+      "I warned you after the first one. Security is outside."
+    ])
+  : E.say([
+      "Security will walk you down. Leave the badge.",
+      "I'm done hearing about the plan.",
+      "We're going in another direction. Tonight."
+    ]);clearInterval(tick);clearTimeout(aiT);U.tr=U.call=null;save();busy=true;sfx.no();cine(`<div class="verdict n">${logo(G.you)}<div class="rs">You’re fired</div><q>${esc(G.quote)}</q><button class="btn" data-a="outdoor">Pack up</button></div>`)}
 
 /* ===== THE OWNER CALLS ===== */
 function ownLine(k){if(k==='mandate'){const p=directive();if(p)return p;k='check'}const x=X();if(k==='hello'){const a=G.job.ask[0],f=HELLO[G.job.o]||HELLO.builder;return{x:f(a?a.x+'. '+a.y.replace(/\.$/,''):'I want a better team than the one you found'),o:[['Consider it done',4,'I like how that sounds. Now go make it true.'],[a&&a.t==='move'?`Trading ${G.P[a.id]?G.P[a.id].n:'him'} is a big first day`:'I want to see the whole roster first',a&&a.t==='move'?0:2,a&&a.t==='move'?'It is. I’d rather have a big first day than a slow first year.':'Take the weekend. Not the month.'],['I see it differently',-5,'Then I hope you’re right, because now I’ll be watching for it.']]}}
@@ -6136,7 +6400,17 @@ async function joinRoom(id){
  R.lobby=()=>{if(U.scr!=='lobby')return;const mine=R.mine(),r=R.room||{},n=Object.keys(R.seats).length;tint(mine||U.pick);
   app.innerHTML=`<div class="wrap">${hubTop(1)}<div class="lob"><div><div class="lede"><h1>${r.host===me?'Your room':`${esc(r.hostName||'')}’s room`}</h1><p>${n===1?'One GM is in.':n+' GMs are in.'} ${mine?`You have the ${TM[mine].nm}.`:r.status==='live'?'The draft is on. Take an open team to jump in.':'Tap a team to take it.'}</p></div>
   <div class="gl sec" style="margin-top:14px"><h3>Room code <b class="num code">${R.id}</b></h3><div class="row f"><button class="btn go" data-a="invlink">${ic('share')}Invite friends</button></div><label class="find" style="margin-top:10px">${ic('find')}<input id="who" placeholder="Or find a member by username" autocomplete="off" autocapitalize="none" aria-label="Find a member"></label><div id="whol" class="list"></div></div>
-  ${R.host()?`<div class="gl rules" style="margin-top:14px"><div><h3>Time to pick</h3>${segs('rclk',[[30,'30s'],[60,'1 min'],[120,'2 min']],r.clock)}</div><div><h3>League difficulty</h3>${segs('rdif',[[0,'Rookie'],[1,'Pro'],[2,'All-Star'],[3,'Hall']],r.diff)}</div></div>`:''}
+  ${R.host()?`<div class="gl rules" style="margin-top:14px"><div><h3>Time to pick</h3><div class="fo-panel">
+  <div class="fo-split">
+    <span>Round 1</span>
+    <strong>5:00</strong>
+  </div>
+
+  <div class="fo-split fo-mt-2">
+    <span>Round 2</span>
+    <strong>4:00</strong>
+  </div>
+</div></div><div><h3>League difficulty</h3>${segs('rdif',[[0,'Rookie'],[1,'Pro'],[2,'All-Star'],[3,'Hall']],r.diff)}</div></div>`:''}
   <div class="enter" style="margin-top:14px">${r.status==='live'?'':R.host()?`<button class="btn go" data-a="rgo" ${mine?'':'disabled'}>${mine?'Start the draft':'Take a team first'}</button>`:`<button class="btn" disabled>${mine?`Waiting for ${esc(r.hostName||'the host')} to start`:'Take a team'}</button>`}</div></div>
   <div class="gl sec">${['E','W'].map(c=>`<h3 ${c==='W'?'style="margin-top:22px"':''}>${c==='E'?'East':'West'}</h3>${DIVS.filter(d=>d[0]===c).map(([,nm,l])=>`<div class="dv"><h4>${nm}</h4><div>${l.map(k=>`<button data-a="sit" data-v="${k}" class="${k===mine?'on':R.seats[k]?'tk':''}" aria-label="${TM[k].nm}${R.seats[k]?', taken by '+esc(R.seats[k].name):''}">${logo(k,36)}<span>${esc(R.seats[k]?R.seats[k].name:k)}</span></button>`).join('')}</div></div>`).join('')}`).join('')}</div></div></div>`};
  R.sit=async k=>{const m=R.mine();if(m===k)return;if(R.seats[k])return toast(`${R.seats[k].name} has the ${TM[k].nm}.`);try{await C.sit(id,k);if(m)await C.stand(id,m);sfx.tap()}catch(e){toast(e.message&&!e.code?e.message:'Couldn’t take that team.')}};
@@ -6148,9 +6422,9 @@ async function joinRoom(id){
   if(!hit)return;prune();if(R.first)return;if(mineD)showPick(mineD);else{if(!busy)sfx.pick();if(U.scr==='game'&&!busy){stage();dock();$('#top').innerHTML=shellTop();if(U.tab==='board')boardList();else if(/league|team/.test(U.tab))pane()}}if(G.phase==='done'&&!busy){finish();if(R.host())C.endRoom(id).catch(()=>{})}else R.loop()};
  const post=m=>C.post(id,R.n,R.mine(),m).catch(()=>{});
  R.pick=r=>{closeS();if(E.clockTeam(G)!==G.you)return;post({t:'pick',slot:G.cur+1,r})};R.trade=tr=>post({t:'trade',tr:{teams:tr.teams,items:tr.items}});
- let sent=-1;R.loop=()=>{clearTimeout(aiT);clearInterval(tick);if(!R.live||G.phase!=='draft')return;const f=()=>{if(!G||RM!==R||G.phase!=='draft')return clearInterval(tick);const k=E.clockTeam(G),hum=!!R.seats[k],me_=k===G.you,el=(srv()-R.last)/1000;left_=Math.max(0,G.clock-el);
+ let sent=-1;R.loop=()=>{clearTimeout(aiT);clearInterval(tick);if(!R.live||G.phase!=='draft')return;const f=()=>{if(!G||RM!==R||G.phase!=='draft')return clearInterval(tick);const k=E.clockTeam(G),hum=!!R.seats[k],me_=k===G.you,el=(srv()-R.last)/1000;left_=Math.max(0,officialDraftClock()-el);
    if(me_&&onClk!==G.cur){onClk=G.cur;sfx.ring()}mini();const cl=$('#rclk');if(cl)cl.textContent=hum?Math.ceil(left_)+'s':'';if(document.hidden||sent===G.cur)return;const w=turn();
-   if(!hum&&el>2.2+w*3){sent=G.cur;post({t:'pick',slot:G.cur+1,r:E.choose(G,k).r})}else if(me_&&left_<=0){sent=G.cur;toast('Time ran out. The league took the top name on your list.');closeS();post({t:'pick',slot:G.cur+1,r:autoR()})}else if(hum&&!me_&&el>G.clock+3+w*3){sent=G.cur;post({t:'pick',slot:G.cur+1,r:E.best(G,k,1)[0].r})}
+   if(!hum&&el>2.2+w*3){sent=G.cur;post({t:'pick',slot:G.cur+1,r:E.choose(G,k).r})}else if(me_&&left_<=0){sent=G.cur;toast('Your assistant GM submitted a fallback selection before the deadline.');closeS();post({t:'pick',slot:G.cur+1,r:autoR()})}else if(hum&&!me_&&el>officialDraftClock()+3+w*3){sent=G.cur;post({t:'pick',slot:G.cur+1,r:E.best(G,k,1)[0].r})}
    if(sent===G.cur)setTimeout(()=>{if(sent===G.cur)sent=-1},6000)};f();tick=setInterval(f,500);};
  /* offers between people */
  R.propose=async tr=>{const need=tr.teams.filter(k=>k!==G.you&&R.seats[k]),bots=tr.teams.filter(k=>k!==G.you&&!R.seats[k]);for(const k of bots){const j=E.judge(G,tr,k);if(!j.ok){sfx.no();busy=true;cine(`<div class="verdict n">${logo(k)}<div class="rs">Rejected</div><q>${esc(E.reply(G,tr,k,j))}</q><button class="btn" data-a="cont2">Back to the desk</button></div>`);return}}
@@ -6174,7 +6448,7 @@ document.addEventListener('submit',e=>{if(e.target.id==='cf'){e.preventDefault()
 
 /* ===== TAPS ===== */
 Object.assign(A,{hub(){LN=[];endLines();closeS();hub()},newsim(){closeS();U.priv=false;teamScreen()},priv(){U.priv=true;teamScreen()},friends(){friends()},mybb(){bbScreen()},career(){careerS()},conf(v){U.conf=v;$('#divs').innerHTML=divs()},
- start(){U.ev=[];G=E.start(U.pick,{id:nid(),kind:U.priv?'mock':'sim',diff:U.diff,clock:U.clock,exp:U.exp,rule:U.rule},LV);if(G.job&&styles[U.ownerStyle])G.job.o=U.ownerStyle;G.dl=U.dl;G.staff=['reggie'];sfx.yes();enter()},resume(v){openSim(v)},
+ start(){U.ev=[];G=E.start(U.pick,{id:nid(),kind:U.priv?'mock':'sim',diff:U.diff,clock:U.clock,exp:U.exp,rule:U.rule},LV);G.dl=U.dl;G.staff=['reggie'];sfx.yes();enter()},resume(v){openSim(v)},
  delsim(v,b){if(b.dataset.sure){setMetas(metas().filter(m=>m.id!==v));mem.del('gl-draft-s-'+v);C.dropSim(v).catch(()=>{});hub(1)}else{b.dataset.sure=1;b.textContent='Tap again';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete'}},2600)}},
  job(){jobS()},tipgo(){const r=reachC().find(z=>z.idea);if(r){U.tr=copyTr(r.idea.tr);go('trade')}},accept(){pickUp()},decline(){miss('You declined the owner’s call',-7)},answer(v){answer(+v)},hangup(){endCall();after()},outdoor(){$('#cine').classList.remove('on');busy=false;if(!wide())U.tab='draft';all();scrollTo(0,0)},
  pft(v){PF.tab=v;U.gm=null;drawPF()},gm(v){U.gm=+v;drawPF(1)},bbreset(){mem.del('gl-draft-bb');bbScreen()},async bbshare(){if(!C.me)return friendsNo('Share your board');const o=myOrder();try{await C.putBoard('My board',o)}catch(e){return toast('Couldn’t save your board.')}give('My 2027 draft board on Greenlight. Tell me who I’m wrong about.',link('board='+C.me.uid))},
