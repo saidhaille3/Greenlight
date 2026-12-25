@@ -7,6 +7,8 @@ const admin = require('firebase-admin');
 
 // --- INIT ---
 const app = express();
+app.use('/api/writer', require('./writer.cjs')); // Pulse, the article helper
+app.use('/api/draft', require('./draft.cjs')); // the draft game
 app.use(express.json());
 if (process.env.RENDER==='true') app.set('trust proxy',1);
 app.use('/backend', (req,res)=>res.sendStatus(404));
@@ -17,17 +19,19 @@ const wss = new WebSocketServer({ server });
 
 // --- RESEND ---
 const resend = process.env.RESEND_API_KEY?.trim()
-  ? new Resend(process.env.RESEND_API_KEY.trim())
-  : null;
+  ? new Resend(process.env.RESEND_API_KEY.trim()) : null;
 
-if (!admin.apps.length) {
-  const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
-  admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount),
-  });
+let db = null;
+try {
+  if (!admin.apps.length) {
+    const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+    if (serviceAccount.project_id !== 'greenlight-a8e86') throw Error();
+    admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
+  }
+  db = admin.firestore();
+} catch {
+  console.error('Check FIREBASE_SERVICE_ACCOUNT in Render. Expected service account JSON for greenlight-a8e86.');
 }
-
-const db = admin.firestore();
 
 // --- LIVEKIT ---
 const LIVEKIT_API_KEY = process.env.LIVEKIT_API_KEY;
@@ -36,10 +40,10 @@ const LIVEKIT_URL = process.env.LIVEKIT_URL;
 
 // --- MUX ---
 const Mux = require('@mux/mux-node');
-const mux = new Mux({
+const mux = process.env.MUX_TOKEN_ID?.trim() && process.env.MUX_TOKEN_SECRET?.trim() ? new Mux({
   tokenId: process.env.MUX_TOKEN_ID,
   tokenSecret: process.env.MUX_TOKEN_SECRET,
-});
+}) : null;
 const LIVE_STREAM_ID = process.env.MUX_LIVE_STREAM_ID;
 
 // --- STATE ---
@@ -89,6 +93,7 @@ app.post('/api/send-newsletter', async (req, res) => {
   }
 
   try {
+    if (!resend || !db) return res.status(503).json({error:'Newsletter is not configured.'});
     const snap = await db
       .collection('newsletter_subscribers')
       .where('status', '==', 'active')
@@ -199,6 +204,7 @@ app.post('/api/send-newsletter', async (req, res) => {
 // --- MUX STREAM STATUS ---
 app.get('/api/stream-status', async (req, res) => {
   try {
+    if (!mux || !LIVE_STREAM_ID) return res.json({live:false, viewers:viewerCount, title:'Live Stream'});
     const stream = await mux.video.liveStreams.retrieve(LIVE_STREAM_ID);
     const isLive = stream.status === 'active';
     res.json({
@@ -250,7 +256,7 @@ const {randomUUID,createHmac} = require('node:crypto');
 const huddles = express.Router();
 app.use('/api/huddles',huddles);
 const key = process.env.DAILY_API_KEY?.trim();
-const live = db.collection('greenlightHuddlesV1');
+const live = db?.collection('greenlightHuddlesV1');
 const origins = new Set(['https://glsnetwork.com','https://www.glsnetwork.com',process.env.RENDER_EXTERNAL_URL,process.env.HUDDLE_ORIGIN].filter(Boolean));
 const fail=(status,message)=>Object.assign(new Error(message),{status,display:message});
 const limited=new Map();
@@ -272,7 +278,10 @@ huddles.use(protect(async(req,res,next)=>{
  if(origin)res.set('Access-Control-Allow-Origin',origin).vary('Origin');
  res.set({'Cache-Control':'no-store','Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Methods':'GET, POST, OPTIONS'});
  if(req.method==='OPTIONS')return res.sendStatus(204);
- if(!key)throw fail(503,'Hosting has not been configured yet.');
+ if(!live || !key) {
+  const missing=[!live && 'FIREBASE_SERVICE_ACCOUNT',!key && 'DAILY_API_KEY'].filter(Boolean);
+  throw fail(503,'Check Render settings for '+missing.join(' and ')+'.');
+ }
  if(req.method==='POST'){
   if(!req.is('application/json'))throw fail(415,'JSON required');
   limit('ip:'+req.ip,90);
@@ -310,15 +319,144 @@ function visible(r,uid){
   speakers:[r.createdBy],listeners:[],count:r.count||1};
 }
 async function publish(r){
- const now=Date.now(), expires=now+4*3600000;
+ if(r.recording&&!allowedHost(r.owner))throw fail(403,'Recording unavailable. Create a live-only room.');
+ const now=Date.now(), expires=now+(r.recording?minutes*60000:4*3600000);
  const room=await daily('rooms',{name:roomName(r),privacy:'private',properties:{
   exp:Math.floor(expires/1000),eject_at_room_exp:true,sfu_switchover:0,enable_knocking:false,enable_screenshare:false,
-  start_video_off:true,enable_chat:false,...(r.recording?{enable_recording:'cloud'}:{})
+  start_video_off:true,enable_chat:false,
  }});
  const host=new URL(room.url).hostname;
  if(!/^[a-z0-9-]+\.daily\.co$/.test(host))throw Error('Invalid room domain');
  return {...r,domain:host.split('.')[0],startedAt:now,scheduledFor:null,expires};
 }
+// Signed archive metadata. Keep the entire greenlightHuddlesV1 tree server-only.
+const vault=live?.doc('_archive'), library=vault?.collection('episodes');
+const day=86400000, retention=30*day;
+const admins=new Set((process.env.REPLAY_ADMIN_UIDS||'').split(',').map(x=>x.trim()).filter(Boolean));
+const adminUser=uid=>!!uid&&admins.has(uid);
+const cap=Math.max(0,Math.min(1000,parseInt(process.env.REPLAY_DAILY_LIMIT??'5',10)||0));
+const minutes=Math.min(240,Math.max(5,parseInt(process.env.REPLAY_MINUTES,10)||60));
+const enabled=()=>process.env.HUDDLE_RECORDING==='true'&&cap>0;
+const allowedHost=uid=>enabled()&&(!process.env.REPLAY_HOST_UIDS?.trim()||adminUser(uid)||process.env.REPLAY_HOST_UIDS.split(',').some(x=>x.trim()===uid));
+const signedEpisode=e=>mac(JSON.stringify([e.id,e.owner,e.title,e.category,e.start,e.end,e.asset,e.published,e.keep,e.remove,e.duration,e.expires,e.state]));
+const stamp=e=>({...e,signature:signedEpisode(e)});
+const trusted=(doc,e)=>e&&doc.id===e.id&&e.signature===signedEpisode(e);
+const stale=e=>e.remove||(!e.keep&&Date.now()>=e.expires);
+const mayRead=(e,uid)=>!stale(e)&&(e.owner===uid||adminUser(uid)||(e.published&&e.state==='ready'));
+const uuid=v=>typeof v==='string'&&/^[a-f0-9-]{36}$/.test(v);
+async function media(path,method='GET'){
+ const response=await fetch('https://api.daily.co/v1/'+path,{method,headers:{Authorization:'Bearer '+key},signal:AbortSignal.timeout(12000)});
+ if(method==='DELETE'&&(response.ok||response.status===404))return;
+ if(!response.ok)throw fail(502,'Recording service unavailable. Check Daily cloud recording access.');
+ return response.json();
+}
+async function begin(r){
+ if(!r.recording||!allowedHost(r.owner))throw fail(403,'Recording disabled.');
+ const ref=library.doc(r.id),bucket=vault.collection('usage').doc(new Date().toISOString().slice(0,10));
+ const start=Date.now();
+ const reserved=await db.runTransaction(async tx=>{
+  const old=await tx.get(ref);if(old.exists)return false;
+  const used=(await tx.get(bucket)).data()?.used||0;
+  if(used>=cap)throw fail(429,'Today’s recording limit has been reached. This room is live only.');
+  tx.set(bucket,{used:used+1});
+  tx.create(ref,stamp({id:r.id,owner:r.owner,title:r.name,category:r.category,start,end:r.expires,
+   published:false,keep:false,remove:false,expires:r.expires+retention,state:'capturing',asset:'',duration:0,plays:0}));
+  return true;
+ });
+ if(!reserved)return;
+ try{await daily('rooms/'+roomName(r)+'/recordings/start',{type:'cloud-audio-only',maxDuration:minutes*60})}
+ catch(err){await finish(r.id);throw fail(502,'Recording could not start. Check Daily audio recording access.')}
+}
+async function finish(id){
+ const ref=library.doc(id);
+ await db.runTransaction(async tx=>{
+  const doc=await tx.get(ref),e=doc.data();
+  if(!trusted(doc,e)||e.state!=='capturing')return;
+  e.end=Date.now();e.expires=e.end+retention;e.state='processing';tx.set(ref,stamp(e));
+ });
+}
+const busyEpisodes=new Set();
+async function processEpisode(doc){
+ const e=doc.data(),ref=doc.ref;
+ if(!trusted(doc,e)||busyEpisodes.has(e.id)||(!e.remove&&e.end>Date.now()))return;
+ const expired=stale(e);
+ if(!expired&&['ready','failed'].includes(e.state))return;
+ busyEpisodes.add(e.id);
+ try{
+  const room='gl-'+e.id;
+  const result=await media('recordings?room_name='+encodeURIComponent(room));
+  const assets=result.data.filter(a=>(a.room_name===room||a.s3key?.split('/').includes(room))&&uuid(a.id));
+  if(expired){
+   for(const id of new Set([...assets.map(a=>a.id),e.asset].filter(Boolean)))await media('recordings/'+id,'DELETE');
+   await db.recursiveDelete(ref);return;
+  }
+  const asset=assets.find(a=>a.status==='finished'&&a.duration>0);
+  if(asset){
+   e.asset=asset.id;e.start=Math.round(asset.start_ts*1000);e.duration=asset.duration;e.state='ready';
+  }else if(Date.now()>e.end+day)e.state='failed';
+  else if(e.state==='capturing')e.state='processing';
+  else return;
+  await ref.update(stamp(e),{lastUpdateTime:doc.updateTime});
+ }finally{busyEpisodes.delete(e.id)}
+}
+let lastSweep=0;
+async function sweep(){
+ if(!key||!library||Date.now()-lastSweep<25000)return;
+ lastSweep=Date.now();
+ const rows=await library.get();
+ for(const d of rows.docs)await processEpisode(d).catch(()=>console.warn('Replay check pending',d.id));
+}
+const runSweep=()=>sweep().catch(()=>console.warn('Replay cleanup pending'));
+setInterval(runSweep,300000).unref();
+huddles.get('/replays',protect(async(req,res)=>{
+ runSweep();
+ const docs=(await library.get()).docs;
+ const list=docs.map(d=>trusted(d,d.data())?d.data():null).filter(e=>e&&mayRead(e,req.uid)).sort((a,b)=>b.start-a.start);
+ const hosts=new Map();
+ const items=await Promise.all(list.map(async e=>{
+  if(!hosts.has(e.owner))hosts.set(e.owner,member(e.owner).catch(()=>({name:'Greenlight member',photo:''})));
+  const host=await hosts.get(e.owner);
+  return {id:e.id,name:e.title,category:e.category,host:host.name,photo:host.photo,mine:req.uid===e.owner,admin:adminUser(req.uid),state:e.state,
+   start:e.start,plays:e.plays,published:e.published,duration:e.duration,expires:e.keep?null:e.expires};
+ }));
+ res.json({items});
+}));
+huddles.post('/replays/:id/:op',protect(async(req,res)=>{
+ const {id,op}=req.params,uid=req.uid;
+ if(!uid)throw fail(401,'Sign in to access replays.');
+ if(!uuid(id))throw fail(404,'Replay unavailable.');
+ const ref=library.doc(id),doc=await ref.get(),e=doc.data();
+ if(!trusted(doc,e)||!mayRead(e,uid))throw fail(404,'Replay is private or unavailable.');
+ if(op==='play'||op==='count'){
+  if(e.state!=='ready')throw fail(409,'Recording still processing.');
+  if(op==='count'){
+   limit('play:'+uid+id,3);
+   await ref.update({plays:admin.firestore.FieldValue.increment(1)});
+   return res.json({ok:true});
+  }
+  const link=await media('recordings/'+e.asset+'/access-link?valid_for_secs=3600');
+  if(!link.download_link?.startsWith('https://'))throw fail(502,'Audio unavailable.');
+  const rows=(await ref.collection('timeline').orderBy('time').get()).docs;
+  const speakers=new Set([e.owner]),chat=[];
+  for(const row of rows){
+   const {who,text,time,sig}=row.data();
+   if(sig!==mac(JSON.stringify([id,who,text,time]))||time>e.start+e.duration*1000+1000)continue;
+   if(text)chat.push({who,text,at:Math.max(0,(time-e.start)/1000)});else speakers.add(who);
+  }
+  const people=await Promise.all([...speakers].map(u=>member(u).catch(()=>null)));
+  return res.json({url:link.download_link,expires:link.expires,chat,speakers:people.filter(Boolean)});
+ }
+ if(e.owner!==uid&&!adminUser(uid))throw fail(403,'Host only.');
+ if(e.state==='capturing')throw fail(409,'End the room first.');
+ if(op==='delete'){e.remove=true;e.published=false}
+ else if(op==='keep'&&adminUser(uid)){e.keep=!e.keep;if(!e.keep)e.expires=Date.now()+retention}
+ else if(op==='publish'&&e.state==='ready')e.published=!e.published;
+ else throw fail(403,'Action unavailable.');
+ await ref.update(stamp(e),{lastUpdateTime:doc.updateTime});
+ if(e.remove)await processEpisode(await ref.get()).catch(()=>console.warn('Replay deletion pending',id));
+ res.json({ok:true});
+}));
+
 let cache=null;
 huddles.get('/',protect(async(req,res)=>{
  if(!cache||cache.until<Date.now()){
@@ -329,7 +467,7 @@ huddles.get('/',protect(async(req,res)=>{
   await Promise.all(rows.map(async r=>{r.currentHost=await hosts.get(r.owner)}));
   cache={until:Date.now()+15000,rows};
  }
- res.json({rooms:cache.rows.filter(valid).map(r=>visible(r,req.uid)),recording:process.env.HUDDLE_RECORDING==='true'});
+ res.json({rooms:cache.rows.filter(valid).map(r=>visible(r,req.uid)),recording:!!req.uid&&allowedHost(req.uid),minutes});
 }));
 // Only public display fields are returned. Never put private profile documents in the lobby.
 async function member(uid){
@@ -344,6 +482,7 @@ async function member(uid){
 huddles.post('/',protect(async(req,res)=>{
  if(!req.uid)throw fail(401,'Please sign in to host.');
  limit('create:'+req.uid,3);
+ if(req.body.recording===true&&!allowedHost(req.uid))throw fail(403,'Recording is unavailable.');
  const b=req.body, name=clean(b.name,60), createdBy=(await member(req.uid)).name, category=b.category;
  if(!name||!createdBy||!['general','nba','nfl','mlb','soccer','nhl','ufc','fantasy'].includes(category))throw fail(400,'Check your title, name and category.');
  const when=b.scheduledFor??null, now=Date.now();
@@ -374,9 +513,28 @@ huddles.post('/:id/:action',protect(async(req,res)=>{
   }
   return res.json({faces});
  }
+ if(action==='timeline'&&r.recording&&r.startedAt){
+  const participant=req.body.participant;
+  if(!uuid(participant))throw fail(400,'Unknown participant');
+  const f=(await ref.collection('faces').doc(participant).get()).data();
+  if(!f||f.signature!==mac(JSON.stringify([id,participant,f.uid,f.name,f.photo])))throw fail(403,'Unknown member');
+  const speaker=req.body.speaker===true;
+  if(speaker?!host:f.uid!==req.uid)throw fail(403,'Access denied');
+  limit('timeline:'+req.uid,60);
+  const who=speaker?f.uid:f.name,text=speaker?'':clean(req.body.text,200),time=Date.now();
+  if(!speaker&&!text)throw fail(400,'Missing message');
+  const timeline=library.doc(id).collection('timeline');
+  const row=speaker?timeline.doc('mic-'+participant):timeline.doc();
+  await row.set({who,text,time,sig:mac(JSON.stringify([id,who,text,time]))});
+  return res.json({ok:true});
+ }
  if(action!=='join'&&!host)throw fail(403,'Only the host can do that.');
+ if(action==='capture'&&r.startedAt&&r.recording){
+  await begin(r);return res.json({ok:true});
+ }
  if(action==='end'){
   if(r.startedAt)await daily('rooms/'+roomName(r),{properties:{exp:Math.floor(Date.now()/1000)+5,eject_at_room_exp:true}});
+  if(r.recording&&r.startedAt)await finish(r.id);
   await ref.delete();cache=null;
   db.recursiveDelete(ref.collection('faces')).catch(()=>console.warn('Avatar cleanup pending'));return res.json({ok:true});
  }
