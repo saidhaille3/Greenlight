@@ -450,7 +450,16 @@ router.use((req, res, next) => {
   req.method === 'OPTIONS' ? res.sendStatus(204) : next();
 });
 const safe = f => (req, res) => f(req, res).catch(e => { console.error('Draft desk', e.message || e); if (!res.headersSent) res.status(503).json({ error: 'The draft desk is catching up. Try again in a minute.' }); });
-router.get('/', (req, res) => res.json({ ready: !!W, day: W?.day || '', scout: SCOUT, voice: VOICE, v: 2 }));
+router.get('/', (req, res) => res.json({
+    ready: !!W,
+    day: W?.day || '',
+    scout: SCOUT,
+    voice: VOICE,
+    apiKeyDetected: !!env.ELEVENLABS_API_KEY,
+    voiceIdDetected: !!env.ELEVENLABS_VOICE_ID,
+    validVoiceIds: VOICES.length,
+    version: 3
+}));
 router.get('/world', safe(async (req, res) => { const w = await fresh(true); if (!w || !w.ok) return res.status(503).json({ error: 'warming up' }); res.set({ 'Content-Type': 'application/json; charset=utf-8', 'Content-Encoding': 'gzip', 'Cache-Control': 'public, max-age=600', Vary: 'Origin, Accept-Encoding' }); res.end(packed); }));
 
 /* ---------- one prospect: news for everyone, network reports kept for four days ---------- */
