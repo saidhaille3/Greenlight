@@ -5814,44 +5814,381 @@ mouhamedfaye:[['2026-12-13','LYO',0,'','',0,14,7,0,1,1],['2026-12-15','OLY',1,''
 const ownLog=p=>{const k=Object.keys(GLOG).find(k=>p.id.endsWith(k));return k?GLOG[k].map((g,i)=>({d:g[0],o:g[1],oid:'',h:g[2],w:g[3],sc:g[4],id:'x'+i,min:g[5],pts:g[6],reb:g[7],ast:g[8],stl:g[9]==null?'':g[9],blk:g[10]==null?'':g[10],fg:g[11]||'',tp:g[12]||'',ft:'',x:1})):null};
 const gamesOf=p=>{const x=LV&&LV.pros&&LV.pros[p.id];return x&&x.b&&x.b.g&&x.b.g.length?x.b.g:ownLog(p)||[]};
 /* id, name, line on the resume, eye, projection, trade sense, speed, bias, specialty */
+
 const SC_=[
-['reggie','Reggie Tate','32 years on the road. Came with the building.',5,5,5,5,'old','Guards'],
-['okafor','Ngozi Okafor','Built two draft classes people still talk about.',7,6,5,6,'','Wings'],
-['lindqvist','Per Lindqvist','Lives on trains between gyms in Europe.',9,8,5,5,'','International'],
-['marsh','Delphine Marsh','Former college coach. Counts help rotations for fun.',8,6,7,5,'','Bigs'],
-['abara','Tunde Abara','Eleven years with a team that never missed twice.',9,10,7,4,'','Guards'],
-['kowal','Irena Kowal','Doesn’t talk much. Hasn’t needed to.',7,6,6,7,'','Shooters'],
-['varga','Mihaly Varga','Cap guy who learned to watch film.',6,7,10,8,'','Shooters'],
-['sato','Kenji Sato','Tracks every closeout by hand.',8,9,7,8,'','Defense'],
-['bellamy','Rosalind Bellamy','Grew up in a gym. Never really left.',8,8,6,7,'','Guards'],
-['duarte','Inês Duarte','First call every agent in Lisbon makes.',8,7,6,8,'','International'],
-['whitlock','Amos Whitlock','Retired twice. Bored both times.',8,7,8,3,'old','Bigs'],
-['haddad','Leila Haddad','Used to price bonds. Prices wings now.',7,8,9,9,'stat','Wings'],
-['oyelaran','Femi Oyelaran','Knows every assistant coach in the country.',7,8,6,9,'','Guards'],
-['bruno','Carlo Bruno','Three languages, one opinion.',9,8,8,7,'size','International'],
-['frost','Nadine Frost','Defense first. Defense second.',7,7,7,6,'','Defense'],
-['eze','Chidi Eze','Two hits in five years. Both huge.',6,9,5,6,'ath','Wings'],
-['larkspur','Tom Larkspur','Reads a jump shot like a doctor reads a scan.',10,8,9,5,'shoot','Shooters'],
-['petrov','Anya Petrov','Has a model. Also has eyes.',7,7,8,8,'stat','Bigs'],
-['mbeki','Lwazi Mbeki','Was right about a second rounder once. Then again.',10,9,6,6,'','Defense'],
-['castle','Greer Castle','Never late, rarely loud.',6,7,7,8,'','Guards'],
-['norring','Ulf Norring','Watches the bench more than the floor.',6,6,6,5,'old','Wings'],
-['pruitt','Darnell Pruitt','Played nine years overseas. Tells you about it.',6,5,6,7,'ath','Guards'],
-['ishii','Mari Ishii','Good with shooters. Great with receipts.',6,6,7,6,'shoot','Shooters'],
-['quill','Barnaby Quill','Writes beautifully. Sometimes that’s the problem.',4,5,4,7,'old','Bigs'],
-['stroud','Winston Stroud','Looks for a certain kind of kid.',5,4,5,6,'size','Bigs'],
-['falk','Hedy Falk','Fast, cheap, and mostly there.',5,5,5,9,'stat','Wings'],
-['rourke','Colm Rourke','Used to sell insurance. Still closes.',3,4,3,8,'ath','Wings'],
-['delacroix','Yves Delacroix','Discovered somebody famous. Ask him.',4,4,3,5,'ath','International'],
-['tully','Nate Tully','His uncle knows your owner.',2,3,2,7,'ath','Guards'],
-['grubb','Vernon Grubb','Hates threes. Loves a set shot.',3,3,4,4,'old','Bigs'],
-['skye','Marlowe Skye','Eleven thousand followers and a notebook.',3,4,2,10,'young','Guards'],
-['hatch','Phil Hatch','Very confident. Very available.',2,2,3,9,'size','Bigs'],
-['bonner','Gil Bonner','Scouted by phone before it was cool.',3,2,3,8,'stat','Shooters'],
-['zeller','Oona Zeller','First year on the road. Works hard.',4,3,4,8,'young','Wings'],
-['crane','Hollis Crane','Has seen it all. Remembers about half.',4,3,5,3,'old','Defense'],
-['vega','Santi Vega','Fell for a dunk in 2019. Still in love.',4,5,4,6,'ath','Wings']
-].map(a=>({id:a[0],n:a[1],bio:a[2],eye:a[3],pj:a[4],tr:a[5],sp:a[6],bias:a[7],spec:a[8]}));
+
+// 01 -- REGGIE TATE
+[
+'reggie',
+'Reggie Tate',
+'Thirty-two years on the road. Knows nearly every college assistant in the country. Reliable instincts and extensive connections, although his evaluation methods have changed very little in the last decade.',
+5,5,5,5,
+'old',
+'Guards'
+],
+
+// 02 -- NGOZI OKAFOR
+[
+'okafor',
+'Ngozi Okafor',
+'Former basketball operations executive who began her career in collegiate recruiting. Maintains extensive relationships with coaches, agents and development personnel. Particularly skilled at identifying undervalued prospects and investigating character concerns.',
+8,8,8,8,
+'',
+'Wings'
+],
+
+// 03 -- PER LINDQVIST
+[
+'lindqvist',
+'Per Lindqvist',
+'Twenty-six years evaluating European basketball. Maintains an extensive network across Serbia, Spain, France and Lithuania. Exceptional at identifying young international prospects whose production understates their potential.',
+9,10,8,6,
+'',
+'International'
+],
+
+// 04 -- DELPHINE MARSH
+[
+'marsh',
+'Delphine Marsh',
+'Former collegiate video coordinator specializing in frontcourt development. Reads defensive positioning, screening technique and interior decision-making. Less comfortable evaluating perimeter creation.',
+7,6,6,7,
+'',
+'Bigs'
+],
+
+// 05 -- TUNDE ABARA
+[
+'abara',
+'Tunde Abara',
+'Former professional point guard turned senior personnel executive. Recognizes processing speed, deception and decision-making before they appear in the numbers. Extremely selective with his endorsements and comfortable challenging senior management.',
+10,10,9,8,
+'',
+'Guards'
+],
+
+// 06 -- IRENA KOWAL
+[
+'kowal',
+'Irena Kowal',
+'Former director of basketball analytics with a doctorate in applied statistics. Developed a proprietary shooting projection model incorporating mechanics, defensive pressure and shot difficulty. Known for challenging conventional scouting opinions with statistical evidence.',
+8,9,9,9,
+'stat',
+'Shooters'
+],
+
+// 07 -- MIHALY VARGA
+[
+'varga',
+'Mihaly Varga',
+'Former salary-cap analyst who transitioned into player evaluation. Understands contract leverage and acquisition costs exceptionally well. Occasionally undervalues prospects whose production is difficult to quantify.',
+7,7,10,8,
+'stat',
+'Shooters'
+],
+
+// 08 -- KENJI SATO
+[
+'sato',
+'Kenji Sato',
+'Former defensive coordinator with an obsessive film routine. Tracks recovery angles, screen navigation, communication and weak-side positioning possession by possession. Rarely overlooks a defensive liability.',
+9,9,8,10,
+'',
+'Defense'
+],
+
+// 09 -- ROSALIND BELLAMY
+[
+'bellamy',
+'Rosalind Bellamy',
+'Former player development coordinator with a strong understanding of ball security and pick-and-roll execution. Prefers experienced guards with established production and dependable decision-making.',
+6,6,5,8,
+'old',
+'Guards'
+],
+
+// 10 -- INÊS DUARTE
+[
+'duarte',
+'Inês Duarte',
+'Based in Lisbon with established relationships throughout southern Europe. Reliable at identifying affordable overseas talent, gathering background information and evaluating professional readiness.',
+6,7,7,8,
+'',
+'International'
+],
+
+// 11 -- AMOS WHITLOCK
+[
+'whitlock',
+'Amos Whitlock',
+'Four decades in professional basketball and three championship organizations. Evaluates interior physicality, rebounding instincts and competitive temperament. Remains skeptical of undersized centers and perimeter-oriented big men.',
+9,8,9,4,
+'old',
+'Bigs'
+],
+
+// 12 -- LEILA HADDAD
+[
+'haddad',
+'Leila Haddad',
+'Former quantitative research analyst who transitioned into basketball operations. Excellent at identifying statistical outliers, overlooked contributors and potential market inefficiencies. Relies heavily on measurable production.',
+7,8,8,9,
+'stat',
+'Wings'
+],
+
+// 13 -- FEMI OYELARAN
+[
+'oyelaran',
+'Femi Oyelaran',
+'Veteran regional scouting director with deep connections throughout American college basketball. Particularly effective at gathering information about work ethic, preparation and locker-room relationships.',
+8,8,7,9,
+'',
+'Guards'
+],
+
+// 14 -- CARLO BRUNO
+[
+'bruno',
+'Carlo Bruno',
+'Former European basketball executive with relationships across five continents. Evaluates international prospects against professional competition and understands the financial complexities of acquiring overseas talent.',
+10,9,10,7,
+'',
+'International'
+],
+
+// 15 -- NADINE FROST
+[
+'frost',
+'Nadine Frost',
+'Former defensive video coordinator. Studies opponent tendencies, individual assignments and defensive rotations. Frequently favors dependable defenders over high-risk offensive creators.',
+6,6,5,7,
+'',
+'Defense'
+],
+
+// 16 -- CHIDI EZE
+[
+'eze',
+'Chidi Eze',
+'Former international development coach. Built his reputation identifying physically gifted prospects before their basketball skills matured. Comfortable recommending developmental risks that other evaluators avoid.',
+8,10,6,8,
+'ath',
+'Wings'
+],
+
+// 17 -- TOM LARKSPUR
+[
+'larkspur',
+'Tom Larkspur',
+'Thirty-one seasons in basketball operations. Former director of player personnel for multiple championship organizations. His evaluations combine extensive film study, private interviews, advanced metrics and decades of institutional knowledge. One of the most respected voices in professional scouting.',
+10,10,10,9,
+'',
+'Shooters'
+],
+
+// 18 -- ANYA PETROV
+[
+'petrov',
+'Anya Petrov',
+'Former performance analyst specializing in frontcourt efficiency. Studies rebounding opportunities, screening impact and finishing percentages. Processes large statistical samples quickly.',
+6,7,6,9,
+'stat',
+'Bigs'
+],
+
+// 19 -- LWAZI MBEKI
+[
+'mbeki',
+'Lwazi Mbeki',
+'Veteran international scouting director with an exceptional record of identifying overlooked prospects. Evaluates defensive anticipation, physical development and long-term positional versatility. Frequently travels between continents to verify his strongest recommendations personally.',
+10,10,9,10,
+'',
+'Defense'
+],
+
+// 20 -- GREER CASTLE
+[
+'castle',
+'Greer Castle',
+'Regional evaluator with a disciplined approach to film review. Produces organized reports and rarely misses a deadline. Conservative when projecting future offensive development.',
+6,5,6,8,
+'',
+'Guards'
+],
+
+// 21 -- ULF NORRING
+[
+'norring',
+'Ulf Norring',
+'Longtime Scandinavian scout. Watches warmups, bench interactions and practice habits as closely as games. Values maturity, professionalism and consistency over highlight production.',
+7,7,6,5,
+'old',
+'Wings'
+],
+
+// 22 -- DARNELL PRUITT
+[
+'pruitt',
+'Darnell Pruitt',
+'Played nine seasons overseas before entering scouting. Recognizes burst, body control and downhill scoring potential. Occasionally overlooks decision-making limitations in explosive athletes.',
+7,8,6,8,
+'ath',
+'Guards'
+],
+
+// 23 -- MARI ISHII
+[
+'ishii',
+'Mari Ishii',
+'Former shooting laboratory assistant. Tracks release consistency, shot preparation and movement shooting. Still developing her ability to evaluate defensive versatility and professional readiness.',
+5,6,4,8,
+'shoot',
+'Shooters'
+],
+
+// 24 -- BARNABY QUILL
+[
+'quill',
+'Barnaby Quill',
+'Former basketball columnist making the transition into professional scouting. Writes comprehensive reports but occasionally struggles to distinguish collegiate production from transferable NBA skills.',
+5,5,5,7,
+'old',
+'Bigs'
+],
+
+// 25 -- WINSTON STROUD
+[
+'stroud',
+'Winston Stroud',
+'Former small-college head coach. Believes strongly in positional size, rebounding and physical toughness. Slow to embrace unconventional player archetypes and modern offensive systems.',
+6,5,6,5,
+'size',
+'Bigs'
+],
+
+// 26 -- HEDY FALK
+[
+'falk',
+'Hedy Falk',
+'Early-career data specialist covering multiple conferences. Processes large volumes of information quickly. Needs additional live evaluations to strengthen her long-term projections.',
+5,5,4,9,
+'stat',
+'Wings'
+],
+
+// 27 -- COLM ROURKE
+[
+'rourke',
+'Colm Rourke',
+'Former player representative with strong communication skills. Comfortable discussing market value and negotiating leverage. His independent talent evaluations remain inconsistent.',
+4,5,7,7,
+'ath',
+'Wings'
+],
+
+// 28 -- YVES DELACROIX
+[
+'delacroix',
+'Yves Delacroix',
+'Independent evaluator based in France. Maintains useful connections with smaller professional clubs. His strongest recommendations tend to involve physically gifted development projects.',
+5,7,4,6,
+'ath',
+'International'
+],
+
+// 29 -- NATE TULLY
+[
+'tully',
+'Nate Tully',
+'Recently promoted from basketball operations intern. Organized, enthusiastic and inexpensive. Has limited experience evaluating prospects against professional competition.',
+3,4,3,7,
+'ath',
+'Guards'
+],
+
+// 30 -- VERNON GRUBB
+[
+'grubb',
+'Vernon Grubb',
+'Former high school coach with traditional basketball principles. Values post scoring, rebounding and physical toughness. Frequently underrates shooting range and perimeter mobility.',
+4,3,4,4,
+'old',
+'Bigs'
+],
+
+// 31 -- MARLOWE SKYE
+[
+'skye',
+'Marlowe Skye',
+'Independent digital scouting contributor. Covers an exceptional number of prospects and delivers reports almost immediately. Can become overly influenced by recent performances and highlight footage.',
+4,5,3,10,
+'young',
+'Guards'
+],
+
+// 32 -- PHIL HATCH
+[
+'hatch',
+'Phil Hatch',
+'First-year professional scout with experience running regional basketball camps. Confident in his evaluations despite a limited track record and relatively small professional network.',
+3,3,3,8,
+'size',
+'Bigs'
+],
+
+// 33 -- GIL BONNER
+[
+'bonner',
+'Gil Bonner',
+'Part-time scouting consultant covering smaller conferences. Relies heavily on statistical summaries and recorded games. Offers affordable supplementary coverage.',
+3,4,4,7,
+'stat',
+'Shooters'
+],
+
+// 34 -- OONA ZELLER
+[
+'zeller',
+'Oona Zeller',
+'Recent graduate of a basketball analytics program. Energetic and detail-oriented. Still developing an understanding of professional spacing, physical development and positional responsibilities.',
+4,4,3,8,
+'young',
+'Wings'
+],
+
+// 35 -- HOLLIS CRANE
+[
+'crane',
+'Hollis Crane',
+'Former regional scouting coordinator nearing retirement. Recognizes defensive fundamentals and established player types. Requires additional time to complete assignments.',
+5,4,6,3,
+'old',
+'Defense'
+],
+
+// 36 -- SANTI VEGA
+[
+'vega',
+'Santi Vega',
+'Former grassroots basketball evaluator. Familiar with emerging prospects and the summer circuit. Frequently becomes enamored with athleticism and spectacular individual plays.',
+5,6,4,7,
+'ath',
+'Wings'
+]
+
+].map(a=>({
+  id:a[0],
+  n:a[1],
+  bio:a[2],
+  eye:a[3],
+  pj:a[4],
+  tr:a[5],
+  sp:a[6],
+  bias:a[7],
+  spec:a[8]
+}));
+
 const SCB=Object.fromEntries(SC_.map(s=>[s.id,s]));
 const cost=s=>s.id==='reggie'?0:Math.round((30+Math.pow((s.eye*.5+s.pj*.32+s.tr*.18),2.55)*2.35+s.sp*2)/5)*5;
 const hsh=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}h^=h>>>13;h=Math.imul(h,0x5bd1e995);h^=h>>>15;return(h>>>0)/4294967296},hn=s=>Math.sqrt(-2*Math.log(1-hsh(s+'a')*.99999))*Math.cos(6.2832*hsh(s+'b'));
