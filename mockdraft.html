@@ -18,6 +18,7 @@ h1,h2,h3{font-family:var(--head);font-weight:500;letter-spacing:-.025em;line-hei
 #sky{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;background:linear-gradient(180deg,#dfe8f8,#eef0fa 45%,#e6ebf6)}
 .dark #sky{background:radial-gradient(120% 70% at 50% -8%,#121a38 0,#080c1b 48%,#04060d 100%)}
 #sky i{position:absolute;border-radius:50%;width:110vmax;height:110vmax;will-change:transform;opacity:.36;transition:background 1s}
+
 .dark #sky i{opacity:.5}.dark #sky i:nth-child(2){opacity:.34}
 #sky i:nth-child(1){left:-50vmax;top:-66vmax;background:radial-gradient(closest-side,color-mix(in srgb,var(--a) 85%,transparent),transparent);animation:dr 28s ease-in-out infinite alternate}
 #sky i:nth-child(2){right:-62vmax;top:-34vmax;background:radial-gradient(closest-side,color-mix(in srgb,var(--b) 48%,transparent),transparent);animation:dr 36s ease-in-out infinite alternate-reverse}
@@ -346,6 +347,465 @@ html:has(.hqon),.hqon{overscroll-behavior:none}
 .hqon #toast{top:calc(150px + env(safe-area-inset-top))}
 .hqon #toast:not(.on){transform:translate(-50%,-800%)}
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:65;pointer-events:none}
+
+
+/* ======================================
+   GLS -- FRONT OFFICE CONTROL DECK
+====================================== */
+
+.gmQuick,
+.gmQuick *,
+.gmSim,
+.gmSim *{
+  box-sizing:border-box;
+}
+
+.gmQuick{
+  width:min(430px,100%);
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  align-items:center;
+  gap:4px;
+  padding:8px 3px;
+  pointer-events:auto;
+  position:relative;
+  isolation:isolate;
+}
+
+.gmQuick::before{
+  content:"";
+  position:absolute;
+  inset:-18px -10px -12px;
+  z-index:-1;
+  background:radial-gradient(
+    ellipse at center,
+    rgba(0,0,0,.55),
+    transparent 75%
+  );
+  pointer-events:none;
+}
+
+.gmQuickBtn{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  background:transparent;
+  border:0;
+  padding:0;
+  min-width:0;
+  cursor:pointer;
+  color:white;
+  -webkit-tap-highlight-color:transparent;
+  transition:transform .22s ease;
+}
+
+.gmQuickIcon{
+  position:relative;
+  width:43px;
+  height:43px;
+  display:grid;
+  place-items:center;
+  border-radius:15px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(43,51,60,.83),
+      rgba(9,14,21,.88)
+    );
+
+  border:1px solid rgba(255,255,255,.17);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.13),
+    0 8px 18px rgba(0,0,0,.27);
+
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+
+  transition:
+    transform .25s ease,
+    border-color .25s ease,
+    box-shadow .25s ease;
+}
+
+.gmQuickIcon::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:
+    radial-gradient(
+      ellipse at 50% 110%,
+      var(--accent),
+      transparent 76%
+    );
+  opacity:.13;
+  pointer-events:none;
+}
+
+.gmQuickIcon svg{
+  position:relative;
+  width:21px;
+  height:21px;
+  stroke:var(--accent);
+  stroke-width:1.7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  fill:none;
+  filter:drop-shadow(
+    0 0 6px color-mix(
+      in srgb,
+      var(--accent) 30%,
+      transparent
+    )
+  );
+}
+
+.gmQuickLabel{
+  font-size:11px;
+  font-weight:550;
+  letter-spacing:.05px;
+  color:#f5f6fa;
+  white-space:nowrap;
+  text-shadow:0 2px 5px #000;
+}
+
+.gmQuickBtn:active{
+  transform:scale(.91);
+}
+
+.gmQuickBtn:active .gmQuickIcon{
+  border-color:var(--accent);
+}
+
+.gmUnread{
+  position:absolute;
+  top:-6px;
+  right:-7px;
+  min-width:19px;
+  height:19px;
+  padding:0 4px;
+  border-radius:20px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(
+    145deg,
+    #ff7181,
+    #e82c49
+  );
+  color:#fff;
+  font-size:10px;
+  font-weight:750;
+  border:2px solid #14171e;
+  box-shadow:0 3px 10px #ec355544;
+  z-index:3;
+}
+
+/* ======================================
+   SIMULATION CONTROLS
+====================================== */
+
+.hqb .simb.gmSim{
+  display:grid;
+  grid-template-columns:1fr 1.65fr 1fr;
+  align-items:center;
+  width:min(430px,100%);
+  gap:8px;
+  padding:5px;
+  border-radius:20px;
+
+  background:linear-gradient(
+    115deg,
+    rgba(12,17,23,.89),
+    rgba(11,15,21,.78)
+  );
+
+  border:1px solid rgba(255,255,255,.12);
+
+  backdrop-filter:blur(28px) saturate(145%);
+  -webkit-backdrop-filter:blur(28px) saturate(145%);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.06),
+    0 12px 35px rgba(0,0,0,.32);
+}
+
+.hqb .gmSim button{
+  -webkit-tap-highlight-color:transparent;
+  min-width:0;
+  padding:0;
+  border:0;
+  height:49px;
+  cursor:pointer;
+  transition:
+    transform .18s ease,
+    filter .18s ease;
+}
+
+.hqb .gmSim .gmSecondary{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  background:transparent;
+  color:#c3c9d4;
+  font-size:10.5px;
+  font-weight:550;
+  border-radius:13px;
+}
+
+.gmSecondary svg{
+  color:#d8deea;
+  flex-shrink:0;
+}
+
+.hqb .gmSim .gmAdvance{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border-radius:14px;
+
+  background:linear-gradient(
+    115deg,
+    #f9e4ae 0%,
+    #efd092 36%,
+    #e8bd72 72%,
+    #d9aa5d 100%
+  );
+
+  color:#251b0e;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.65),
+    inset 0 -1px 0 rgba(99,56,9,.25),
+    0 5px 20px rgba(216,170,82,.18);
+}
+
+.gmAdvance::before{
+  content:"";
+  position:absolute;
+  top:-50%;
+  bottom:-50%;
+  right:12%;
+  width:14px;
+  background:rgba(255,255,255,.15);
+  transform:skewX(-24deg);
+  pointer-events:none;
+}
+
+.gmAdvance::after{
+  content:"";
+  position:absolute;
+  top:-50%;
+  bottom:-50%;
+  right:5%;
+  width:4px;
+  background:rgba(255,255,255,.2);
+  transform:skewX(-24deg);
+  pointer-events:none;
+}
+
+.gmAdvanceContent{
+  position:relative;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  white-space:nowrap;
+}
+
+.gmAdvanceContent strong{
+  font-size:14px;
+  font-weight:750;
+  letter-spacing:-.35px;
+}
+
+.gmAdvanceContent svg{
+  width:15px;
+  height:15px;
+}
+
+.hqb .gmSim button:active{
+  transform:scale(.95);
+  filter:brightness(1.15);
+}
+
+/* ======================================
+   PRIMARY GAME NAVIGATION
+====================================== */
+
+#dock.dock{
+  border-radius:22px;
+  padding:4px 5px;
+
+  background:linear-gradient(
+    145deg,
+    rgba(19,25,34,.94),
+    rgba(6,10,16,.94)
+  );
+
+  border:1px solid rgba(255,255,255,.13);
+
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.08),
+    0 15px 42px rgba(0,0,0,.38);
+
+  backdrop-filter:blur(32px) saturate(155%);
+  -webkit-backdrop-filter:blur(32px) saturate(155%);
+}
+
+#dock.dock button{
+  position:relative;
+  height:53px;
+  border-radius:16px;
+  background:transparent;
+  box-shadow:none;
+  color:#929dae;
+  font-size:10.5px;
+  font-weight:550;
+  gap:5px;
+  transition:
+    color .25s ease,
+    transform .2s ease,
+    background .25s ease;
+}
+
+#dock.dock button svg{
+  width:20px;
+  height:20px;
+  stroke-width:1.65;
+  transition:
+    transform .25s ease,
+    filter .25s ease;
+}
+
+#dock.dock button.on{
+  background:linear-gradient(
+    180deg,
+    rgba(236,199,127,.13),
+    rgba(236,199,127,.025)
+  );
+
+  color:#f2d396;
+  box-shadow:none;
+}
+
+#dock.dock button.on svg{
+  transform:translateY(-1px);
+  filter:drop-shadow(
+    0 0 7px rgba(242,211,150,.35)
+  );
+}
+
+#dock.dock button.on::after{
+  content:"";
+  position:absolute;
+  bottom:1px;
+  width:22px;
+  height:2px;
+  border-radius:6px;
+  background:#f3d18d;
+  box-shadow:
+    0 0 8px rgba(240,200,126,.65),
+    0 0 16px rgba(240,200,126,.25);
+}
+
+#dock.dock button:active{
+  transform:scale(.92);
+}
+
+#dock.dock button em{
+  background:#6aebbc;
+  box-shadow:
+    0 0 0 2px #10151f,
+    0 0 9px #6aebbc55;
+}
+
+/* Office spacing */
+
+.hqb{
+  gap:5px;
+}
+
+@media(max-width:370px){
+
+  .gmQuickIcon{
+    width:38px;
+    height:38px;
+    border-radius:13px;
+  }
+
+  .gmQuickLabel{
+    font-size:10px;
+  }
+
+  .gmAdvanceContent strong{
+    font-size:12px;
+  }
+
+  .gmAdvanceContent{
+    gap:4px;
+  }
+
+  #dock.dock button{
+    font-size:10px;
+  }
+
+}
+
+@media(max-height:670px){
+
+  .gmQuickIcon{
+    width:35px;
+    height:35px;
+  }
+
+  .gmQuickBtn{
+    gap:4px;
+  }
+
+  .gmQuick{
+    padding:4px 2px;
+  }
+
+  .hqb .gmSim button{
+    height:43px;
+  }
+
+}
+
+@media(hover:hover){
+
+  .gmQuickBtn:hover .gmQuickIcon{
+    transform:translateY(-3px);
+    border-color:var(--accent);
+  }
+
+  .gmSim button:hover{
+    filter:brightness(1.1);
+  }
+
+  #dock.dock button:hover{
+    color:#f2d396;
+  }
+
+}
+
+@media(prefers-reduced-motion:reduce){
+
+  .gmQuick *,
+  .gmSim *,
+  #dock.dock *{
+    transition:none!important;
+  }
+
+}
 </style><link rel="stylesheet" href="gls/game.css"><link rel="preload" href="gls/office.webp" as="image"><link rel="icon" href="gls/logo.png"></head><body>
 <div id="sky" aria-hidden="true"><i></i><i></i><i></i><canvas></canvas></div>
 <div id="w3" aria-hidden="true"></div><div id="tags"></div><div id="ghud"></div>
@@ -7102,7 +7562,74 @@ function spot(k){if(simOn||busy||U.tab!=='draft')return;if(document.body.classLi
 function officeS(){const c=G.cal;if(!c)return '';const g=SE.next(G,G.you),L=SE.lastOf(G,G.you,1)[0],st=SE.status(G,G.you),n=g?SE.gap(c.day,g[1]):0,o=g?(g[2]===G.you?g[3]:g[2]):'',ev=SE.EV.find(e=>SE.KEY[e[0]]>c.day),se=c.st!=='reg'&&st.s;
  return `<div class="hq"><div class="hqt"><button class="gl dcard" data-a="calo" aria-label="Calendar, ${SE.fmt(c.day)}"><small>${SE.fmt(c.day,{weekday:'long'})}</small><b>${SE.fmt(c.day,{month:'short',day:'numeric'})}</b></button>
  <button class="gl gcard" data-a="calo">${g?`${logo(o,40)}<span><b>${g[2]===G.you?'':'at '}${nmT(o)}</b><small>${n<1?'Tonight':n===1?'Tomorrow':n<7?SE.fmt(g[1],{weekday:'long'}):SE.fmt(g[1],{month:'short',day:'numeric'})}${se?`, series ${se.w[se.hi===G.you?0:1]}-${se.w[se.hi===G.you?1:0]}`:''}</small></span>`:`<span><b>${st.champ?'Champions':c.st==='reg'?'No games left':'Season over'}</b><small>${gdays()} days to the draft</small></span>`}${L?`<em class="${L.w?'w':'l'}">${L.w?'W':'L'} ${L.f}-${L.a}</em>`:''}</button></div>
- <div class="hqb">${W3||!wDead?'':`<div class="spots">${Object.entries(TAGN).map(([k,v])=>`<button class="gl" data-a="spot" data-v="${k}">${v}</button>`).join('')}</div>`}${ev&&SE.gap(c.day,ev&&SE.KEY[ev[0]])<=10?`<p class="evl">${ev[1]} in ${SE.gap(c.day,SE.KEY[ev[0]])} day${SE.gap(c.day,SE.KEY[ev[0]])===1?'':'s'}</p>`:''}${officeActions()}<div class="simb gl"><button data-a="sim1"><b>${SE.tonight(G)?'Tonight':'Next day'}</b></button>${g?`<button data-a="simg" class="go"><b>Next game</b></button>`:`<button data-a="simw" class="go"><b>Next week</b></button>`}<button data-a="simx"><b>Skip to</b></button></div></div></div>`}
+ <div class="hqb">${W3||!wDead?'':`<div class="spots">${Object.entries(TAGN).map(([k,v])=>`<button class="gl" data-a="spot" data-v="${k}">${v}</button>`).join('')}</div>`}${ev&&SE.gap(c.day,ev&&SE.KEY[ev[0]])<=10?`<p class="evl">${ev[1]} in ${SE.gap(c.day,SE.KEY[ev[0]])} day${SE.gap(c.day,SE.KEY[ev[0]])===1?'':'s'}</p>`:''}${officeActions()}<div class="simb gl gmSim">
+
+  <button data-a="sim1" class="gmSecondary">
+
+    <svg width="19" height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.7"
+      stroke-linecap="round"
+      stroke-linejoin="round">
+
+      <rect x="3" y="5" width="18"
+        height="16" rx="3"/>
+
+      <path d="M16 3v4M8 3v4M3 10h18"/>
+      <path d="M10 15h4M12 13v4"/>
+
+    </svg>
+
+    <span>
+      ${SE.tonight(G)?'Tonight':'Next day'}
+    </span>
+
+  </button>
+
+  <button
+    data-a="${g?'simg':'simw'}"
+    class="gmAdvance">
+
+    <span class="gmAdvanceContent">
+
+      <svg width="18" height="18"
+        viewBox="0 0 24 24"
+        fill="currentColor">
+
+        <path d="M6 4.8c0-1.4 1.5-2.1 2.6-1.4l12 7.2c1 .6 1 2.2 0 2.8l-12 7.2c-1.1.7-2.6 0-2.6-1.4z"/>
+
+      </svg>
+
+      <strong>
+        ${g?'Next game':'Next week'}
+      </strong>
+
+    </span>
+
+  </button>
+
+  <button data-a="simx" class="gmSecondary">
+
+    <svg width="19" height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round">
+
+      <path d="M5 5l8 7-8 7"/>
+      <path d="M13 5l8 7-8 7"/>
+
+    </svg>
+
+    <span>Skip to</span>
+
+  </button>
+
+</div>`}
 /* ---------- time goes by ---------- */
 const CL={};function calGames(ym){const c=G.cal,o={},Y=G.you;const add=g=>{const r=c.r[g[0]]||(c.skip[g[0]]&&g[6]?[g[4],g[5]]:g[6]&&g[1]<=c.from?[g[4],g[5]]:null),h=g[2]===Y;o[+g[1].slice(8)]={o:h?g[3]:g[2],h,r:r?[h?r[0]:r[1],h?r[1]:r[0],r[2]]:null,g}};for(const g of(c.g||(SE.sch&&SE.sch.g)||[]))if(g[1].startsWith(ym)&&(g[2]===Y||g[3]===Y))add(g);if(c.po)for(const g of c.po.g)if(g[1].startsWith(ym)&&(g[2]===Y||g[3]===Y))add(g);return o}
 function dayDone(R){ // everything one day can set off. Returns a reason to stop, if there is one
@@ -7967,15 +8494,54 @@ function miniBoard(){
  return `<section class="fo-glass"><div class="fo-split"><span class="fo-kicker fo-text-brass">Pinned board</span><button class="fo-text-xs fo-text-sub" data-a="pinBoard">Unpin</button></div><h3 class="fo-mt-2">${esc(b.name||'My big board')}</h3>${myOrder().slice(0,5).map((k,i)=>{const p=E.BY[k];return `<button data-a="editEval" data-v="${k}" class="fo-row"><b class="fo-text-brass fo-text-xl">0${i+1}</b><span class="fo-sub"><b>${esc(p.n)}</b><small class="fo-key">${esc(p.sc)} · ${p.p}</small></span><span class="fo-key">${b.evals?.[k]?.ceiling?'Ceiling '+b.evals[k].ceiling+'/10':'GLS #'+p.r}</span></button>`}).join('')}<button class="fo-action fo-w-full fo-mt-3" data-a="mybb">Edit board</button></section>`
 }
 function officeActions(){
- return `<div class="fo-hud">${[['trips','find','Trips'],['scouts','users','Scouts'],['phonebook','phone','Call'],['mails','send','Mail'+((G.mail||[]).some(m=>!m.read)?' •':'')],['job','star','Owner']].map(([a,i,t])=>`<button data-a="${a}">${ic(i)}${t}</button>`).join('')}</div>`
-}
-/* Every value in the breakdown comes from the same score used by the sim. */
-function depth(k){
- const r=E.roster(G,k),n=E.needs(G,k),thin=E.topNeeds(G,k),ds=E.rightsOf(G,k);
- return `<section class="gl sec"><h3>Rotation depth <small>Coverage / 100</small></h3>${[1,2,3,4,5].map(j=>{
-  const players=r.filter(p=>p.pos===j).sort((a,b)=>b.o-a.o),score=Math.round(100*(1-n[j])),leader=players[0],added=ds.filter(d=>PR[d.r-1].p.split('/').includes(POS[j])).length;
-  return `<button class="fo-row" data-a="rotation" data-v="${k}|${j}"><b class="fo-w-7 fo-text-sm">${POS[j]}</b><div class="fo-sub"><div class="fo-split fo-mb-1.5"><span class="fo-text-[13px] fo-truncate">${leader?esc(leader.n):'Vacant'}</span><span class="fo-key fo-whitespace-nowrap">${players.length} active${added?' + '+added+' rights':''}</span></div><div class="fo-h-[3px] fo-rounded-full fo-bg-well fo-relative"><div class="fo-h-full fo-rounded-full ${score<35?'fo-bg-[#ef7c71]':score<60?'fo-bg-[#d7af6b]':'fo-bg-[#41c691]'}" style="width:${score}%"></div></div></div><b class="fo-text-right fo-w-7 fo-tabular-nums">${score}</b><span class="fo-text-sub">›</span></button>`}).join('')}
- <div class="fo-split fo-mt-3"><span class="fo-caption">Thinnest at ${thin.map(j=>POS[j]).join(' and ')}</span>${navBtn('audit',k,'Full report')}</div></section>`
+
+ const unread=(G.mail||[]).filter(m=>!m.read).length;
+
+ const actions=[
+   ['trips','find','Trips','#70e5c1'],
+   ['scouts','users','Scouts','#89baff'],
+   ['phonebook','phone','Call','#79e5a3'],
+   ['mails','send','Mail','#c0a2ff'],
+   ['job','star','Owner','#f3ce82']
+ ];
+
+ return `
+
+ <div class="gmQuick">
+
+   ${actions.map(([action,icon,label,color])=>`
+
+     <button
+       data-a="${action}"
+       class="gmQuickBtn"
+       style="--accent:${color}">
+
+       <span class="gmQuickIcon">
+
+         ${ic(icon)}
+
+         ${action==='mails'&&unread?`
+
+           <span class="gmUnread">
+             ${unread>99?'99+':unread}
+           </span>
+
+         `:''}
+
+       </span>
+
+       <span class="gmQuickLabel">
+         ${label}
+       </span>
+
+     </button>
+
+   `).join('')}
+
+ </div>
+
+ `;
+
 }
 function rotation(v){
  const [k,j]=v.split('|'),pos=POS[+j],r=E.roster(G,k).filter(p=>p.pos===+j).sort((a,b)=>b.o-a.o),rr=E.rightsOf(G,k).map(d=>PR[d.r-1]).filter(p=>p.p.split('/').includes(pos));
