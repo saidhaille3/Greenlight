@@ -7279,7 +7279,629 @@ const STR=/^(Season ticket|Car dealer|Magazine|Tailor|National reporter|The guy 
 const face_=(m,z=44)=>m.k?logo(m.k,z):!known(m)?`<span class="avt unk" style="--z:${z}px">${blank}</span>`:`<span class="avt" style="--z:${z}px;--h:${[156,200,24,42,182,350][[...m.who].reduce((a,c)=>a+c.charCodeAt(0),0)%6]}">${esc(m.who[0])}</span>`;
 let bnT=0;function banner(m){if(U.scr!=='game'||simOn||GM_||$('#sheet').classList.contains('on'))return;sfx.text();try{navigator.vibrate&&navigator.vibrate(18)}catch(e){}const b=$('#note');b.innerHTML=`<button data-a="msg" data-v="${m.id}">${face_(m,42)}<span><b>${esc(whoN(m))}</b><i>${esc(m.t)}</i></span><small>now</small></button>`;b.classList.add('on');clearTimeout(bnT);bnT=setTimeout(()=>b.classList.remove('on'),6200)}
 function badge(){const e=$('#mbdg');if(e){const n=unread();e.textContent=n||'';e.hidden=!n}}
-function inbox(){U.msgs=1;const l=G.msgs||[];openS('Messages',l.length?`<div class="list msgs">${l.map(m=>`<button class="r tap ${m.read?'':'un'}" data-a="msg" data-v="${m.id}">${face_(m)}<span class="t"><b>${esc(whoN(m))}</b><span>${esc(m.rr||(m.a!=null&&m.o[m.a][0])||m.t)}</span></span><span class="e"><span>${when(m.at,m.day)}</span></span></button>`).join('')}</div>`:'<p class="mut" style="padding:6px 0 20px">Quiet so far. It won’t stay that way.</p>','<button class="btn go" data-a="close">Done</button>')}
+function inbox(filter='all'){
+
+ U.msgs=1;
+
+ if(!['all','unread','offers','personal'].includes(filter)){
+   filter='all';
+ }
+
+ const messages=G.msgs||[];
+
+ const unread=messages.filter(m=>!m.read).length;
+
+ const active=m=>
+   !!m.tr&&m.a==null&&alive(m.tr);
+
+ const offers=messages.filter(active);
+
+ const personal=m=>!m.k&&!m.tr;
+
+ let visible=messages.slice();
+
+ if(filter==='unread'){
+   visible=visible.filter(m=>!m.read);
+ }
+
+ if(filter==='offers'){
+   visible=visible.filter(m=>m.tr);
+ }
+
+ if(filter==='personal'){
+   visible=visible.filter(personal);
+ }
+
+ const priority=visible.filter(active);
+
+ const regular=visible.filter(m=>!active(m));
+
+ const tabs=[
+   ['all','All'],
+   ['unread','Unread'],
+   ['offers','Offers'],
+   ['personal','Personal']
+ ];
+
+ const tab=(key,label)=>`
+
+   <button
+     data-a="inboxFilter"
+     data-v="${key}"
+     aria-pressed="${filter===key}"
+     class="fo-text-xs fo-font-semibold"
+     style="
+       flex:1;
+       min-width:0;
+       height:37px;
+       border:0;
+       border-radius:11px;
+       cursor:pointer;
+       white-space:nowrap;
+       transition:all .22s ease;
+       background:${filter===key
+         ?'linear-gradient(120deg,#a0f1d4,#63dcb3)'
+         :'transparent'};
+       color:${filter===key
+         ?'#09271f'
+         :'#a4afc2'};
+       box-shadow:${filter===key
+         ?'0 4px 15px rgba(60,220,171,.15)'
+         :'none'};
+     ">
+
+     ${label}
+
+   </button>
+
+ `;
+
+ function preview(m){
+
+   if(m.rr)return m.rr;
+
+   if(m.a!=null&&m.o&&m.o[m.a]){
+
+     return m.o[m.a][0]
+       ?'You: '+m.o[m.a][0]
+       :'Left on read';
+
+   }
+
+   return m.t||'';
+
+ }
+
+ function unreadDot(m){
+
+   return m.read?'':`
+
+     <span style="
+       display:inline-block;
+       width:7px;
+       height:7px;
+       flex-shrink:0;
+       border-radius:50%;
+       background:#68e6b3;
+       box-shadow:0 0 9px #68e6b355;
+     "></span>
+
+   `;
+
+ }
+
+ function tradeCard(m){
+
+   const incoming=m.tr.items.filter(i=>i.to===G.you);
+
+   const outgoing=m.tr.items.filter(i=>i.to!==G.you);
+
+   return `
+
+     <button
+       data-a="msg"
+       data-v="${esc(m.id)}"
+       class="fo-w-full fo-text-left fo-relative"
+       style="
+         display:block;
+         padding:16px;
+         overflow:hidden;
+         border-radius:20px;
+         background:
+           radial-gradient(
+             ellipse at 100% 0%,
+             rgba(228,184,103,.15),
+             transparent 65%
+           ),
+           linear-gradient(
+             135deg,
+             #202630,
+             #101722
+           );
+         border:1px solid rgba(235,195,119,.29);
+         box-shadow:
+           inset 0 1px 0 rgba(255,255,255,.08),
+           0 8px 24px rgba(0,0,0,.15);
+       ">
+
+       <div style="
+         position:absolute;
+         top:-32px;
+         right:-28px;
+         opacity:.055;
+         transform:rotate(-12deg);
+         pointer-events:none;
+       ">
+
+         ${face_(m,150)}
+
+       </div>
+
+       <div class="fo-relative">
+
+         <div class="fo-split">
+
+           <div class="fo-flex fo-items-center fo-gap-2">
+
+             <svg width="16" height="16"
+               viewBox="0 0 24 24"
+               fill="none"
+               stroke="#efcb83"
+               stroke-width="1.8"
+               stroke-linecap="round"
+               stroke-linejoin="round">
+
+               <path d="M4 7h16l-4-4"/>
+               <path d="M20 17H4l4 4"/>
+
+             </svg>
+
+             <span class="fo-kicker fo-text-brass">
+               Trade proposal
+             </span>
+
+           </div>
+
+           <span class="fo-key">
+             ${when(m.at,m.day)}
+           </span>
+
+         </div>
+
+         <div class="fo-flex fo-items-center
+                     fo-gap-3 fo-mt-3">
+
+           ${face_(m,45)}
+
+           <div class="fo-sub">
+
+             <div class="fo-flex fo-items-center fo-gap-2">
+
+               <span class="fo-font-semibold fo-text-white">
+                 ${esc(whoN(m))}
+               </span>
+
+               ${unreadDot(m)}
+
+             </div>
+
+             <span class="fo-key fo-mt-1">
+               Awaiting your decision
+             </span>
+
+           </div>
+
+         </div>
+
+         <div class="fo-text-sm fo-mt-3"
+           style="
+             color:#c7d0de;
+             line-height:1.5;
+           ">
+
+           "${esc(m.t||'')}"
+
+         </div>
+
+         <div class="fo-grid fo-grid-cols-2
+                     fo-gap-2 fo-mt-3">
+
+           <div class="fo-rounded-xl fo-p-3"
+             style="
+               background:rgba(60,215,162,.075);
+               border:1px solid rgba(60,215,162,.14);
+               min-width:0;
+             ">
+
+             <div class="fo-kicker fo-text-mint">
+               You receive
+             </div>
+
+             <div class="fo-text-xs fo-mt-2"
+               style="overflow-wrap:anywhere">
+
+               ${incoming.map(i=>
+                 line(i.id)
+               ).join('')||'--'}
+
+             </div>
+
+           </div>
+
+           <div class="fo-rounded-xl fo-p-3"
+             style="
+               background:rgba(255,126,144,.065);
+               border:1px solid rgba(255,126,144,.12);
+               min-width:0;
+             ">
+
+             <div class="fo-kicker"
+               style="color:#ff94a3">
+
+               You send
+
+             </div>
+
+             <div class="fo-text-xs fo-mt-2"
+               style="overflow-wrap:anywhere">
+
+               ${outgoing.map(i=>
+                 line(i.id)
+               ).join('')||'--'}
+
+             </div>
+
+           </div>
+
+         </div>
+
+         <div class="fo-split fo-mt-3 fo-pt-3"
+           style="
+             border-top:1px solid rgba(255,255,255,.08);
+           ">
+
+           <span class="fo-text-sm fo-font-semibold
+                        fo-text-brass">
+
+             Review proposal
+
+           </span>
+
+           <svg width="18" height="18"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="#edca83"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+
+             <path d="M4 12h16M14 6l6 6-6 6"/>
+
+           </svg>
+
+         </div>
+
+       </div>
+
+     </button>
+
+   `;
+
+ }
+
+ function messageCard(m){
+
+   const unknown=!known(m);
+
+   const expired=m.tr&&m.a==null&&!alive(m.tr);
+
+   const color=unknown
+     ?'#bbabff'
+     :m.k
+       ?'#87baff'
+       :'#76e3bc';
+
+   return `
+
+     <button
+       data-a="msg"
+       data-v="${esc(m.id)}"
+       class="fo-w-full fo-text-left"
+       style="
+         display:block;
+         padding:13px 12px;
+         border-radius:17px;
+         background:${!m.read
+           ?'linear-gradient(115deg,rgba(125,159,200,.105),rgba(255,255,255,.035))'
+           :'rgba(255,255,255,.025)'};
+         border:1px solid ${!m.read
+           ?'rgba(157,185,222,.13)'
+           :'rgba(255,255,255,.045)'};
+         transition:background .2s ease;
+       ">
+
+       <div class="fo-flex fo-items-center fo-gap-3">
+
+         <div class="fo-relative fo-shrink-0"
+           style="
+             padding:3px;
+             border-radius:50%;
+             background:linear-gradient(
+               135deg,
+               ${color}65,
+               ${color}08
+             );
+           ">
+
+           ${face_(m,43)}
+
+         </div>
+
+         <div class="fo-sub">
+
+           <div class="fo-split">
+
+             <div class="fo-flex fo-items-center fo-gap-2"
+               style="min-width:0">
+
+               <span class="fo-truncate fo-text-sm"
+                 style="
+                   font-weight:${m.read?500:700};
+                   color:${m.read?'#c7d0de':'#f5f7ff'};
+                 ">
+
+                 ${esc(whoN(m))}
+
+               </span>
+
+               ${unreadDot(m)}
+
+             </div>
+
+             <span class="fo-key fo-shrink-0">
+               ${when(m.at,m.day)}
+             </span>
+
+           </div>
+
+           ${unknown?`
+
+             <div class="fo-kicker fo-mt-1"
+               style="color:#b8a6f4">
+
+               Unknown number
+
+             </div>
+
+           `:''}
+
+           ${expired?`
+
+             <div class="fo-kicker fo-mt-1"
+               style="color:#ed9b86">
+
+               Offer expired
+
+             </div>
+
+           `:''}
+
+           <div class="fo-mt-1"
+             style="
+               font-size:12px;
+               line-height:1.5;
+               color:${m.read?'#8995ab':'#bdc7d8'};
+               display:-webkit-box;
+               -webkit-line-clamp:2;
+               -webkit-box-orient:vertical;
+               overflow:hidden;
+               overflow-wrap:anywhere;
+             ">
+
+             ${esc(preview(m))}
+
+           </div>
+
+         </div>
+
+       </div>
+
+     </button>
+
+   `;
+
+ }
+
+ const section=(label,count,color)=>`
+
+   <div class="fo-split fo-mt-3">
+
+     <div class="fo-flex fo-items-center fo-gap-2">
+
+       <span style="
+         height:6px;
+         width:6px;
+         background:${color};
+         border-radius:50%;
+         box-shadow:0 0 8px ${color}55;
+       "></span>
+
+       <span class="fo-kicker"
+         style="color:${color}">
+
+         ${label}
+
+       </span>
+
+     </div>
+
+     <span class="fo-key">
+       ${count}
+     </span>
+
+   </div>
+
+ `;
+
+ openS(
+
+   'Messages',
+
+   `
+
+   <div class="fo-stack">
+
+     <!-- INBOX SUMMARY -->
+
+     <div class="fo-split">
+
+       <div class="fo-flex fo-items-center fo-gap-2">
+
+         ${logo(G.you,30)}
+
+         <div>
+
+           <div class="fo-kicker fo-text-brass">
+             ${esc(nmT(G.you))} · GM
+           </div>
+
+           <div class="fo-key">
+
+             ${unread
+               ?`${unread} unread message${unread===1?'':'s'}`
+               :'All caught up'}
+
+           </div>
+
+         </div>
+
+       </div>
+
+       ${offers.length?`
+
+         <div class="fo-rounded-xl fo-p-2"
+           style="
+             background:rgba(236,198,126,.10);
+             border:1px solid rgba(236,198,126,.19);
+             color:#edcb85;
+             font-size:11px;
+             font-weight:600;
+           ">
+
+           ${offers.length}
+           pending offer${offers.length===1?'':'s'}
+
+         </div>
+
+       `:''}
+
+     </div>
+
+     <!-- MESSAGE FILTERS -->
+
+     <div class="fo-flex fo-items-center"
+       style="
+         background:rgba(255,255,255,.045);
+         border:1px solid rgba(255,255,255,.08);
+         border-radius:15px;
+         padding:4px;
+         gap:3px;
+       ">
+
+       ${tabs.map(([key,label])=>
+         tab(key,label)
+       ).join('')}
+
+     </div>
+
+     <!-- PRIORITY OFFERS -->
+
+     ${priority.length?`
+
+       ${section(
+         'Needs your attention',
+         priority.length,
+         '#edc781'
+       )}
+
+       ${priority.map(tradeCard).join('')}
+
+     `:''}
+
+     <!-- CONVERSATIONS -->
+
+     ${regular.length?`
+
+       ${section(
+         'Conversations',
+         regular.length,
+         '#75dfbc'
+       )}
+
+       ${regular.map(messageCard).join('')}
+
+     `:''}
+
+     <!-- EMPTY STATE -->
+
+     ${!visible.length?`
+
+       <div class="fo-panel fo-text-center"
+         style="padding:35px 16px">
+
+         <div class="fo-flex fo-justify-center">
+
+           <svg width="38" height="38"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="#82dfc0"
+             stroke-width="1.3"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+
+             <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l2-4a8.5 8.5 0 1 1 15-4.5Z"/>
+
+             <path d="M8 10h8M8 14h5"/>
+
+           </svg>
+
+         </div>
+
+         <div class="fo-text-lg fo-font-semibold fo-mt-3">
+
+           ${filter==='unread'
+             ?'All caught up'
+             :filter==='offers'
+               ?'No trade proposals'
+               :filter==='personal'
+                 ?'No personal messages'
+                 :'Your phone is quiet'}
+
+         </div>
+
+         <div class="fo-key fo-mt-2">
+
+           ${filter==='offers'
+             ?'Incoming trade offers will appear here.'
+             :'New messages will appear here as your career progresses.'}
+
+         </div>
+
+       </div>
+
+     `:''}
+
+   </div>
+
+   `,
+
+   '',
+
+   1
+
+ );
+
+}
 const when=(t,d)=>{if(d&&G&&G.cal&&d!==G.cal.day)return SE.fmt(d,{month:'short',day:'numeric'});const s=(Date.now()-t)/1000;return s<60?'now':s<3600?Math.floor(s/60)+'m':s<86400?Math.floor(s/3600)+'h':Math.floor(s/86400)+'d'};
 function thread(id){const m=(G.msgs||[]).find(x=>x.id===id);if(!m)return;m.read=1;badge();save();U.msgs=1;$('#note').classList.remove('on');const o=m.o||[],done=m.a!=null,kn=known(m),nm=kn?WHO[m.who]||m.who:numb(m);
  openS(nm,`<div class="thr"><div class="thh">${face_(m,64)}${kn&&roleN(m)&&roleN(m)!==nm?`<span>${esc(roleN(m))}</span>`:''}</div>${kn?'':`<div class="unk_"><p>This number isn’t in your contacts.</p><button class="btn sm" data-a="savec" data-v="${m.id}">Save contact</button></div>`}<p class="tm_">${m.day?SE.fmt(m.day,{weekday:'long',month:'short',day:'numeric'}):'Today'}</p><p class="th_">${esc(m.t)}</p>${m.tr&&!done&&alive(m.tr)?`<div class="swap tx"><div><small>You get</small>${m.tr.items.filter(i=>i.to===G.you).map(i=>line(i.id)).join('')}</div><div><small>They get</small>${m.tr.items.filter(i=>i.to!==G.you).map(i=>line(i.id)).join('')}</div></div>`:''}${done&&o[m.a]?o[m.a][0]?`<p class="me_">${esc(o[m.a][0])}</p>`:'<p class="tm_">Read. No reply.</p>':''}${m.rr?`<p class="th_ ${m.fresh?'pop':''}">${esc(m.rr)}</p>`:m.fresh&&o[m.a]&&o[m.a][1]?'<p class="th_ typ"><i></i><i></i><i></i></p>':''}</div>`,done||!o.length?`<button class="btn" data-a="inbox">All messages</button><button class="btn go" data-a="close">Done</button>`:`<div class="rp">${o.map((a,i)=>`<button class="btn" data-a="rply" data-v="${m.id}|${i}">${a[0]?esc(a[0]):'<span class="mut">Don’t reply</span>'}</button>`).join('')}</div>`);U.th=id;const b=$('#sheet .bd');b.scrollTop=b.scrollHeight}
@@ -9102,6 +9724,9 @@ const tier_=s=>{const v=s.eye*.5+s.pj*.32+s.tr*.18;return `<small>${v>=8.3?'Elit
 function scoutV(id){const s=SCB[id],on=(G.staff||[]).includes(id),c=cost(s),L=(G.mail||[]).filter(m=>m.sid===id),full=staff().length>=MAXS;openS(s.n,`<div class="fo-stage fo-grid fo-grid-cols-[35%_1fr] fo-gap-3 fo-p-4 fo-items-center"><div class="fo-max-w-[150px]">${scoutImage(s,0,true)}</div><div class="fo-stack"><span class="fo-kicker fo-text-[#edce93]">${s.spec}</span><p>${esc(s.bio)}</p><b>${on?'On staff':c+' XP'} · ${REP.xp} XP available</b>${navBtn('xpGuide','','How to earn XP')}</div></div><div class="atts">${dots(s.eye,'Eye for talent')}${dots(s.pj,'Seeing upside')}${dots(s.tr,'Trade sense')}${dots(s.sp,'Speed')}</div><p class="note">Knows ${s.spec==='International'?'international players':s.spec.toLowerCase()} best. Writes about every ${Math.max(3,Math.round(12-s.sp*.75))} days.</p>${on&&L.length>2&&LEAN[s.bias]?`<p class="note">You’ve started to notice: ${LEAN[s.bias][0].toLowerCase()+LEAN[s.bias].slice(1)}</p>`:''}${L.length?`<h4 class="lh">What he or she sent</h4><div class="list">${L.slice(0,6).map(m=>`<button class="r tap" data-a="mailv" data-v="${m.id}"><span class="t"><b>${esc(m.sub)}</b><span>${SE.fmt(m.day,{month:'long',day:'numeric'})}</span></span></button>`).join('')}</div>`.replace('What he or she sent','Reports so far'):''}`,on?`<button class="btn" data-a="scx" data-v="${id}">Let go</button><button class="btn go" data-a="scouts">Back</button>`:`<button class="btn" data-a="scouts">Back</button><button class="btn go" data-a="sch" data-v="${id}" ${c>REP.xp||full?'disabled':''}>${full?'Staff is full':c>REP.xp?`Needs ${c-REP.xp} more XP`:`Hire for ${c} XP`}</button>`,1)}
 /* ---------- buttons ---------- */
 Object.assign(A,{spot(v){spot(v)},calo(){calS('cal')},calt(v){calS(v)},
+inboxFilter(v){
+  inbox(v);
+},
 
 standConf(v){
 
