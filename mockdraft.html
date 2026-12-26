@@ -8029,11 +8029,369 @@ function redraw(){U.scr==='game'?all():U.scr==='team'?teamScreen():U.scr==='bb'?
 
 /* ===== THE OFFICE: real life moves, you answer for it ===== */
 const askRow=(a,i)=>{const ok=a.done===1||a.done!==-1&&E.askOk(G,a);return `<div class="ask ${a.done===-1?'no':ok?'yes':''}"><i>${a.done===-1?ic('x'):ok?'<svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>':''}</i><span>${esc(a.x)}${a.y&&i!==false?`<small>${esc(a.y)}</small>`:''}</span></div>`};
-function jobS(){const J=G.job;openS('Job security',`<div class="jbig" style="--v:${J.v}%;--jc:${jobC(J.v)}"><span>${J.v>=65?'You’re safe':J.v>=35?'People are talking':'One bad night from the door'}</span><b class="num">${J.v}</b><i></i></div>${G.job.promise?`<div class="fo-panel">
-<b>Ownership commitment</b>
-<p>${esc(G.job.promise.text)}</p>
-<small>Due ${dateShort(G.job.promise.until)}</small>
-</div>`:''}<h4 class="lh">What the owner wants</h4>${J.ask.map(a=>askRow(a)).join('')}${G.real&&G.cal?`<p class="note">You’re ${G.T[G.you].w}-${G.T[G.you].l}. The real ${TM[G.you].nm} are ${G.real.w}-${G.real.l}.</p>`:''}<h4 class="lh">How you got here</h4><div class="list">${J.log.map(l=>`<div class="r"><span class="t"><b style="white-space:normal">${esc(l.why)}</b><span>${ago(l.at)}</span></span><span></span><span class="e"><b class="${l.d>0?'good':'bad'}">${l.d>0?'+':''}${l.d}</b></span></div>`).join('')||'<p class="note">Nothing yet. Every trade, pick and phone call moves this.</p>'}</div>`)}
+function jobS(){
+
+ const J=G.job;
+ const team=G.T[G.you];
+ const color=jobC(J.v);
+
+ const status=J.v>=85?'Excellent':
+              J.v>=65?'Secure':
+              J.v>=35?'Under scrutiny':
+              'At risk';
+
+ const objectives=J.ask.map(a=>({
+
+   ...a,
+
+   met:a.done===1||
+       (a.done!==-1&&E.askOk(G,a))
+
+ }));
+
+ const completed=objectives.filter(a=>a.met).length;
+
+ const history=J.log||[];
+
+ const heading=(title,right='')=>`
+
+   <div class="fo-split fo-mt-4 fo-mb-3">
+
+     <span class="fo-kicker fo-text-brass">
+       ${title}
+     </span>
+
+     <span class="fo-key">
+       ${right}
+     </span>
+
+   </div>
+
+ `;
+
+ function objective(a){
+
+   const failed=a.done===-1;
+
+   const accent=failed
+     ?'#fa8295'
+     :a.met
+       ?'#63ddb0'
+       :'#a1aec2';
+
+   return `
+
+     <div class="fo-split fo-py-3"
+       style="
+         padding:13px 0;
+         border-bottom:1px solid rgba(255,255,255,.065);
+       ">
+
+       <div class="fo-sub">
+
+         <div class="fo-text-sm fo-font-medium"
+           style="
+             line-height:1.5;
+             color:#e5eaf4;
+           ">
+
+           ${esc(a.x)}
+
+         </div>
+
+       </div>
+
+       <span class="fo-shrink-0"
+         style="
+           font-size:11px;
+           font-weight:600;
+           color:${accent};
+         ">
+
+         ${failed?'Missed':
+           a.done===1?'Complete':
+           a.met?'On track':'Pending'}
+
+       </span>
+
+     </div>
+
+   `;
+
+ }
+
+ function activity(l){
+
+   const positive=l.d>0;
+
+   return `
+
+     <div class="fo-split"
+       style="
+         padding:12px 0;
+         border-bottom:1px solid rgba(255,255,255,.06);
+       ">
+
+       <div class="fo-sub">
+
+         <div class="fo-text-sm"
+           style="
+             color:#dce3ef;
+             line-height:1.45;
+           ">
+
+           ${esc(l.why)}
+
+         </div>
+
+         <div class="fo-key fo-mt-1">
+           ${ago(l.at)}
+         </div>
+
+       </div>
+
+       <span class="fo-numbers fo-shrink-0"
+         style="
+           color:${positive?'#65e1af':'#fa8295'};
+           font-size:21px;
+           font-weight:600;
+           min-width:35px;
+           text-align:right;
+         ">
+
+         ${positive?'+':''}${l.d}
+
+       </span>
+
+     </div>
+
+   `;
+
+ }
+
+ openS(
+
+   'Job security',
+
+   `
+
+   <div>
+
+     <!-- FRANCHISE STATUS -->
+
+     <div class="fo-split">
+
+       <div class="fo-flex fo-items-center fo-gap-3">
+
+         ${logo(G.you,52)}
+
+         <div>
+
+           <div class="fo-text-lg fo-font-semibold">
+
+             ${esc(TM[G.you].nm)}
+
+           </div>
+
+           <div class="fo-text-xs fo-mt-1"
+             style="
+               color:${color};
+               font-weight:600;
+             ">
+
+             ${status}
+
+           </div>
+
+         </div>
+
+       </div>
+
+       <div class="fo-flex fo-items-center fo-gap-1">
+
+         <span class="fo-numbers"
+           style="
+             font-size:52px;
+             font-weight:600;
+             line-height:1;
+             color:${color};
+             letter-spacing:-1.5px;
+           ">
+
+           ${J.v}
+
+         </span>
+
+         <span class="fo-text-xs fo-text-sub">
+           /100
+         </span>
+
+       </div>
+
+     </div>
+
+     <!-- SECURITY METER -->
+
+     <div style="
+       display:flex;
+       gap:3px;
+       margin-top:18px;
+       margin-bottom:18px;
+     ">
+
+       ${Array.from({length:40},(_,i)=>{
+
+         const fill=Math.max(
+           0,
+           Math.min(100,(J.v-i*2.5)*40)
+         );
+
+         return `
+
+           <span style="
+             flex:1;
+             height:7px;
+             border-radius:2px;
+             background:linear-gradient(
+               90deg,
+               ${color} ${fill}%,
+               rgba(255,255,255,.09) ${fill}%
+             );
+           "></span>
+
+         `;
+
+       }).join('')}
+
+     </div>
+
+     <!-- RECORD COMPARISON -->
+
+     ${G.real&&G.cal?`
+
+       <div class="fo-grid fo-grid-cols-2"
+         style="
+           padding:14px 0;
+           border-top:1px solid rgba(255,255,255,.09);
+           border-bottom:1px solid rgba(255,255,255,.09);
+         ">
+
+         <div class="fo-text-center">
+
+           <div class="fo-key">
+             Your record
+           </div>
+
+           <div class="fo-numbers fo-value fo-mt-1">
+
+             ${team.w}–${team.l}
+
+           </div>
+
+         </div>
+
+         <div class="fo-text-center"
+           style="
+             border-left:1px solid rgba(255,255,255,.09);
+           ">
+
+           <div class="fo-key">
+             Real-life record
+           </div>
+
+           <div class="fo-numbers fo-value
+                       fo-text-sub fo-mt-1">
+
+             ${G.real.w}–${G.real.l}
+
+           </div>
+
+         </div>
+
+       </div>
+
+     `:''}
+
+     <!-- ACTIVE PROMISE -->
+
+     ${J.promise?`
+
+       ${heading('Commitment',dateShort(J.promise.until))}
+
+       <div class="fo-text-sm"
+         style="
+           padding-left:12px;
+           border-left:2px solid #e6bf78;
+           line-height:1.6;
+         ">
+
+         ${esc(J.promise.text)}
+
+       </div>
+
+     `:''}
+
+     <!-- OWNER OBJECTIVES -->
+
+     ${heading(
+       'Owner objectives',
+       completed+' / '+objectives.length+' met'
+     )}
+
+     <div>
+
+       ${objectives.map(objective).join('')}
+
+     </div>
+
+     <!-- JOB SECURITY HISTORY -->
+
+     ${heading('Recent activity','Impact')}
+
+     <div>
+
+       ${history.slice(0,5).map(activity).join('')||`
+
+         <div class="fo-key">
+           No changes yet.
+         </div>
+
+       `}
+
+     </div>
+
+     ${history.length>5?`
+
+       <details class="fo-mt-3">
+
+         <summary class="fo-text-xs fo-text-brass"
+           style="
+             cursor:pointer;
+             padding:10px 0;
+             font-weight:550;
+           ">
+
+           Earlier activity (${history.length-5})
+
+         </summary>
+
+         ${history.slice(5).map(activity).join('')}
+
+       </details>
+
+     `:''}
+
+   </div>
+
+   `,
+
+   '',
+
+   1
+
+ );
+
+}
 function firedS(){return `<section class="gl grade in"><div class="G" style="font-size:clamp(64px,19vw,112px);line-height:1">Fired</div><q>${esc(G.quote||'Leave the badge on the desk.')}</q><p>${esc((G.job.log[0]||{}).why||'')}</p></section><div class="row f"><button class="btn" data-a="hub">My front office</button><button class="btn go" data-a="again">Start over</button></div><section class="gl sec"><h3>How it fell apart</h3><div class="list">${G.job.log.slice(0,8).map(l=>`<div class="r"><span class="t"><b style="white-space:normal">${esc(l.why)}</b></span><span></span><span class="e"><b class="${l.d>0?'good':'bad'}">${l.d>0?'+':''}${l.d}</b></span></div>`).join('')}</div></section>`}
 function fired(){LN=[];endLines();power(-Math.max(18,REP.p*.18));G.phase='fired';G.quote = G.clockViolations >= 2
   ? E.say([
