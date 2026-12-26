@@ -16420,9 +16420,424 @@ function voiceFallback(t){
 }
 function stopVoice(){if(browserLine){try{window.speechSynthesis.cancel()}catch{}browserLine=null}}
 function phonebook(){
+
  if(!G||RM||G.phase==='done'||G.phase==='fired')return;
- const logs=G.callsMade||[];
- openS('Call a front office',`<p class="fo-caption fo-mb-3">Simulated calls · ${logs.length} connected${logs.length?' · Last call to '+TM[logs.at(-1).k].city:''}</p>${callRows()}`,navBtn('close','','Close'),1)
+
+ const teams=reachC();
+
+ const contacts=teams.filter(q=>q.idea);
+ const remaining=teams.filter(q=>!q.idea);
+
+ const heading=(title,count)=>`
+
+   <div class="fo-split fo-mt-4 fo-mb-3">
+
+     <span class="fo-kicker fo-text-brass">
+       ${title}
+     </span>
+
+     <span class="fo-key">
+       ${count}
+     </span>
+
+   </div>
+
+ `;
+
+ function contact(q){
+
+   const k=q.k;
+   const t=TM[k];
+   const record=G.T[k];
+   const mode=E.mode(G,k);
+   const idea=q.idea;
+
+   const direction=MODE[mode];
+
+   const accent=mode==='build'
+     ?'#92b8ec'
+     :direction==='Win now'
+       ?'#70dfaf'
+       :'#a2aabd';
+
+   const relation=q.riv
+     ?'Rival'
+     :E.rel(G,k)<-24
+       ?'Strained'
+       :E.rel(G,k)>24
+         ?'Friendly'
+         :'';
+
+   return `
+
+     <div class="gmContact"
+       data-contact="${esc(
+         (t.city+' '+t.nm+' '+k+' '+
+         (idea?q.why:'')).toLowerCase()
+       )}"
+       style="
+         border-bottom:1px solid rgba(255,255,255,.075);
+       ">
+
+       <div style="
+         display:flex;
+         align-items:center;
+         gap:12px;
+         padding:13px 0;
+       ">
+
+         <button
+           data-a="contactInfo"
+           data-v="${k}"
+           aria-expanded="false"
+           aria-controls="contact-${k}"
+           style="
+             display:flex;
+             flex:1;
+             min-width:0;
+             align-items:center;
+             gap:13px;
+             background:transparent;
+             border:0;
+             padding:0;
+             text-align:left;
+             font-family:inherit;
+             cursor:pointer;
+           ">
+
+           <span class="fo-shrink-0">
+             ${logo(k,40)}
+           </span>
+
+           <div class="fo-sub">
+
+             <div class="fo-flex fo-items-center fo-gap-2">
+
+               <span style="
+                 color:var(--ink);
+                 font-size:14px;
+                 font-weight:600;
+                 letter-spacing:-.2px;
+               ">
+
+                 ${esc(t.city)} ${esc(t.nm)}
+
+               </span>
+
+             </div>
+
+             <div class="fo-flex fo-items-center
+                         fo-gap-2 fo-mt-1">
+
+               <span class="fo-numbers"
+                 style="
+                   font-size:14px;
+                   color:var(--soft);
+                 ">
+
+                 ${record.w}–${record.l}
+
+               </span>
+
+               <span style="
+                 width:3px;
+                 height:3px;
+                 background:#687389;
+                 border-radius:50%;
+               "></span>
+
+               <span style="
+                 color:${accent};
+                 font-size:11px;
+                 font-weight:500;
+               ">
+
+                 ${esc(direction)}
+
+               </span>
+
+               ${relation?`
+
+                 <span style="
+                   font-size:10px;
+                   color:${relation==='Friendly'
+                     ?'#6dddb0'
+                     :'#ed8d9c'};
+                 ">
+
+                   ${relation}
+
+                 </span>
+
+               `:''}
+
+             </div>
+
+           </div>
+
+           <svg
+             width="14"
+             height="14"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="#77849b"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             style="flex-shrink:0">
+
+             <path d="M6 9l6 6 6-6"/>
+
+           </svg>
+
+         </button>
+
+         <!-- CALL BUTTON -->
+
+         <button
+           data-a="partner"
+           data-v="${k}"
+           aria-label="Call ${esc(t.nm)}"
+           style="
+             display:flex;
+             align-items:center;
+             justify-content:center;
+             flex-shrink:0;
+             height:44px;
+             width:44px;
+             border-radius:50%;
+             background:rgba(70,213,157,.09);
+             border:1px solid rgba(70,213,157,.12);
+             color:#68dfad;
+             cursor:pointer;
+             padding:0;
+           ">
+
+           <svg width="19" height="19"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+
+             <path d="M22 16.92v3a2 2 0 0 1-2.18 2
+               19.79 19.79 0 0 1-8.63-3.07
+               19.5 19.5 0 0 1-6-6
+               19.79 19.79 0 0 1-3.07-8.67
+               A2 2 0 0 1 4.11 2h3
+               a2 2 0 0 1 2 1.72
+               12.84 12.84 0 0 0 .7 2.81
+               2 2 0 0 1-.45 2.11L8.09 9.91
+               a16 16 0 0 0 6 6l1.27-1.27
+               a2 2 0 0 1 2.11-.45
+               12.84 12.84 0 0 0 2.81.7
+               A2 2 0 0 1 22 16.92z"/>
+
+           </svg>
+
+         </button>
+
+       </div>
+
+       <!-- EXPANDABLE TRADE DETAILS -->
+
+       <div id="contact-${k}" hidden>
+
+         <div style="
+           margin:0 0 14px;
+           padding:14px;
+           background:rgba(255,255,255,.035);
+           border-radius:14px;
+         ">
+
+           ${idea?`
+
+             <div class="fo-grid fo-grid-cols-2 fo-gap-3">
+
+               <div>
+
+                 <div style="
+                   font-size:11px;
+                   font-weight:600;
+                   color:#6bdfb3;
+                   margin-bottom:7px;
+                 ">
+
+                   You receive
+
+                 </div>
+
+                 <div class="fo-text-sm fo-font-medium">
+
+                   ${esc(E.short(G,idea.id))}
+
+                 </div>
+
+                 <div class="fo-key fo-mt-1">
+
+                   ${esc(sub(idea.id)||'')}
+
+                 </div>
+
+               </div>
+
+               <div style="
+                 border-left:1px solid var(--hair);
+                 padding-left:13px;
+               ">
+
+                 <div style="
+                   font-size:11px;
+                   font-weight:600;
+                   color:#ef99a4;
+                   margin-bottom:7px;
+                 ">
+
+                   You send
+
+                 </div>
+
+                 ${idea.give.map(id=>`
+
+                   <div class="fo-text-sm fo-font-medium">
+
+                     ${esc(E.short(G,id))}
+
+                   </div>
+
+                   <div class="fo-key fo-mt-1 fo-mb-3">
+
+                     ${esc(sub(id)||'')}
+
+                   </div>
+
+                 `).join('')}
+
+               </div>
+
+             </div>
+
+           `:`
+
+             <div class="fo-text-sm fo-text-sub">
+
+               ${esc(q.why)}
+
+             </div>
+
+           `}
+
+         </div>
+
+       </div>
+
+     </div>
+
+   `;
+
+ }
+
+ openS(
+
+   'Front offices',
+
+   `
+
+   <div>
+
+     <label class="find">
+
+       ${ic('find')}
+
+       <input
+         id="officeSearch"
+         type="search"
+         autocomplete="off"
+         placeholder="Search teams or trade targets"
+         aria-label="Search front offices">
+
+     </label>
+
+     ${contacts.length?`
+
+       <div class="contactGroup">
+
+         ${heading('Trade opportunities',contacts.length)}
+
+         ${contacts.map(contact).join('')}
+
+       </div>
+
+     `:''}
+
+     <div class="contactGroup">
+
+       ${heading('Other teams',remaining.length)}
+
+       ${remaining.map(contact).join('')}
+
+     </div>
+
+     <div id="noOfficeResults" hidden>
+
+       <div class="fo-text-center fo-text-sub fo-p-4">
+         No matching teams
+       </div>
+
+     </div>
+
+   </div>
+
+   `,
+
+   '',
+
+   1
+
+ );
+
+ const search=document.getElementById('officeSearch');
+
+ search.addEventListener('input',()=>{
+
+   const query=search.value.trim().toLowerCase();
+
+   let total=0;
+
+   document.querySelectorAll(
+     '#sheet .contactGroup'
+   ).forEach(group=>{
+
+     let count=0;
+
+     group.querySelectorAll('.gmContact').forEach(row=>{
+
+       const show=row.dataset.contact.includes(query);
+
+       row.hidden=!show;
+
+       if(show){
+         count++;
+         total++;
+       }
+
+     });
+
+     group.hidden=count===0;
+
+     const counter=group.querySelector('.fo-key');
+
+     if(counter)counter.textContent=count;
+
+   });
+
+   document.getElementById(
+     'noOfficeResults'
+   ).hidden=total!==0;
+
+ });
+
 }
 function dial(k){
  if(!G||!TM[k]||k===G.you||outbound||busy||LN.length)return;
@@ -16446,7 +16861,47 @@ function cancelDial(){if(!outbound)return;clearTimeout(lineTimer);outbound=null;
 function directTrade(v){
  if(!G)return;cancelDial();closeS();U.tr=newTr(v);if(U.wait){toggle(U.wait);U.wait=null}go('trade');scrollTo(0,0)
 }
-Object.assign(A,{phonebook,partner:dial,ring2:dial,talkTrade:directTrade,cancelDial,scoutCall(k){cancelDial();audit(k)},
+Object.assign(A,{
+
+ contactInfo(k){
+
+   const el=document.getElementById('contact-'+k);
+
+   if(!el)return;
+
+   const opening=el.hidden;
+
+   document.querySelectorAll(
+     '#sheet .gmContact [id^="contact-"]'
+   ).forEach(row=>row.hidden=true);
+
+   document.querySelectorAll(
+     '#sheet [data-a="contactInfo"]'
+   ).forEach(btn=>{
+
+     const active=btn.dataset.v===k&&opening;
+
+     btn.setAttribute('aria-expanded',String(active));
+
+     const arrow=btn.lastElementChild;
+
+     if(arrow){
+
+       arrow.style.transition='transform .2s ease';
+
+       arrow.style.transform=active
+         ?'rotate(180deg)'
+         :'rotate(0deg)';
+
+     }
+
+   });
+
+   el.hidden=!opening;
+
+ },
+
+ phonebook,partner:dial,talkTrade:directTrade,cancelDial,scoutCall(k){cancelDial();audit(k)},
  speedUp(v,b){speed=({1:1.25,1.25:1.5,1.5:2,2:1})[speed]||1;mem.set('gls-playback',speed);if(vox){vox.playbackRate=speed;vox.preservesPitch=true}b.innerHTML=speed+'× '+ic('ff');if(browserLine&&window.speechSynthesis.speaking){const t=browserLine.text;stopVoice();voiceFallback(t)}}
 });
 /* Ambience uses raw scene recordings and pauses in a hidden tab. */
