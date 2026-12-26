@@ -8153,9 +8153,271 @@ function market(f,at){
  const list=SC_.filter(s=>!G.staff.includes(s.id)&&s.id!=='reggie'&&(U.sf==='all'||U.sf==='ok'&&cost(s)<=REP.xp||s.spec===U.sf)).sort((a,b)=>cost(b)-cost(a));
  const idx=at==null?Math.max(0,list.findIndex(s=>s.id===U.candidate)):((at%list.length)+list.length)%list.length,s=list[idx];
  U.candidate=s?.id;
- openS('Scouting department',`<div class="fo-stack"><div class="fo-split"><div><span class="fo-key">Available budget</span><b class="fo-value fo-text-mint">${REP.xp} XP</b></div><div class="fo-text-right"><span class="fo-key">Staff</span><b>${staff().length} / ${MAXS}</b></div>${navBtn('xpGuide','','Earn XP')}</div>
- <div class="fo-flex fo-flex-wrap fo-gap-2">${staff().map(t=>`<button data-a="scv" data-v="${t.id}" class="fo-pill !fo-p-1 !fo-pr-3">${ava(t,32)}${t.n.split(' ')[0]}</button>`).join('')}</div>
- <div class="fo-split"><b>Free agents</b><select id="marketFilter" aria-label="Filter available scouts" class="fo-input !fo-w-auto !fo-text-sm !fo-p-2">${[['all','All scouts'],['ok','Within budget'],...[...new Set(SC_.map(t=>t.spec))].map(k=>[k,k])].map(([k,n])=>`<option value="${k}" ${U.sf===k?'selected':''}>${n}</option>`).join('')}</select></div>
+ openS('Scouting department',`<div class="fo-stack"><div class="fo-split"><div><span class="fo-key">Available budget</span><b class="fo-value fo-text-mint">${REP.xp} XP</b></div><div class="fo-text-right"><span class="fo-key">Employed</span><b>${staff().length} / ${MAXS}</b></div>${navBtn('xpGuide','','Earn XP')}</div>
+<!-- CURRENT SCOUTING STAFF -->
+
+<div class="fo-stack fo-mt-2">
+
+  <div class="fo-split">
+
+    <span class="fo-kicker fo-text-mint">
+      Current scouting staff
+    </span>
+
+    <span class="fo-key">
+      ${MAXS-staff().length} vacancies
+    </span>
+
+  </div>
+
+  <div class="
+    fo-grid
+    fo-grid-cols-2
+    fo-gap-2
+  ">
+
+    ${staff().map(t=>{
+
+      const assignments = tripRoster().filter(
+        q=>q.sid===t.id && !q.done
+      );
+
+      const assigned = assignments.length>0;
+
+      return `
+
+        <button
+
+          data-a="scv"
+          data-v="${t.id}"
+
+          class="
+            fo-relative
+            fo-rounded-xl
+            fo-p-3
+            fo-text-center
+            fo-w-full
+            fo-min-w-0
+          "
+
+          style="
+            background:
+              radial-gradient(
+                ellipse at 50% 0%,
+                rgba(52,211,153,.17),
+                transparent 75%
+              ),
+              rgba(16,185,129,.055);
+
+            border:1px solid rgba(52,211,153,.30);
+
+            box-shadow:
+              inset 0 1px 0 rgba(255,255,255,.06),
+              0 4px 18px rgba(0,0,0,.08);
+
+            backdrop-filter:blur(18px);
+            -webkit-backdrop-filter:blur(18px);
+
+            transition:all .25s ease;
+          "
+        >
+
+          <!-- EMPLOYMENT BADGE -->
+
+          <span
+            class="
+              fo-flex
+              fo-items-center
+              fo-justify-center
+              fo-gap-1.5
+              fo-kicker
+            "
+            style="
+              color:#45e6a5;
+              font-size:9px;
+              letter-spacing:1.4px;
+            "
+          >
+
+            <svg
+              width="13"
+              height="13"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M8 12l3 3 5-6"/>
+            </svg>
+
+            ON STAFF
+
+          </span>
+
+
+          <!-- SCOUT PORTRAIT -->
+
+          <span class="
+            fo-flex
+            fo-justify-center
+            fo-mt-3
+          ">
+
+            <span
+              class="
+                fo-rounded-full
+                fo-flex
+                fo-items-center
+                fo-justify-center
+              "
+              style="
+                padding:3px;
+                border:1px solid rgba(52,211,153,.45);
+                box-shadow:0 0 16px rgba(52,211,153,.15);
+              "
+            >
+
+              ${ava(t,60)}
+
+            </span>
+
+          </span>
+
+
+          <!-- SCOUT NAME -->
+
+          <span
+            class="
+              fo-block
+              fo-font-semibold
+              fo-mt-3
+              fo-leading-tight
+            "
+            style="font-size:14px"
+          >
+
+            ${esc(t.n)}
+
+          </span>
+
+
+          <!-- SPECIALTY -->
+
+          <span class="
+            fo-block
+            fo-text-brass
+            fo-text-xs
+            fo-mt-1
+          ">
+
+            ${esc(t.spec)} specialist
+
+          </span>
+
+
+          <!-- ASSIGNMENT STATUS -->
+
+          <span
+            class="
+              fo-flex
+              fo-items-center
+              fo-justify-center
+              fo-gap-1.5
+              fo-mt-3
+              fo-rounded-full
+              fo-py-2
+              fo-px-2
+            "
+
+            style="
+              background:${assigned
+                ? 'rgba(167,139,250,.13)'
+                : 'rgba(52,211,153,.10)'
+              };
+
+              color:${assigned
+                ? '#c4a7ff'
+                : '#45e6a5'
+              };
+
+              font-size:11px;
+              font-weight:600;
+            "
+          >
+
+            <span
+              class="fo-rounded-full"
+              style="
+                width:6px;
+                height:6px;
+                background:currentColor;
+                box-shadow:0 0 8px currentColor;
+              "
+            ></span>
+
+            ${assigned
+              ? assignments.length+' booked'
+              : 'No trips booked'
+            }
+
+          </span>
+
+
+          <!-- PROFILE LINK -->
+
+          <span class="
+            fo-block
+            fo-text-xs
+            fo-text-sub
+            fo-mt-3
+          ">
+
+            View profile ›
+
+          </span>
+
+        </button>
+
+      `;
+
+    }).join('')}
+
+  </div>
+
+</div>
+
+
+<!-- DEPARTMENT SEPARATOR -->
+
+<div
+  style="
+    height:1px;
+    margin:8px 0;
+    background:linear-gradient(
+      90deg,
+      transparent,
+      rgba(226,193,124,.45),
+      transparent
+    );
+  "
+></div>
+ <div class="fo-split"><div>
+
+  <span class="fo-kicker fo-text-brass">
+    Recruitment
+  </span>
+
+  <b
+    class="fo-block fo-mt-1"
+    style="font-size:19px"
+  >
+    Free agents
+  </b>
+
+</div><select id="marketFilter" aria-label="Filter available scouts" class="fo-input !fo-w-auto !fo-text-sm !fo-p-2">${[['all','All scouts'],['ok','Within budget'],...[...new Set(SC_.map(t=>t.spec))].map(k=>[k,k])].map(([k,n])=>`<option value="${k}" ${U.sf===k?'selected':''}>${n}</option>`).join('')}</select></div>
  ${s?`<div id="freeAgent" class="fo-stage fo-p-3"><div class="fo-grid fo-grid-cols-[35%_1fr] fo-items-center fo-gap-3"><div class="fo-w-full fo-max-w-[160px] fo-mx-auto">${scoutImage(s,0,true)}</div>
  <div class="fo-stack"><div><span class="fo-kicker fo-text-[#efce8b]">${esc(s.spec)} · ${idx+1}/${list.length}</span><h2 class="fo-text-[21px] fo-leading-tight fo-mt-1">${s.n}</h2><p class="fo-text-xs fo-text-white/70 fo-mt-1">${esc(s.bio)}</p></div>${scoutStats(s)}
  <div class="fo-split"><b class="fo-text-lg fo-text-[#a3f7bd]">${cost(s)} XP</b><span class="fo-text-xs">${cost(s)>REP.xp?(cost(s)-REP.xp)+' short':'In budget'}</span></div></div></div>
