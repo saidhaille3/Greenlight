@@ -6991,26 +6991,1753 @@ function compareSources(p){
  ${navBtn('rankings','','Compare boards')}${navBtn('trips','p:'+p.id,'See scheduled games')}</div>`
 }
 function rankings(choice=''){
- const tabs=[['mine','My board'],...(G?.hid&&staff().length?[['staff','Staff'],...staff().map(s=>['s:'+s.id,s.n])]:[]),['national','National'],['independent','Independent'],['split','Biggest splits'],...feed.boards.map(b=>[b.id,b.title+(b.kind==='Mock'?' · Mock':'')]),['gls','GLS model']];
- if(!tabs.some(t=>t[0]===choice))choice='national';
- const src=feed.boards.find(b=>b.id===choice),s=choice.startsWith('s:')&&SCB[choice.slice(2)];
- let rows=[],caption='',keys=[];
- if(choice==='mine'){rows=myOrder().map(prospect);caption='Your order · Tap a name to edit your report.'}
- else if(choice==='staff'||s){rows=s?staffList(s):staffBoard().list;caption=s?s.bio:'Specialists carry extra weight. Live assignments improve your staff’s read.'}
- else if(choice==='gls'){rows=PR;caption='Greenlight’s model. Your draft class locks on draft night.'}
- else if(src){rows=PR.filter(p=>src.ranks[p.id]).sort((a,b)=>src.ranks[a.id]-src.ranks[b.id]);caption=`${src.kind==='Mock'?'Projected picks':'Published ranks'} · ${dateShort(src.date)} · ${linkOut(src.url,'Open source')}<br>Only prospects in this game are matched. Original numbers are preserved.`}
- else if(choice==='split'){rows=PR.filter(p=>statRanks(p).length>=2).sort((a,b)=>spread(b)-spread(a));caption='Largest gap between published boards. Includes prospects ranked by at least two outlets.'}
- else{
-  keys=feed.boards.filter(b=>b.kind.toLowerCase()===choice);
-  const values=p=>keys.map(b=>b.ranks[p.id]).filter(Boolean);
-  const mean=p=>E.sum(values(p))/values(p).length;
-  rows=PR.filter(p=>values(p).length).sort((a,b)=>mean(a)-mean(b)||values(b).length-values(a).length);caption='Average of matched ranks from '+keys.map(b=>b.title).join(', ')+'. Missing entries carry no weight.';
- }
- const mine=choice==='mine';
- const item=(p,i)=>{const vals=keys.map(b=>b.ranks[p.id]).filter(Boolean),v=statRanks(p);
- return mine?evalRow(p,i):`<button class="fo-row" data-a="pro" data-v="${p.r}"><b class="fo-w-8 fo-text-center fo-text-brass fo-tabular-nums">${src?src.ranks[p.id]:i+1}</b><span class="fo-sub"><b>${esc(p.n)}</b><span class="fo-key">${p.p} · ${esc(p.sc)} · Mine #${myOrder().indexOf(p.id)+1}</span></span><span class="fo-text-right"><b>${vals.length?num(E.sum(vals)/vals.length):choice==='split'?Math.min(...v)+'–'+Math.max(...v):'GLS #'+p.r}</b><small class="fo-key">${vals.length?vals.length+' sources':choice==='split'?'Range':'Prospect file'} ›</small></span></button>`};
- openS('Big boards',`<div class="fo-stack"><select class="fo-input" aria-label="Select board" id="boardType">${tabs.map(([k,n])=>`<option value="${k}" ${k===choice?'selected':''}>${esc(n)}</option>`).join('')}</select><p class="fo-caption">${caption}</p><input id="boardFilter" class="fo-input" type="search" placeholder="Find a prospect or school" aria-label="Find a prospect or school"><div id="boardRows">${rows.map(item).join('')}</div></div>`,navBtn('sources','','Sources')+navBtn('close','','Done',true),1);
- $('#boardType').onchange=e=>rankings(e.target.value);$('#boardFilter').oninput=e=>{const q=e.target.value.toLowerCase();[...$('#boardRows').children].forEach((el,i)=>el.style.display=(rows[i].n+' '+rows[i].sc).toLowerCase().includes(q)?'':'none')};
+
+  const hasStaff=!!(
+    G?.hid && staff().length
+  );
+
+  const scouts=hasStaff?staff():[];
+
+  const personalOrder=myOrder();
+
+  const personalRanks=new Map(
+    personalOrder.map((id,i)=>[id,i+1])
+  );
+
+
+  // =====================================
+  // SOURCE DIRECTORY
+  // =====================================
+
+  const directory=[
+
+    {
+      id:'mine',
+      name:'My big board',
+      group:'Front office',
+      color:'#68e5b1',
+      rgb:'63,210,155',
+      mark:'GM'
+    },
+
+    ...(hasStaff?[{
+
+      id:'staff',
+      name:'Scouting staff',
+      group:'Front office',
+      color:'#f2cf87',
+      rgb:'225,180,100',
+      mark:'FO'
+
+    }]:[]),
+
+    ...scouts.map(s=>({
+
+      id:'s:'+s.id,
+      name:s.n,
+      group:'Individual scouts',
+      color:'#85d5ff',
+      rgb:'85,173,235',
+      scout:s,
+      mark:'SC'
+
+    })),
+
+    {
+      id:'national',
+      name:'National consensus',
+      group:'Media intelligence',
+      color:'#83baff',
+      rgb:'84,151,245',
+      mark:'N'
+    },
+
+    {
+      id:'independent',
+      name:'Independent consensus',
+      group:'Media intelligence',
+      color:'#bfa1ff',
+      rgb:'158,121,242',
+      mark:'I'
+    },
+
+    {
+      id:'split',
+      name:'Biggest disagreements',
+      group:'Media intelligence',
+      color:'#ffad79',
+      rgb:'240,143,78',
+      mark:'±'
+    },
+
+    ...feed.boards.map(b=>{
+
+      const colors={
+
+        espn:['#ff7777','235,75,75'],
+        cbs:['#77baff','59,140,235'],
+        nbc:['#f3c778','231,177,75'],
+        yahoo:['#c5a2ff','153,110,245'],
+        nc:['#71e7bd','54,203,152'],
+        tank:['#95cfff','68,170,241'],
+        br:['#e3e8ef','170,185,205']
+
+      };
+
+      const c=colors[b.id]||
+        ['#a8c8ef','110,165,218'];
+
+      return {
+
+        id:b.id,
+        name:b.title,
+
+        group:b.kind==='Mock'
+          ? 'Mock drafts'
+          : b.kind==='Independent'
+            ? 'Independent media'
+            : 'National media',
+
+        color:c[0],
+        rgb:c[1],
+
+        mark:({
+          espn:'ESPN',
+          cbs:'CBS',
+          nbc:'NBC',
+          yahoo:'FS',
+          nc:'NC',
+          tank:'TK',
+          br:'B/R'
+        })[b.id]||b.title.slice(0,2),
+
+        source:b
+
+      };
+
+    }),
+
+    {
+      id:'gls',
+      name:'GLS Model',
+      group:'Greenlight',
+      color:'#eac880',
+      rgb:'226,177,80',
+      mark:'GLS'
+    }
+
+  ];
+
+
+  if(!directory.some(
+    x=>x.id===choice
+  )){
+
+    choice=hasStaff?'staff':'national';
+
+  }
+
+
+  const active=directory.find(
+    x=>x.id===choice
+  );
+
+  const src=active.source;
+
+  const scout=active.scout;
+
+  const mine=choice==='mine';
+
+  let rows=[];
+
+  let caption='';
+
+  let keys=[];
+
+  let metric='Rank';
+
+  let description='';
+
+
+  // =====================================
+  // RANKING CALCULATIONS
+  // =====================================
+
+  if(mine){
+
+    rows=personalOrder
+      .map(prospect)
+      .filter(Boolean);
+
+    caption='Personal evaluations';
+
+    description=
+      'Your rankings, projections and scouting notes.';
+
+    metric='My rank';
+
+  }
+
+  else if(choice==='staff'){
+
+    rows=staffBoard().list;
+
+    caption='Internal consensus';
+
+    description=
+      'Combined evaluations from your employed scouts. Specialists receive additional weight.';
+
+    metric='Staff rank';
+
+  }
+
+  else if(scout){
+
+    rows=staffList(scout);
+
+    caption=scout.spec+' specialist';
+
+    description=
+      'Individual evaluations by '+scout.n+'.';
+
+    metric='Scout rank';
+
+  }
+
+  else if(choice==='gls'){
+
+    rows=PR.slice();
+
+    caption='Greenlight evaluation model';
+
+    description=
+      'The simulation’s baseline prospect rankings.';
+
+    metric='GLS rank';
+
+  }
+
+  else if(src){
+
+    rows=PR.filter(
+      p=>Number.isFinite(src.ranks[p.id])
+    ).sort(
+      (a,b)=>src.ranks[a.id]-src.ranks[b.id]
+    );
+
+    caption=src.kind==='Mock'
+      ? 'Projected draft selections'
+      : 'Published prospect rankings';
+
+    description=
+      'Updated '+dateShort(src.date)+
+      ' · Original published positions preserved.';
+
+    metric=src.kind==='Mock'
+      ? 'Pick'
+      : 'Rank';
+
+  }
+
+  else if(choice==='split'){
+
+    rows=PR.filter(
+      p=>statRanks(p).length>=2
+    ).sort(
+      (a,b)=>spread(b)-spread(a)
+    );
+
+    caption='Media disagreement';
+
+    description=
+      'Prospects with the largest gap between published rankings.';
+
+    metric='Order';
+
+  }
+
+  else{
+
+    keys=feed.boards.filter(
+      b=>b.kind.toLowerCase()===choice
+    );
+
+    const values=p=>keys
+      .map(b=>b.ranks[p.id])
+      .filter(Number.isFinite);
+
+    const mean=p=>{
+
+      const v=values(p);
+
+      return v.length
+        ? E.sum(v)/v.length
+        : Infinity;
+
+    };
+
+    rows=PR.filter(
+      p=>values(p).length
+    ).sort(
+      (a,b)=>mean(a)-mean(b)||
+      values(b).length-values(a).length
+    );
+
+    caption=keys.length+' contributing outlets';
+
+    description=keys
+      .map(b=>b.title)
+      .join(' · ');
+
+    metric='Consensus';
+
+  }
+
+
+
+  // =====================================
+  // SOURCE EMBLEMS
+  // =====================================
+
+  function boardEmblem(item,size=46){
+
+    if(item.scout){
+
+      return ava(item.scout,size);
+
+    }
+
+    if(item.id==='staff' && G?.you){
+
+      return logo(G.you,size);
+
+    }
+
+    if(item.id==='mine' && C.me && C.card){
+
+      return pic(C.card,size);
+
+    }
+
+    return `
+
+      <span
+
+        class="
+          fo-flex
+          fo-items-center
+          fo-justify-center
+          fo-shrink-0
+        "
+
+        style="
+          width:${size}px;
+          height:${size}px;
+          border-radius:${size>40?15:11}px;
+
+          color:${item.color};
+
+          background:linear-gradient(
+            145deg,
+            rgba(${item.rgb},.22),
+            rgba(${item.rgb},.055)
+          );
+
+          border:1px solid rgba(${item.rgb},.30);
+
+          box-shadow:
+            inset 0 1px 0 rgba(255,255,255,.09);
+
+          font-size:${item.mark.length>3?10:13}px;
+          font-weight:750;
+          letter-spacing:-.4px;
+        "
+      >
+
+        ${esc(item.mark)}
+
+      </span>
+
+    `;
+
+  }
+
+
+
+  // =====================================
+  // CUSTOM BOARD SELECTOR
+  // =====================================
+
+  const groups=[
+    ...new Set(
+      directory.map(x=>x.group)
+    )
+  ];
+
+
+  const selector=`
+
+    <details
+      id="intelSelector"
+      style="
+        border:1px solid var(--hair);
+        border-radius:17px;
+        background:var(--well);
+        overflow:hidden;
+      "
+    >
+
+      <summary
+
+        class="fo-split"
+
+        style="
+          padding:13px 15px;
+          list-style:none;
+          cursor:pointer;
+          min-height:56px;
+        "
+
+      >
+
+        <span
+          class="fo-flex fo-items-center fo-gap-3"
+          style="min-width:0"
+        >
+
+          ${boardEmblem(active,35)}
+
+          <span class="fo-sub">
+
+            <span
+              class="fo-kicker"
+              style="
+                color:var(--soft);
+                font-size:9px;
+              "
+            >
+              Ranking source
+            </span>
+
+            <b
+              class="fo-block"
+              style="
+                font-size:14px;
+                margin-top:3px;
+              "
+            >
+
+              ${esc(active.name)}
+
+            </b>
+
+          </span>
+
+        </span>
+
+
+        <span
+          class="fo-flex fo-items-center fo-gap-2"
+          style="
+            color:var(--soft);
+            font-size:12px;
+            flex-shrink:0;
+          "
+        >
+
+          Change
+
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M6 9l6 6 6-6"/>
+          </svg>
+
+        </span>
+
+      </summary>
+
+
+      <div
+        style="
+          padding:0 12px 16px;
+          max-height:50dvh;
+          overflow-y:auto;
+          overscroll-behavior:contain;
+          border-top:1px solid var(--hair);
+        "
+      >
+
+        ${groups.map(group=>`
+
+          <div
+            class="fo-kicker fo-text-brass"
+            style="
+              margin:20px 5px 9px;
+              font-size:10px;
+            "
+          >
+
+            ${esc(group)}
+
+          </div>
+
+
+          ${directory
+            .filter(item=>item.group===group)
+            .map(item=>`
+
+              <button
+
+                data-a="rankings"
+                data-v="${esc(item.id)}"
+
+                class="
+                  fo-split
+                  fo-w-full
+                  fo-text-left
+                "
+
+                aria-pressed="${item.id===choice}"
+
+                style="
+                  padding:10px;
+                  border-radius:13px;
+                  margin-bottom:4px;
+
+                  background:${
+                    item.id===choice
+                      ? 'rgba('+item.rgb+',.12)'
+                      : 'transparent'
+                  };
+
+                  border:1px solid ${
+                    item.id===choice
+                      ? 'rgba('+item.rgb+',.28)'
+                      : 'transparent'
+                  };
+                "
+              >
+
+                <span
+                  class="
+                    fo-flex
+                    fo-items-center
+                    fo-gap-3
+                  "
+                  style="min-width:0"
+                >
+
+                  ${boardEmblem(item,36)}
+
+                  <span class="fo-sub">
+
+                    <b
+                      class="fo-block"
+                      style="font-size:14px"
+                    >
+
+                      ${esc(item.name)}
+
+                    </b>
+
+                    <span class="fo-key">
+
+                      ${item.scout
+
+                        ? esc(item.scout.spec)+' specialist'
+
+                        : item.source
+
+                          ? esc(dateShort(item.source.date))
+
+                          : item.id==='staff'
+
+                            ? scouts.length+' employed'
+
+                            : esc(item.group)
+
+                      }
+
+                    </span>
+
+                  </span>
+
+                </span>
+
+
+                ${item.id===choice
+
+                  ? `
+
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="${item.color}"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    >
+
+                      <circle cx="12" cy="12" r="9"/>
+                      <path d="M8 12l3 3 5-6"/>
+
+                    </svg>
+
+                  `
+
+                  : `
+
+                    <span class="fo-text-sub">
+                      ›
+                    </span>
+
+                  `
+
+                }
+
+              </button>
+
+            `).join('')}
+
+        `).join('')}
+
+      </div>
+
+    </details>
+
+  `;
+
+
+
+  // =====================================
+  // CINEMATIC SOURCE HEADER
+  // =====================================
+
+  const hero=`
+
+    <div
+
+      class="fo-relative"
+
+      style="
+        overflow:hidden;
+        border-radius:22px;
+
+        background:
+
+          radial-gradient(
+            ellipse at 95% 0%,
+            rgba(${active.rgb},.27),
+            transparent 75%
+          ),
+
+          linear-gradient(
+            105deg,
+            rgba(5,11,17,.98),
+            rgba(5,11,17,.73)
+          ),
+
+          url('gls/arena.webp')
+          center 55% / cover;
+
+        border:1px solid rgba(${active.rgb},.26);
+
+        color:#ffffff;
+
+        box-shadow:
+          inset 0 1px 0 rgba(255,255,255,.08),
+          0 12px 25px rgba(0,0,0,.15);
+      "
+
+    >
+
+      <!-- LIGHT REFLECTION -->
+
+      <div
+        style="
+          position:absolute;
+          top:0;
+          left:15%;
+          width:70%;
+          height:1px;
+
+          background:linear-gradient(
+            90deg,
+            transparent,
+            ${active.color},
+            transparent
+          );
+        "
+      ></div>
+
+
+      <div style="padding:18px">
+
+        <div class="fo-split">
+
+          <div
+            class="
+              fo-flex
+              fo-items-center
+              fo-gap-3
+            "
+            style="min-width:0"
+          >
+
+            ${boardEmblem(active,56)}
+
+            <div class="fo-sub">
+
+              <span
+                class="fo-kicker"
+                style="
+                  color:${active.color};
+                  font-size:9px;
+                  letter-spacing:1.6px;
+                "
+              >
+
+                ${esc(active.group)}
+
+              </span>
+
+              <div
+                style="
+                  margin-top:5px;
+                  font-family:var(--head);
+                  font-size:23px;
+                  font-weight:600;
+                  letter-spacing:-.6px;
+                  line-height:1.12;
+                  color:#ffffff;
+                "
+              >
+
+                ${esc(active.name)}
+
+              </div>
+
+              <div
+                style="
+                  color:#b5c4d3;
+                  font-size:12px;
+                  margin-top:5px;
+                "
+              >
+
+                ${esc(caption)}
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- SOURCE DESCRIPTION -->
+
+        <p
+          style="
+            color:#b7c5d6;
+            font-size:12px;
+            line-height:1.6;
+            margin-top:15px;
+          "
+        >
+
+          ${esc(description)}
+
+        </p>
+
+
+        <!-- STAFF PORTRAITS -->
+
+        ${choice==='staff'?`
+
+          <div
+            class="fo-flex fo-items-center"
+            style="margin-top:15px"
+          >
+
+            ${scouts.map((s,i)=>`
+
+              <button
+
+                data-a="rankings"
+                data-v="s:${s.id}"
+
+                aria-label="${esc(s.n)}"
+
+                style="
+                  margin-left:${i===0?'0':'-6px'};
+                  border:2px solid #111b24;
+                  border-radius:50%;
+                  background:#111b24;
+                  padding:0;
+                "
+              >
+
+                ${ava(s,36)}
+
+              </button>
+
+            `).join('')}
+
+            <span
+              style="
+                margin-left:12px;
+                font-size:11px;
+                color:#a7b6c9;
+              "
+            >
+
+              Tap a scout for their board
+
+            </span>
+
+          </div>
+
+        `:''}
+
+
+        <!-- INDIVIDUAL SCOUT ATTRIBUTES -->
+
+        ${scout?`
+
+          <div
+            class="
+              fo-grid
+              fo-grid-cols-3
+              fo-gap-3
+            "
+            style="margin-top:18px"
+          >
+
+            ${[
+              ['Talent',scout.eye],
+              ['Upside',scout.pj],
+              ['Speed',scout.sp]
+            ].map(([label,value])=>`
+
+              <div>
+
+                <div class="fo-split">
+
+                  <span
+                    style="
+                      font-size:11px;
+                      color:#b7c5d6;
+                    "
+                  >
+
+                    ${label}
+
+                  </span>
+
+                  <b
+                    style="
+                      font-size:13px;
+                      color:#ffffff;
+                    "
+                  >
+
+                    ${value}
+
+                  </b>
+
+                </div>
+
+
+                <div
+                  style="
+                    height:3px;
+                    border-radius:4px;
+                    background:rgba(255,255,255,.10);
+                    overflow:hidden;
+                    margin-top:7px;
+                  "
+                >
+
+                  <div
+                    style="
+                      width:${value*10}%;
+                      height:100%;
+                      border-radius:4px;
+
+                      background:linear-gradient(
+                        90deg,
+                        rgba(${active.rgb},.5),
+                        ${active.color}
+                      );
+                    "
+                  ></div>
+
+                </div>
+
+              </div>
+
+            `).join('')}
+
+          </div>
+
+        `:''}
+
+
+        <!-- PUBLISHER LINK -->
+
+        ${src?`
+
+          <div
+            style="
+              margin-top:12px;
+              font-size:12px;
+              color:${active.color};
+            "
+          >
+
+            ${linkOut(
+              src.url,
+              'Read original publication'
+            )}
+
+          </div>
+
+        `:''}
+
+      </div>
+
+
+      <!-- SUMMARY STRIP -->
+
+      <div
+
+        class="fo-split"
+
+        style="
+          padding:12px 18px;
+          background:rgba(255,255,255,.035);
+          border-top:1px solid rgba(255,255,255,.09);
+          backdrop-filter:blur(15px);
+          -webkit-backdrop-filter:blur(15px);
+        "
+
+      >
+
+        <span
+          style="
+            font-size:12px;
+            color:#c1cdd9;
+          "
+        >
+
+          <b style="color:${active.color}">
+            ${rows.length}
+          </b>
+
+          prospects
+
+        </span>
+
+        <span
+          style="
+            color:#dfc58e;
+            font-size:11px;
+            font-weight:600;
+            letter-spacing:1.4px;
+          "
+        >
+
+          2027 DRAFT
+
+        </span>
+
+      </div>
+
+    </div>
+
+  `;
+
+
+
+  // =====================================
+  // PROSPECT ROWS
+  // =====================================
+
+  function boardRow(p,i){
+
+    const rank=src
+      ? src.ranks[p.id]
+      : choice==='gls'
+        ? p.r
+        : i+1;
+
+    const myRank=personalRanks.get(p.id);
+
+    const difference=myRank-rank;
+
+    const values=keys
+      .map(b=>b.ranks[p.id])
+      .filter(Number.isFinite);
+
+    const published=statRanks(p);
+
+    const rankColor=
+
+      rank===1
+        ? '#f3cf80'
+
+        : rank===2
+          ? '#b9c8dc'
+
+          : rank===3
+            ? '#d99b72'
+
+            : 'var(--ink)';
+
+
+    const rankRGB=
+
+      rank===1
+        ? '232,185,87'
+
+        : rank===2
+          ? '169,190,215'
+
+          : rank===3
+            ? '205,138,91'
+
+            : active.rgb;
+
+
+    let right='';
+
+
+    // PERSONAL BOARD
+
+    if(mine){
+
+      const evaluation=myEval(p);
+
+      right=`
+
+        <span class="fo-text-right">
+
+          <b
+            style="
+              font-family:var(--num);
+              font-size:20px;
+              color:#62dca8;
+            "
+          >
+
+            ${evaluation.overall}
+
+            <span
+              style="
+                font-size:11px;
+                color:var(--soft);
+              "
+            >
+              /10
+            </span>
+
+          </b>
+
+          <span class="fo-key">
+
+            Ceiling ${evaluation.ceiling}
+
+          </span>
+
+        </span>
+
+      `;
+
+    }
+
+
+    // MEDIA DISAGREEMENTS
+
+    else if(choice==='split'){
+
+      right=`
+
+        <span class="fo-text-right">
+
+          <b
+            style="
+              font-size:17px;
+              color:#ed9f6b;
+              font-family:var(--num);
+            "
+          >
+
+            ${spread(p)} spots
+
+          </b>
+
+          <span class="fo-key">
+
+            #${Math.min(...published)}
+            –
+            #${Math.max(...published)}
+
+          </span>
+
+        </span>
+
+      `;
+
+    }
+
+
+    // CONSENSUS AVERAGES
+
+    else if(values.length){
+
+      right=`
+
+        <span class="fo-text-right">
+
+          <b
+            style="
+              font-size:18px;
+              font-family:var(--num);
+              color:var(--ink);
+            "
+          >
+
+            ${num(
+              E.sum(values)/values.length
+            )}
+
+          </b>
+
+          <span class="fo-key">
+
+            ${values.length}
+            ${values.length===1
+              ? 'outlet'
+              : 'outlets'
+            }
+
+          </span>
+
+        </span>
+
+      `;
+
+    }
+
+
+    // COMPARE AGAINST PERSONAL BOARD
+
+    else{
+
+      const color=difference>0
+
+        ? '#53dba3'
+
+        : difference<0
+
+          ? '#f27b88'
+
+          : '#9baabd';
+
+
+      right=`
+
+        <span class="fo-text-right">
+
+          <span
+
+            class="
+              fo-flex
+              fo-items-center
+              fo-gap-1
+            "
+
+            style="
+              justify-content:flex-end;
+              color:${color};
+              font-size:13px;
+              font-weight:600;
+            "
+
+          >
+
+            ${difference===0
+
+              ? 'Even'
+
+              : `
+
+                <svg
+                  width="13"
+                  height="13"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+
+                  ${difference>0
+
+                    ? '<path d="M12 20V4m-6 6 6-6 6 6"/>'
+
+                    : '<path d="M12 4v16m-6-6 6 6 6-6"/>'
+
+                  }
+
+                </svg>
+
+                ${Math.abs(difference)}
+
+              `
+
+            }
+
+          </span>
+
+          <span class="fo-key">
+
+            Yours #${myRank}
+
+          </span>
+
+        </span>
+
+      `;
+
+    }
+
+
+    return `
+
+      <button
+
+        data-a="${mine?'editEval':'pro'}"
+        data-v="${mine?p.id:p.r}"
+
+        class="
+          fo-w-full
+          fo-text-left
+          fo-flex
+          fo-items-center
+          fo-gap-3
+        "
+
+        style="
+          padding:14px 8px;
+
+          border-bottom:1px solid var(--hair);
+
+          border-radius:${rank<=3?'14px':'0'};
+
+          margin-bottom:${rank<=3?'5px':'0'};
+
+          background:${rank<=3
+
+            ? `linear-gradient(
+                100deg,
+                rgba(${rankRGB},.115),
+                transparent 85%
+              )`
+
+            : 'transparent'
+          };
+
+          transition:background .2s ease;
+        "
+
+      >
+
+
+        <!-- SOURCE RANK -->
+
+        <span
+
+          class="
+            fo-flex
+            fo-items-center
+            fo-justify-center
+            fo-shrink-0
+          "
+
+          style="
+            width:39px;
+            height:42px;
+            border-radius:12px;
+
+            background:${rank<=3
+              ? 'rgba('+rankRGB+',.12)'
+              : 'var(--well)'
+            };
+
+            border:1px solid ${rank<=3
+              ? 'rgba('+rankRGB+',.28)'
+              : 'transparent'
+            };
+
+            color:${rankColor};
+
+            font-family:var(--num);
+            font-size:21px;
+            font-weight:600;
+            letter-spacing:-.4px;
+          "
+
+        >
+
+          ${rank}
+
+        </span>
+
+
+        <!-- PROSPECT IDENTITY -->
+
+        <span
+          class="fo-sub"
+          style="min-width:0"
+        >
+
+          <b
+            style="
+              display:block;
+              font-size:15px;
+              font-weight:600;
+              line-height:1.3;
+              letter-spacing:-.15px;
+              overflow-wrap:anywhere;
+            "
+          >
+
+            ${esc(p.n)}
+
+          </b>
+
+
+          <span
+            class="
+              fo-flex
+              fo-items-center
+              fo-gap-1.5
+              fo-flex-wrap
+            "
+            style="margin-top:5px"
+          >
+
+            <span
+
+              style="
+                font-size:10px;
+                font-weight:600;
+                padding:3px 6px;
+                background:rgba(${active.rgb},.11);
+                color:var(--ink);
+                border-radius:5px;
+                white-space:nowrap;
+              "
+
+            >
+
+              ${esc(p.p)}
+
+            </span>
+
+            <span
+              style="
+                font-size:11px;
+                color:var(--soft);
+                line-height:1.3;
+              "
+            >
+
+              ${esc(p.sc)}
+
+            </span>
+
+          </span>
+
+        </span>
+
+
+        <!-- COMPARISON -->
+
+        <span style="flex-shrink:0">
+
+          ${right}
+
+        </span>
+
+
+        <!-- OPEN FILE -->
+
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+
+          style="
+            color:var(--soft);
+            opacity:.55;
+            flex-shrink:0;
+          "
+        >
+
+          <path d="M9 5l7 7-7 7"/>
+
+        </svg>
+
+      </button>
+
+    `;
+
+  }
+
+
+
+  // =====================================
+  // RENDER BOARD
+  // =====================================
+
+  openS(
+
+    'Draft Intelligence',
+
+    `
+
+    <div class="fo-stack">
+
+      ${hero}
+
+      ${selector}
+
+
+      <!-- SEARCH -->
+
+      <div
+
+        class="
+          fo-relative
+          fo-flex
+          fo-items-center
+        "
+
+        style="
+          background:var(--well);
+          border:1px solid var(--hair);
+          border-radius:14px;
+        "
+
+      >
+
+        <svg
+
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          stroke-linecap="round"
+
+          style="
+            position:absolute;
+            left:14px;
+            color:var(--soft);
+            pointer-events:none;
+          "
+
+        >
+
+          <circle cx="11" cy="11" r="7"/>
+
+          <path d="M16 16l5 5"/>
+
+        </svg>
+
+
+        <input
+
+          id="boardFilter"
+          type="search"
+
+          placeholder="Prospect or school"
+
+          autocomplete="off"
+
+          aria-label="Search prospects"
+
+          style="
+            width:100%;
+            min-width:0;
+            background:transparent;
+            border:none;
+            padding:14px 14px 14px 43px;
+            font-size:16px;
+            outline:none;
+            color:var(--ink);
+          "
+
+        >
+
+      </div>
+
+
+      <!-- COLUMN TITLES -->
+
+      <div
+        class="fo-split"
+        style="
+          padding:7px 8px 0;
+        "
+      >
+
+        <span class="fo-kicker fo-text-sub">
+
+          ${metric}
+
+        </span>
+
+        <span class="fo-kicker fo-text-sub">
+
+          ${mine
+            ? 'Evaluation'
+
+            : choice==='split'
+              ? 'Rank gap'
+
+              : keys.length
+                ? 'Avg rank'
+                : 'vs my board'
+          }
+
+        </span>
+
+      </div>
+
+
+      <!-- PROSPECT LIST -->
+
+      <div id="boardRows">
+
+        ${rows.map(boardRow).join('')}
+
+      </div>
+
+
+      <div
+        id="boardEmpty"
+        class="fo-caption fo-text-center fo-py-5"
+        hidden
+      >
+
+        No matching prospects found.
+
+      </div>
+
+
+      <!-- COMPARISON GUIDE -->
+
+      ${!mine && !keys.length && choice!=='split'
+
+        ? `
+
+          <div class="fo-panel">
+
+            <span class="fo-kicker fo-text-brass">
+              Reading the rankings
+            </span>
+
+            <p class="fo-caption fo-mt-2">
+
+              The number on the left belongs to
+              ${esc(active.name)}.
+
+              Green arrows indicate a higher ranking
+              than your personal board.
+              Red arrows indicate a lower ranking.
+
+            </p>
+
+          </div>
+
+        `
+
+        : ''
+      }
+
+    </div>
+
+    `,
+
+    navBtn('sources','','Sources')+
+
+    navBtn('close','','Done',true),
+
+    1
+
+  );
+
+
+
+  // =====================================
+  // PREMIUM BOARD TITLE
+  // =====================================
+
+  const title=$('#sheet h3');
+
+  if(title){
+
+    title.innerHTML=`
+
+      <span
+        class="fo-flex fo-items-center fo-gap-3"
+      >
+
+        <span
+
+          class="
+            fo-flex
+            fo-items-center
+            fo-justify-center
+            fo-shrink-0
+          "
+
+          style="
+            width:43px;
+            height:43px;
+            border-radius:14px;
+
+            background:linear-gradient(
+              145deg,
+              rgba(${active.rgb},.18),
+              rgba(${active.rgb},.04)
+            );
+
+            border:1px solid rgba(${active.rgb},.25);
+          "
+
+        >
+
+          <svg
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="${active.color}"
+            stroke-width="1.65"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+
+            <path d="M4 19V9"/>
+            <path d="M10 19V5"/>
+            <path d="M16 19V12"/>
+            <path d="M22 19V3"/>
+
+          </svg>
+
+        </span>
+
+
+        <span>
+
+          <span
+            class="fo-block"
+            style="
+              font-size:9px;
+              color:var(--soft);
+              text-transform:uppercase;
+              letter-spacing:2px;
+            "
+          >
+
+            Player Personnel
+
+          </span>
+
+          <span
+            class="fo-block"
+            style="
+              font-size:22px;
+              font-weight:600;
+              letter-spacing:-.6px;
+              margin-top:3px;
+              font-family:var(--head);
+            "
+          >
+
+            Draft Intelligence
+
+          </span>
+
+        </span>
+
+      </span>
+
+    `;
+
+  }
+
+
+
+  // =====================================
+  // LIVE SEARCH
+  // =====================================
+
+  $('#boardFilter').oninput=e=>{
+
+    const q=e.target.value
+      .trim()
+      .toLowerCase();
+
+    let visible=0;
+
+    [...$('#boardRows').children].forEach(
+      (el,i)=>{
+
+        const p=rows[i];
+
+        const match=(
+
+          p.n+' '+
+          p.sc+' '+
+          p.p
+
+        ).toLowerCase().includes(q);
+
+        el.style.display=match?'flex':'none';
+
+        if(match) visible++;
+
+      }
+    );
+
+    $('#boardEmpty').hidden=visible!==0;
+
+  };
+
 }
 function sources(){
  openS('Sources & coverage',`<div class="fo-stack"><p class="fo-caption">The 2027 class contains ${PR.length} prospects. The schedule includes ${feed.games.length} events, with both teams represented in ${feed.games.filter(opposed).length}. Refreshes retain the last available snapshot if an outlet is unavailable.</p>
