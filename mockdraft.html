@@ -6854,7 +6854,7 @@ function miniBoard(){
  return `<section class="fo-glass"><div class="fo-split"><span class="fo-kicker fo-text-brass">Pinned board</span><button class="fo-text-xs fo-text-sub" data-a="pinBoard">Unpin</button></div><h3 class="fo-mt-2">${esc(b.name||'My big board')}</h3>${myOrder().slice(0,5).map((k,i)=>{const p=E.BY[k];return `<button data-a="editEval" data-v="${k}" class="fo-row"><b class="fo-text-brass fo-text-xl">0${i+1}</b><span class="fo-sub"><b>${esc(p.n)}</b><small class="fo-key">${esc(p.sc)} · ${p.p}</small></span><span class="fo-key">${b.evals?.[k]?.ceiling?'Ceiling '+b.evals[k].ceiling+'/10':'GLS #'+p.r}</span></button>`}).join('')}<button class="fo-action fo-w-full fo-mt-3" data-a="mybb">Edit board</button></section>`
 }
 function officeActions(){
- return `<div class="fo-hud">${[['trips','find','Scouting trips'],['scouts','users','Scouts'],['phonebook','phone','Call'],['mails','send','Mail'+((G.mail||[]).some(m=>!m.read)?' •':'')],['job','star','Owner']].map(([a,i,t])=>`<button data-a="${a}">${ic(i)}${t}</button>`).join('')}</div>`
+ return `<div class="fo-hud">${[['trips','find','Trips'],['scouts','users','Scouts'],['phonebook','phone','Call'],['mails','send','Mail'+((G.mail||[]).some(m=>!m.read)?' •':'')],['job','star','Owner']].map(([a,i,t])=>`<button data-a="${a}">${ic(i)}${t}</button>`).join('')}</div>`
 }
 /* Every value in the breakdown comes from the same score used by the sim. */
 function depth(k){
