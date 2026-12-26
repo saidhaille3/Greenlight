@@ -7069,7 +7069,9 @@ function trips(v){
   ).length;
 
   const filters = [
-    ['duels','Head to head'],
+['duels','Head to head'],
+
+['elite','Top 15 face-offs'],
     ['all','All games'],
     ['watch','My top 10'],
     ['split','Split opinions'],
@@ -7351,7 +7353,21 @@ function drawTrips(){
       tripMode==='duels' &&
       !opposed(g)
     ) return false;
+if(tripMode==='elite'){
 
+  const awayElite = players.some(
+    p=>p.sc===g.a && p.r<=15
+  );
+
+  const homeElite = players.some(
+    p=>p.sc===g.h && p.r<=15
+  );
+
+  if(!awayElite || !homeElite){
+    return false;
+  }
+
+}
     if(
       tripMode==='watch' &&
       !players.some(p=>shortlist.includes(p.id))
@@ -7494,6 +7510,66 @@ function drawTrips(){
     const awayStar = away[0];
 
     const homeStar = home[0];
+    // ELITE PROSPECT MATCHUP DETECTION
+
+const awayRank = awayStar?.r ?? 999;
+const homeRank = homeStar?.r ?? 999;
+
+const highestRank = Math.max(awayRank,homeRank);
+
+let elite = null;
+
+if(highestRank <= 3){
+
+  elite = {
+    title:'Franchise showdown',
+    color:'#e2e8f0',
+    glow:'rgba(226,232,240,.20)',
+    border:'rgba(226,232,240,.65)',
+    bg:'rgba(226,232,240,.10)'
+  };
+
+}else if(highestRank <= 5){
+
+  elite = {
+    title:'Elite showdown',
+    color:'#f9d483',
+    glow:'rgba(249,212,131,.20)',
+    border:'rgba(249,212,131,.55)',
+    bg:'rgba(249,212,131,.10)'
+  };
+
+}else if(highestRank <= 10){
+
+  elite = {
+    title:'Top 10 clash',
+    color:'#c4a7ff',
+    glow:'rgba(167,139,250,.20)',
+    border:'rgba(167,139,250,.55)',
+    bg:'rgba(167,139,250,.10)'
+  };
+
+}else if(highestRank <= 15){
+
+  elite = {
+    title:'Lottery matchup',
+    color:'#65bcff',
+    glow:'rgba(65,160,255,.18)',
+    border:'rgba(65,160,255,.55)',
+    bg:'rgba(65,160,255,.10)'
+  };
+
+}else if(Math.min(awayRank,homeRank) <= 15){
+
+  elite = {
+    title:'Top 15 prospect',
+    color:'#56e6b0',
+    glow:'rgba(52,211,153,.12)',
+    border:'rgba(52,211,153,.35)',
+    bg:'rgba(52,211,153,.08)'
+  };
+
+}
 
     const league = leagueName(g).split(' · ')[0];
 
@@ -7658,7 +7734,9 @@ function drawTrips(){
             var(--glass);
 
           border-color:
-            ${booking
+  ${elite
+    ? elite.border
+    : booking
               ? booking.done
                 ? 'rgba(52,211,153,.32)'
                 : 'rgba(167,139,250,.32)'
@@ -7741,7 +7819,74 @@ function drawTrips(){
           </span>
 
         </span>
+${elite ? `
 
+  <span
+    class="
+      fo-flex
+      fo-items-center
+      fo-gap-2
+      fo-mt-3
+      fo-rounded-xl
+      fo-p-2
+    "
+
+    style="
+      background:linear-gradient(
+        115deg,
+        ${elite.bg},
+        transparent
+      );
+
+      border:1px solid ${elite.border};
+
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.08),
+        0 0 18px ${elite.glow};
+    "
+  >
+
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="${elite.color}"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+
+      <path d="M12 2L15 8.5L22 9.5L17 14.5L18.2 22L12 18.5L5.8 22L7 14.5L2 9.5L9 8.5Z"/>
+
+    </svg>
+
+    <span
+      class="fo-kicker"
+      style="color:${elite.color}"
+    >
+
+      ${elite.title}
+
+    </span>
+
+    ${highestRank <= 15 ? `
+
+      <span
+        class="fo-text-xs fo-font-semibold"
+        style="
+          margin-left:auto;
+          color:${elite.color};
+        "
+      >
+        #${awayRank} vs #${homeRank}
+      </span>
+
+    ` : ''}
+
+  </span>
+
+` : ''}
 
         <!-- TEAMS -->
 
