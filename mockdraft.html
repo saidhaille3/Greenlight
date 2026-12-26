@@ -6113,87 +6113,67 @@ function boardP(){
 
  <section class="fo-stack">
 
-   <!-- DRAFT ROOM HEADER -->
+<!-- DRAFT ROOM HEADER -->
 
-   <div class="fo-stage">
+<div class="fo-stage">
 
-     <div class="fo-absolute fo-inset-0 fo-bg-cover fo-bg-center fo-opacity-60"
-       style="background-image:url('gls/arena.webp')">
-     </div>
+  <div class="fo-absolute fo-inset-0
+              fo-bg-cover fo-bg-center"
+    style="
+      background-image:url('gls/arena.webp');
+      opacity:.55;
+    ">
+  </div>
 
-     <div class="fo-relative fo-p-4"
-       style="background:linear-gradient(110deg,
-       rgba(3,12,15,.98),
-       rgba(5,27,24,.83),
-       rgba(5,15,20,.48))">
+  <div class="fo-relative fo-split"
+    style="
+      padding:19px 16px;
+      background:linear-gradient(
+        110deg,
+        rgba(5,15,18,.93),
+        rgba(5,30,25,.55)
+      );
+    ">
 
-       <div class="fo-split">
+    <div class="fo-value fo-text-white">
 
-         <div class="fo-flex fo-items-center fo-gap-2">
+      ${me?'Make your pick':'Draft Board'}
 
-           ${logo(G.you,36)}
+    </div>
 
-           <div>
-             <span class="fo-kicker fo-text-brass">
-               Basketball operations
-             </span>
+    <div class="fo-flex fo-items-center fo-gap-2">
 
-             <span class="fo-key">
-               ${me?'On the clock':'Draft intelligence'}
-             </span>
-           </div>
+      <span class="fo-numbers fo-value fo-text-mint">
 
-         </div>
+        ${remaining}
 
-         <span class="fo-flag">
-           ${G.phase==='draft'?'LIVE DRAFT':'PRE-DRAFT'}
-         </span>
+      </span>
 
-       </div>
+      <span class="fo-key">
+        Available
+      </span>
 
-       <div class="fo-split fo-mt-3">
+    </div>
 
-         <div>
-           <div class="fo-value fo-text-white">
-             ${me?'Make your pick':'Draft Board'}
-           </div>
+  </div>
 
-           <div class="fo-key fo-mt-1">
-             ${me?'Your franchise is on the clock':'Prospect rankings & evaluations'}
-           </div>
-         </div>
+  <div class="fo-relative fo-hud">
 
-         <div class="fo-text-center">
-           <div class="fo-value fo-numbers fo-text-mint">
-             ${remaining}
-           </div>
-           <span class="fo-kicker">
-             Available
-           </span>
-         </div>
+    ${shortcut('rankings','mine','star','My grades')}
 
-       </div>
+    ${hasStaff
+      ?shortcut('rankings','staff','users','Scouts')
+      :''}
 
-     </div>
+    ${shortcut('rankings','national','league','Media')}
 
-     <div class="fo-relative fo-hud">
+    ${inOffice()
+      ?shortcut('trips','duels','find','Trips')
+      :''}
 
-       ${shortcut('rankings','mine','star','My grades')}
+  </div>
 
-       ${hasStaff
-         ?shortcut('rankings','staff','users','Scouts')
-         :''}
-
-       ${shortcut('rankings','national','league','Media')}
-
-       ${inOffice()
-         ?shortcut('trips','duels','find','Trips')
-         :''}
-
-     </div>
-
-   </div>
-
+</div>
    <!-- PROSPECT SEARCH -->
 
    <label class="find">
@@ -6212,14 +6192,14 @@ function boardP(){
 
    <div class="fo-stack">
 
-     <div class="fo-split">
-       <span class="fo-kicker fo-text-brass">
-         Board view
-       </span>
+  <div class="fo-split">
+  <span class="fo-kicker fo-text-brass">
+    Board view
+  </span>
 
-       <span class="fo-key" id="boardResultCount">
-       </span>
-     </div>
+  <span class="fo-key" id="boardResultCount">
+  </span>
+</div>
 
      <div class="fo-grid fo-grid-cols-3 fo-gap-2">
 
@@ -6329,31 +6309,6 @@ function boardList(){
 
  const customBoard=['Staff','My board'].includes(U.pos);
 
- if(customBoard){
-
-   h+=`
-     <div class="fo-split fo-panel">
-
-       <div>
-         <span class="fo-kicker fo-text-brass">
-           Ranking source
-         </span>
-
-         <div class="fo-text-sm fo-font-semibold fo-mt-1">
-           ${U.pos==='Staff'
-             ?'Scouting staff consensus'
-             :'Your personal rankings'}
-         </div>
-       </div>
-
-       <span class="fo-flag">
-         ${U.pos==='Staff'?'STAFF':'GM'}
-       </span>
-
-     </div>
-   `;
-
- }
 
  for(const p of l){
 
@@ -6444,14 +6399,6 @@ function boardList(){
              style="color:${color}">
              ${rank??'--'}
            </div>
-
-           <span class="fo-key">
-             ${U.pos==='Staff'
-               ?'STAFF'
-               :U.pos==='My board'
-                 ?'GM'
-                 :'RANK'}
-           </span>
 
          </div>
 
@@ -9254,14 +9201,74 @@ async function leaveArena(){if(!GM_&&!document.body.classList.contains('arena'))
 
 
 /* ---------- the calendar, the standings, the bracket ---------- */
-let CM='';function calS(t,m){U.ct=t||U.ct||'cal';CM=m||CM&&U.scr==='game'&&t!=='cal'&&CM||gday().slice(0,7);if(t==='cal'&&!m)CM=gday().slice(0,7);const c=G.cal;openS(U.ct==='cal'?SE.fmt(CM+'-15',{month:'long',year:'numeric'}):U.ct==='stand'?'Standings':U.ct==='po'?'Playoffs':'Around the league',`${segs('calt',[['cal','Calendar'],['stand','Standings'],...(c.po?[['po','Playoffs']]:[]),['news','News']],U.ct)}${U.ct==='cal'?`
-  <div class="fo-pills">
-    ${pickBtn("trips","duels","Scouting trips",0)}
-    ${pickBtn("trips","trips","My itinerary",0)}
-  </div>
-`:''}<div class="calb">${U.ct==='cal'?calH():U.ct==='stand'?standH():U.ct==='po'?poH():newsH()}</div>`,'<button class="btn go" data-a="close">Done</button>',1)}
+let CM='';
+
+function calS(t,m){
+
+ U.ct=t||U.ct||'cal';
+
+ CM=m||
+   (CM&&U.scr==='game'&&t!=='cal'&&CM)||
+   gday().slice(0,7);
+
+ if(t==='cal'&&!m){
+   CM=gday().slice(0,7);
+ }
+
+ const c=G.cal;
+
+ openS(
+
+   U.ct==='cal'
+     ?SE.fmt(CM+'-15',{
+       month:'long',
+       year:'numeric'
+     })
+     :U.ct==='stand'
+       ?'Standings'
+       :U.ct==='po'
+         ?'Playoffs'
+         :'Around the league',
+
+   `
+
+   ${segs('calt',[
+     ['cal','Calendar'],
+     ['stand','Standings'],
+     ...(c.po?[['po','Playoffs']]:[]),
+     ['news','News']
+   ],U.ct)}
+
+   <div class="calb">
+
+     ${U.ct==='cal'
+       ?calH()
+       :U.ct==='stand'
+         ?standH()
+         :U.ct==='po'
+           ?poH()
+           :newsH()}
+
+   </div>
+
+   `,
+
+   '',
+
+   1
+
+ );
+
+}
 function calH(){const c=G.cal,[y,m]=CM.split('-').map(Number),f=new Date(Date.UTC(y,m-1,1)).getUTCDay(),n=new Date(Date.UTC(y,m,0)).getUTCDate(),my=calGames(CM),ev={};for(const e of SE.EV)if(SE.KEY[e[0]].startsWith(CM))ev[+SE.KEY[e[0]].slice(8)]=e;let h='';for(let i=0;i<f;i++)h+='<i></i>';for(let i=1;i<=n;i++){const d=CM+'-'+String(i).padStart(2,'0'),g=my[i],e=ev[i];h+=`<div class="${d===c.day?'now':d<c.day?'past':''} ${g&&g.r?g.r[0]>g.r[1]?'w':'l':''} ${e?'ev':''}"><span class="num">${i}</span>${g?`${logo(g.o,26)}<small>${g.r?`${g.r[0]}-${g.r[1]}`:g.h?'vs':'at'}</small>`:e?'<u></u>':''}</div>`}
- return `<div class="cnav"><button class="ic" data-a="calm" data-v="-1" ${CM<='2026-10'?'disabled':''} aria-label="Previous month">${ic('l')}</button><p>${SE.fmt(c.day)}</p><button class="ic" data-a="calm" data-v="1" ${CM>='2027-06'?'disabled':''} aria-label="Next month">${ic('r')}</button></div><div class="cg hd_">${['S','M','T','W','T','F','S'].map(x=>`<b>${x}</b>`).join('')}</div><div class="cg">${h}</div>${Object.entries(ev).map(([d,e])=>`<div class="evr"><b class="num">${d}</b><p><b>${e[1]}</b><span>${e[2]}</span></p></div>`).join('')}<p class="note">${c.est?'ESPN didn’t send the schedule, so the games left are estimated.':'Real NBA schedule. Scores are real through today and projected after that.'}</p>`}
+ return `<div class="cnav"><button class="ic" data-a="calm" data-v="-1" ${CM<='2026-10'?'disabled':''} aria-label="Previous month">${ic('l')}</button><button
+  data-a="calt"
+  data-v="cal"
+  class="fo-text-xs fo-font-semibold fo-text-brass">
+
+  Today
+
+</button><button class="ic" data-a="calm" data-v="1" ${CM>='2027-06'?'disabled':''} aria-label="Next month">${ic('r')}</button></div><div class="cg hd_">${['S','M','T','W','T','F','S'].map(x=>`<b>${x}</b>`).join('')}</div><div class="cg">${h}</div>${Object.entries(ev).map(([d,e])=>`<div class="evr"><b class="num">${d}</b><p><b>${e[1]}</b><span>${e[2]}</span></p></div>`).join('')}${c.est?'<p class="fo-key fo-mt-2">Estimated schedule</p>':'<p class="fo-key fo-mt-2">Future scores are simulated</p>'}}
 function standH(conference){
 
  const own=TM[G.you].cf;
