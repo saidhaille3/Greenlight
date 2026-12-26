@@ -8317,7 +8317,775 @@ function standH(conference){
 
 }
 function poH(){const p=G.cal.po;if(!p)return '';const row=s=>`<div class="ser ${s.win?'dn':''}">${[[s.hi,s.w[0]],[s.lo,s.w[1]]].map(([k,w])=>`<div class="${s.win&&s.win!==k?'out':''} ${k===G.you?'me':''}">${logo(k,30)}<span>${nmT(k)}</span><b class="num">${w}</b></div>`).join('')}</div>`;const pi=p.g.filter(g=>/^[EW][123]$/.test(g[7]));return [4,3,2,1].map(r=>{const l=p.s.filter(s=>s.rd===r);return l.length?`<h4 class="lh">${SE.RN[r]}</h4><div class="sers">${l.map(row).join('')}</div>`:''}).join('')+(pi.length?`<h4 class="lh">Play-In</h4><div class="sers">${pi.map(g=>{const r=G.cal.r[g[0]];return `<div class="ser">${[[g[3],r?r[1]:''],[g[2],r?r[0]:'']].map(([k,s])=>`<div class="${r&&s<Math.max(r[0],r[1])?'out':''} ${k===G.you?'me':''}">${logo(k,30)}<span>${nmT(k)}</span><b class="num">${s}</b></div>`).join('')}</div>`}).join('')}</div>`:'')}
-function newsH(){const ev=(U.ev||[]).filter(e=>e.t!=='alt').slice(0,8),l=(G.cal.last||[]);return `${l.length?`<h4 class="lh">Last night</h4><div class="scs">${l.map(g=>`<div>${[[g[1],g[3]],[g[0],g[2]]].map(([k,s])=>`<p class="${s===Math.max(g[2],g[3])?'w':''}">${logo(k,24)}<span>${k}</span><b class="num">${s}</b></p>`).join('')}</div>`).join('')}</div>`:''}${ev.length?`<h4 class="lh">Real moves</h4><div class="list">${ev.map(e=>`<div class="r">${logo(e.to,36)}<span class="t"><b>${esc(e.n)}</b><span>${e.t==='sign'?'Signed by your staff':`${nmT(e.from)} to ${nmT(e.to)}`}</span></span><span class="e"></span></div>`).join('')}</div>`:''}<section>${wire()}</section>`}
+function newsH(){
+
+ const games=G.cal.last||[];
+
+ const events=(U.ev||[])
+   .filter(e=>e.t!=='alt')
+   .slice(0,8);
+
+ const featured=games.find(g=>
+   g[0]===G.you||g[1]===G.you
+ )||games.slice().sort((a,b)=>
+   Math.abs(a[2]-a[3])-Math.abs(b[2]-b[3])
+ )[0];
+
+ const others=games.filter(g=>g!==featured);
+
+ const margin=g=>Math.abs(g[2]-g[3]);
+
+ const winner=g=>g[2]>g[3]?g[0]:g[1];
+
+ const loser=g=>g[2]>g[3]?g[1]:g[0];
+
+ const highest=games.slice().sort((a,b)=>
+   (b[2]+b[3])-(a[2]+a[3])
+ )[0];
+
+ const closest=games.slice().sort((a,b)=>
+   margin(a)-margin(b)
+ )[0];
+
+ const biggest=games.slice().sort((a,b)=>
+   margin(b)-margin(a)
+ )[0];
+
+ const section=(title,subtitle)=>`
+
+   <div class="fo-split fo-mt-4 fo-mb-3">
+
+     <div>
+
+       <div class="fo-kicker fo-text-brass">
+         ${subtitle}
+       </div>
+
+       <div class="fo-text-xl fo-font-semibold fo-mt-1">
+         ${title}
+       </div>
+
+     </div>
+
+   </div>
+
+ `;
+
+ function headline(g){
+
+   const w=nmT(winner(g));
+   const l=nmT(loser(g));
+   const d=margin(g);
+
+   if(d===1)
+     return `${w} escape with a one-point win`;
+
+   if(d<=3)
+     return `${w} edge the ${l} by ${d}`;
+
+   if(d>=30)
+     return `${w} dismantle the ${l} by ${d}`;
+
+   if(d>=20)
+     return `${w} overpower the ${l}`;
+
+   if(Math.max(g[2],g[3])>=135)
+     return `${w} pour in ${Math.max(g[2],g[3])} points`;
+
+   if(d>=10)
+     return `${w} beat the ${l} by double digits`;
+
+   return `${w} take down the ${l}`;
+
+ }
+
+ function hero(g){
+
+   if(!g)return '';
+
+   const [home,away,hs,as]=g;
+
+   const myGame=home===G.you||away===G.you;
+
+   const won=winner(g)===G.you;
+
+   const team=(k,score,win)=>`
+
+     <div class="fo-flex fo-items-center fo-justify-center">
+
+       <div class="fo-text-center">
+
+         <div class="fo-flex fo-justify-center">
+           ${logo(k,65)}
+         </div>
+
+         <div class="fo-kicker fo-mt-2 fo-text-white">
+           ${esc(k)}
+         </div>
+
+         <div class="fo-numbers fo-text-5xl fo-mt-1"
+           style="
+             color:${win?'#fff':'#a4adbc'};
+             font-weight:600;
+             line-height:1;
+             text-shadow:0 4px 15px #0008;
+           ">
+
+           ${score}
+
+         </div>
+
+       </div>
+
+     </div>
+
+   `;
+
+   return `
+
+     <div class="fo-stage">
+
+       <div class="fo-absolute fo-inset-0
+                   fo-bg-cover fo-bg-center"
+         style="
+           background-image:url('gls/arena.webp');
+           opacity:.72;
+         ">
+       </div>
+
+       <div class="fo-relative fo-p-4"
+         style="
+           background:
+             radial-gradient(
+               ellipse at 0% 35%,
+               color-mix(in srgb,
+                 ${TM[away].c1} 35%,transparent),
+               transparent 65%
+             ),
+             radial-gradient(
+               ellipse at 100% 35%,
+               color-mix(in srgb,
+                 ${TM[home].c1} 35%,transparent),
+               transparent 65%
+             ),
+             linear-gradient(
+               180deg,
+               rgba(5,10,18,.65),
+               rgba(5,10,18,.40),
+               rgba(5,10,18,.98)
+             );
+         ">
+
+         <div class="fo-split">
+
+           <span class="fo-kicker fo-text-brass">
+             ${myGame?'Your franchise':'Featured matchup'}
+           </span>
+
+           <span class="fo-flag">
+             FINAL
+           </span>
+
+         </div>
+
+         <div class="fo-grid fo-grid-cols-3
+                     fo-items-center fo-mt-4">
+
+           ${team(away,as,as>hs)}
+
+           <div class="fo-text-center">
+
+             <div class="fo-kicker fo-text-sub">
+               FINAL
+             </div>
+
+             <div class="fo-value fo-text-brass fo-mt-1">
+               ${margin(g)}
+             </div>
+
+             <div class="fo-key">
+               PT MARGIN
+             </div>
+
+           </div>
+
+           ${team(home,hs,hs>as)}
+
+         </div>
+
+         <div class="fo-mt-4 fo-pt-3"
+           style="
+             border-top:1px solid rgba(255,255,255,.13);
+           ">
+
+           <div class="fo-flex fo-items-center fo-gap-2">
+
+             <span style="
+               width:6px;
+               height:6px;
+               border-radius:50%;
+               background:${myGame
+                 ?won?'#6de7ae':'#ff8194'
+                 :'#edcb85'};
+             "></span>
+
+             <span class="fo-kicker"
+               style="color:${myGame
+                 ?won?'#6de7ae':'#ff8194'
+                 :'#edcb85'}">
+
+               ${myGame
+                 ?won?'Franchise victory':'Franchise loss'
+                 :'Game of the night'}
+
+             </span>
+
+           </div>
+
+           <div class="fo-text-xl fo-font-semibold
+                       fo-leading-tight fo-mt-2 fo-text-white">
+
+             ${esc(headline(g))}
+
+           </div>
+
+           <div class="fo-key fo-mt-2">
+
+             ${esc(nmT(away))} at ${esc(nmT(home))}
+
+           </div>
+
+         </div>
+
+       </div>
+
+     </div>
+
+   `;
+
+ }
+
+ function scoreboard(g){
+
+   const [home,away,hs,as]=g;
+
+   const d=margin(g);
+
+   const row=(k,score,win)=>`
+
+     <div class="fo-split fo-py-2">
+
+       <div class="fo-flex fo-items-center fo-gap-2">
+
+         ${logo(k,27)}
+
+         <span class="fo-text-sm"
+           style="
+             color:${win?'#f4f7fc':'#98a5b9'};
+             font-weight:${win?650:450};
+           ">
+
+           ${esc(nmT(k))}
+
+         </span>
+
+       </div>
+
+       <div class="fo-flex fo-items-center fo-gap-2">
+
+         ${win?`
+
+           <svg width="7" height="10"
+             viewBox="0 0 7 10">
+             <path d="M0 0L7 5L0 10Z"
+               fill="#68e5b8"/>
+           </svg>
+
+         `:''}
+
+         <span class="fo-numbers fo-text-xl"
+           style="
+             color:${win?'#fff':'#909db1'};
+             font-weight:600;
+           ">
+
+           ${score}
+
+         </span>
+
+       </div>
+
+     </div>
+
+   `;
+
+   return `
+
+     <div class="fo-rounded-xl fo-p-3"
+       style="
+         background:
+           linear-gradient(
+             110deg,
+             color-mix(in srgb,
+               ${TM[winner(g)].c1} 13%,
+               #101722),
+             #101622
+           );
+         border:1px solid rgba(255,255,255,.07);
+       ">
+
+       <div class="fo-split">
+
+         <div class="fo-sub">
+
+           ${row(away,as,as>hs)}
+           ${row(home,hs,hs>as)}
+
+         </div>
+
+         <div class="fo-text-center"
+           style="
+             min-width:57px;
+             padding-left:12px;
+             border-left:1px solid rgba(255,255,255,.10);
+           ">
+
+           <div class="fo-kicker fo-text-sub">
+             FINAL
+           </div>
+
+           <div class="fo-numbers fo-text-xl fo-mt-1"
+             style="color:${d<=3
+               ?'#f3cb80'
+               :d>=20
+                 ?'#ff927b'
+                 :'#72e6bd'}">
+
+             +${d}
+
+           </div>
+
+           <div class="fo-key">
+             ${winner(g)}
+           </div>
+
+         </div>
+
+       </div>
+
+     </div>
+
+   `;
+
+ }
+
+ function story(label,g,value,color){
+
+   if(!g)return '';
+
+   return `
+
+     <div class="fo-split fo-p-3 fo-rounded-xl"
+       style="
+         background:linear-gradient(
+           105deg,
+           ${color}12,
+           rgba(255,255,255,.025)
+         );
+         border:1px solid ${color}22;
+       ">
+
+       <div>
+
+         <div class="fo-kicker"
+           style="color:${color}">
+
+           ${label}
+
+         </div>
+
+         <div class="fo-flex fo-items-center
+                     fo-gap-2 fo-mt-2">
+
+           ${logo(g[1],24)}
+
+           <span class="fo-text-sm fo-font-semibold">
+             ${g[1]}
+           </span>
+
+           <span class="fo-key">at</span>
+
+           ${logo(g[0],24)}
+
+           <span class="fo-text-sm fo-font-semibold">
+             ${g[0]}
+           </span>
+
+         </div>
+
+       </div>
+
+       <div class="fo-numbers fo-value"
+         style="color:${color}">
+
+         ${value}
+
+       </div>
+
+     </div>
+
+   `;
+
+ }
+
+ function prospectWire(){
+
+   const P=LV&&LV.pros||{};
+
+   const all=E.PR.map(p=>({
+     p,
+     x:P[p.id]||{}
+   }));
+
+   const up=all
+     .filter(q=>q.x.d7>0&&q.p.r<=70)
+     .sort((a,b)=>b.x.d7-a.x.d7)
+     .slice(0,5);
+
+   const down=all
+     .filter(q=>
+       (q.x.d7<0||q.x.tag==='out')
+       &&q.p.b<=60
+     )
+     .sort((a,b)=>
+       (a.x.d7||0)-(b.x.d7||0)
+     )
+     .slice(0,5);
+
+   const prospect=(q)=>{
+
+     const p=q.p;
+     const x=q.x;
+
+     const change=x.d7||0;
+     const out=x.tag==='out';
+
+     const color=out
+       ?'#efbe74'
+       :change>0
+         ?'#66e7b5'
+         :change<0
+           ?'#ff879c'
+           :'#aeb9cc';
+
+     return `
+
+       <button
+         data-a="pro"
+         data-v="${p.r}"
+         class="fo-w-full fo-text-left
+                fo-rounded-xl fo-p-3"
+         style="
+           background:linear-gradient(
+             110deg,
+             ${color}0e,
+             rgba(255,255,255,.035)
+           );
+           border:1px solid ${color}20;
+         ">
+
+         <div class="fo-split">
+
+           <div class="fo-text-center fo-shrink-0"
+             style="min-width:32px">
+
+             <div class="fo-numbers fo-value"
+               style="color:${color}">
+
+               ${p.r}
+
+             </div>
+
+             <span class="fo-key">Rank</span>
+
+           </div>
+
+           <div class="fo-sub">
+
+             <div class="fo-font-semibold fo-text-sm">
+
+               ${esc(p.n)}
+
+             </div>
+
+             <div class="fo-key fo-mt-1">
+
+               ${esc(p.p)} · ${esc(p.sc)}
+
+             </div>
+
+             ${x.why?`
+
+               <div class="fo-key fo-mt-2">
+                 ${esc(x.why)}
+               </div>
+
+             `:''}
+
+           </div>
+
+           <div class="fo-shrink-0 fo-text-center">
+
+             <div class="fo-rounded-xl fo-p-2"
+               style="
+                 color:${color};
+                 background:${color}16;
+                 font-size:12px;
+                 font-weight:700;
+               ">
+
+               ${out?'OUT'
+                 :change>0?'▲ '+change
+                 :change<0?'▼ '+Math.abs(change)
+                 :'--'}
+
+             </div>
+
+           </div>
+
+         </div>
+
+       </button>
+
+     `;
+
+   };
+
+   return `
+
+     ${section('Draft stock','Past seven days')}
+
+     ${up.length?`
+
+       <div class="fo-kicker fo-text-mint fo-mb-3">
+         Trending upward
+       </div>
+
+       <div class="fo-stack">
+         ${up.map(prospect).join('')}
+       </div>
+
+     `:''}
+
+     ${down.length?`
+
+       <div class="fo-kicker fo-mt-4 fo-mb-3"
+         style="color:#ff899e">
+
+         Sliding or inactive
+
+       </div>
+
+       <div class="fo-stack">
+         ${down.map(prospect).join('')}
+       </div>
+
+     `:''}
+
+     ${!up.length&&!down.length?`
+
+       <div class="fo-key fo-mb-3">
+         No recent movement. Here are the current leaders.
+       </div>
+
+       <div class="fo-stack">
+         ${all.slice(0,5).map(prospect).join('')}
+       </div>
+
+     `:''}
+
+   `;
+
+ }
+
+ function transactions(){
+
+   const moves=(LV&&LV.moves||[])
+     .filter(m=>m.from&&TM[m.from]&&TM[m.to])
+     .slice(0,6);
+
+   if(!moves.length&&!events.length)return '';
+
+   const move=(m)=>`
+
+     <div class="fo-panel">
+
+       <div class="fo-font-semibold">
+         ${esc(m.n)}
+       </div>
+
+       <div class="fo-flex fo-items-center
+                   fo-gap-3 fo-mt-3">
+
+         ${m.from&&TM[m.from]?`
+
+           ${logo(m.from,31)}
+
+           <span class="fo-text-xs">
+             ${m.from}
+           </span>
+
+           <svg width="23" height="16"
+             viewBox="0 0 24 16"
+             fill="none"
+             stroke="#d8ba7a"
+             stroke-width="1.6"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+
+             <path d="M2 8h19M15 2l6 6-6 6"/>
+
+           </svg>
+
+         `:''}
+
+         ${TM[m.to]?logo(m.to,31):''}
+
+         <span class="fo-text-sm fo-font-semibold">
+
+           ${TM[m.to]?esc(nmT(m.to)):'Free agent'}
+
+         </span>
+
+       </div>
+
+     </div>
+
+   `;
+
+   return `
+
+     ${section('Transaction wire','Player movement')}
+
+     ${events.length?`
+
+       <div class="fo-kicker fo-text-mint fo-mb-3">
+         Career updates
+       </div>
+
+       <div class="fo-stack">
+         ${events.map(move).join('')}
+       </div>
+
+     `:''}
+
+     ${moves.length?`
+
+       <div class="fo-kicker fo-text-brass fo-mt-4 fo-mb-3">
+         NBA updates
+       </div>
+
+       <div class="fo-stack">
+         ${moves.map(move).join('')}
+       </div>
+
+     `:''}
+
+   `;
+
+ }
+
+ return `
+
+   <div class="fo-stack">
+
+     ${hero(featured)}
+
+     ${games.length>=2?`
+
+       <div>
+
+         ${section('The night in numbers','League analysis')}
+
+         <div class="fo-stack">
+
+           ${story(
+             'Closest finish',
+             closest,
+             margin(closest)+' PT',
+             '#f3cc82'
+           )}
+
+           ${story(
+             'Largest victory',
+             biggest,
+             '+'+margin(biggest),
+             '#74e6be'
+           )}
+
+           ${story(
+             'Highest scoring',
+             highest,
+             highest[2]+highest[3]+' PTS',
+             '#93b9ff'
+           )}
+
+         </div>
+
+       </div>
+
+     `:''}
+
+     ${others.length?`
+
+       <div>
+
+         ${section(
+           'Scoreboard',
+           `${games.length} games completed`
+         )}
+
+         <div class="fo-stack">
+           ${others.map(scoreboard).join('')}
+         </div>
+
+       </div>
+
+     `:''}
+
+     ${!games.length?`
+
+       <div class="fo-stage fo-p-4">
+
+         <div class="fo-kicker fo-text-brass">
+           League schedule
+         </div>
+
+         <div class="fo-value fo-mt-2">
+           No games last night
+         </div>
+
+         <div class="fo-key fo-mt-2">
+           Check the calendar for upcoming matchups.
+         </div>
+
+       </div>
+
+     `:''}
+
+     <div>
+       ${prospectWire()}
+     </div>
+
+     <div>
+       ${transactions()}
+     </div>
+
+   </div>
+
+ `;
+
+}
 function skipS(){const c=G.cal;openS('Skip to',`<div class="list">${[['+7','One week','']].concat(SE.EV.filter(e=>SE.KEY[e[0]]>c.day&&e[0]!=='guar').map(e=>[SE.KEY[e[0]],e[1],SE.fmt(SE.KEY[e[0]],{month:'long',day:'numeric'})+(e[3]?', projected':'')])).map(([v,n,s])=>`<button class="r tap" data-a="simto" data-v="${v}"><span class="t"><b>${n}</b>${s?`<span>${s}</span>`:''}</span><span class="e"><small>${v[0]==='+'?'7 days':SE.gap(c.day,v)+' days'}</small></span></button>`).join('')}</div><p class="note">Things still happen on the way. Big ones stop the clock.</p>`)}
 function doorS(){openS('Heading out?',`<div class="list"><button class="r tap" data-a="walkar"><span class="t"><b>Walk down to the arena</b><span>Empty seats, lights on</span></span></button><button class="r tap" data-a="home"><span class="t"><b>My front office</b><span>${C.me?'Leave this job for now. It saves.':'End this guest run. It will be lost.'}</span></span></button></div>`)}
 /* ---------- email ---------- */
