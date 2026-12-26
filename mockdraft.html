@@ -6551,7 +6551,154 @@ function boardList(){
  `;
 
 }
-function radar(g){const cx=170,cy=140,R=96,pt=(i,v)=>{const a=-Math.PI/2+i*Math.PI/4;return[cx+Math.cos(a)*R*v,cy+Math.sin(a)*R*v]},poly=v=>g.map((_,i)=>pt(i,v).map(x=>x.toFixed(1)).join()).join(' ');return `<svg class="radar" viewBox="0 0 340 284" role="img" aria-label="${g.map((v,i)=>GR[i]+' '+v).join(', ')}">${[.25,.5,.75,1].map(v=>`<polygon class="g" points="${poly(v)}"/>`).join('')}<polygon class="v" points="${g.map((v,i)=>pt(i,v/10).map(x=>x.toFixed(1)).join()).join(' ')}"/>${g.map((v,i)=>{const[x,y]=pt(i,1.17);return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="${Math.abs(x-cx)<8?'middle':x>cx?'start':'end'}">${GR[i]} ${v}</text>`}).join('')}</svg>`}
+function radar(g){
+
+ const cx=180;
+ const cy=145;
+ const R=91;
+
+ const point=(i,v)=>{
+
+   const angle=-Math.PI/2+i*Math.PI/4;
+
+   return [
+     cx+Math.cos(angle)*R*v,
+     cy+Math.sin(angle)*R*v
+   ];
+
+ };
+
+ const polygon=v=>
+   g.map((_,i)=>point(i,v).join(',')).join(' ');
+
+ const shape=g.map((v,i)=>
+   point(i,v/10).join(',')
+ ).join(' ');
+
+ const accent=v=>
+   v>=9?'#ebc67c':
+   v>=8?'#65deb3':
+   v>=6?'#8bbff1':
+   '#ed8797';
+
+ return `
+
+   <svg
+     viewBox="0 0 360 290"
+     width="100%"
+     role="img"
+     aria-label="${esc(g.map((v,i)=>
+       GR[i]+' '+v
+     ).join(', '))}"
+     style="
+       display:block;
+       max-width:430px;
+       margin:0 auto;
+       overflow:visible;
+     ">
+
+     ${[.2,.4,.6,.8,1].map(v=>`
+
+       <polygon
+         points="${polygon(v)}"
+         fill="none"
+         stroke="var(--soft)"
+         stroke-opacity="${v===1?.24:.12}"
+         stroke-width=".8"/>
+
+     `).join('')}
+
+     ${g.map((v,i)=>{
+
+       const [x,y]=point(i,1);
+
+       return `
+
+         <line
+           x1="${cx}"
+           y1="${cy}"
+           x2="${x}"
+           y2="${y}"
+           stroke="var(--soft)"
+           stroke-opacity=".13"
+           stroke-width=".7"/>
+
+       `;
+
+     }).join('')}
+
+     <polygon
+       points="${shape}"
+       fill="#50dfb0"
+       fill-opacity=".13"
+       stroke="#66e6bc"
+       stroke-width="2"
+       stroke-linejoin="round"/>
+
+     ${g.map((v,i)=>{
+
+       const [x,y]=point(i,v/10);
+
+       return `
+
+         <circle
+           cx="${x}"
+           cy="${y}"
+           r="5"
+           fill="${accent(v)}"
+           opacity=".15"/>
+
+         <circle
+           cx="${x}"
+           cy="${y}"
+           r="2.7"
+           fill="${accent(v)}"
+           stroke="#101722"
+           stroke-width="1"/>
+
+       `;
+
+     }).join('')}
+
+     ${g.map((v,i)=>{
+
+       const [x,y]=point(i,1.27);
+
+       return `
+
+         <text
+           x="${x}"
+           y="${y-4}"
+           text-anchor="middle"
+           font-size="10"
+           font-weight="500"
+           fill="var(--soft)">
+
+           ${esc(GR[i])}
+
+         </text>
+
+         <text
+           x="${x}"
+           y="${y+12}"
+           text-anchor="middle"
+           font-size="14"
+           font-weight="700"
+           fill="${accent(v)}">
+
+           ${v}
+
+         </text>
+
+       `;
+
+     }).join('')}
+
+   </svg>
+
+ `;
+
+}
 /* ---------- team ---------- */
 function gauge(k){const pay=E.payroll(G,k),mx=Math.max(240,pay+8),mn=110,x=v=>E.clamp((v-mn)/(mx-mn)*100,0,100);return `<div class="gauge" role="img" aria-label="Payroll ${m1(pay)}"><i style="width:${x(pay)}%"></i><u class="hi" style="left:${x(CAP.cap)}%"><span>Cap ${Math.round(CAP.cap)}</span></u><u class="lo" style="left:${x(CAP.tax)}%"><span style="transform:translateX(-78%)">Tax ${Math.round(CAP.tax)}</span></u><u class="hi" style="left:${x(CAP.a1)}%"><span>Apron ${Math.round(CAP.a1)}</span></u><u class="lo" style="left:${x(CAP.a2)}%"><span style="transform:translateX(-30%)">Second ${Math.round(CAP.a2)}</span></u></div>`}
 const plr=(p,o={})=>`<button class="r tap" data-a="ply" data-v="${p.id}">${head(p)}<span class="t"><b>${esc(p.n)}</b><span>${POS[p.pos]}${p.la?', '+p.a:''}, ${ct(p).toLowerCase()}</span></span><span class="e"><b>${m1(p.s)}</b>${stars(starP(p.o))}</span></button>`;
@@ -8446,14 +8593,470 @@ async function loadPF(p){const x=LV&&LV.pros&&LV.pros[p.id]||{};let d=null;const
  try{d=await C.api('/prospect?k='+p.id,{ms:7000});set(d);if(d.more&&C.me){PF.wait=1;set(d);d=await C.api('/prospect?deep=1&k='+p.id,{auth:1,ms:120000});if(PF&&PF.p===p)PF.wait=0;set(d)}}catch(e){if(PF&&PF.p===p)PF.wait=0;if(!d&&x.id)try{d={news:await World.espnNews(u=>jget(u,14000),x.id),file:null}}catch(e2){}set(d||{news:[],file:null})}}
 function drawPF(keep){const{p,tab}=PF,r=p.r,x=LV&&LV.pros&&LV.pros[p.id]||{},g=G,own=g&&g.gone[r],me=g&&g.phase==='draft'&&E.clockTeam(g)===g.you&&!own,d=g&&g.D.find(q=>q.r===r),y=keep?$('#sheet .bd').scrollTop:0,mv=x.d7||0;
  const body={over:pfOver,games:pfGames,scout:pfScout,news:pfNews}[tab](p,x);
- openS(`${p.p}, ${p.sc}`,`<div class="pf" style="--tc:${tc(r)}"><div class="pfh">${x.b&&x.b.tid?`<img class="wm" src="https://a.espncdn.com/i/teamlogos/ncaa/500${isDark()?'-dark':''}/${esc(x.b.tid)}.png" alt="" onerror="this.remove()">`:''}<div class="pfn"><h2>${esc(p.n)}</h2><p>${esc(p.a)}<br>${p.h}, ${p.w} lb</p><div class="pfm">${g&&g.cls?'':x.tag==='out'?'<i class="mv o">Out</i>':x.tag==='gone'?'<i class="mv o">Back to school</i>':mv?`<i class="mv ${mv>0?'u':'d'}">${mv>0?'Up':'Down'} ${Math.abs(mv)} this week</i>`:'<i class="mv">Holding steady</i>'}</div></div><div class="pfp">${face3(p,'pfc')}<b class="num">${r}</b></div></div>
- <div class="pft">${segs('pft',[['over','Report'],['games','Games'],['scout','Scouts'],['news','News']],tab)}</div><div class="fo-pills fo-mt-2">${pickBtn('editEval',p.id,'Edit my grade',0)}${pickBtn('trips','p:'+p.id,'Schedule',0)}${pickBtn('rankings','national','Boards',0)}</div><div class="pfb">${body}</div></div>`,
+ const averages=x.b?.avg||p.st;
+
+const profileStat=(label,value)=>`
+
+  <div class="fo-text-center">
+
+    <div class="fo-numbers fo-value">
+      ${esc(String(value??'--'))}
+    </div>
+
+    <div class="fo-key fo-mt-1">
+      ${label}
+    </div>
+
+  </div>
+
+`;
+
+const profileTab=(key,label)=>`
+
+  <button
+    data-a="pft"
+    data-v="${key}"
+    aria-pressed="${tab===key}"
+    style="
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex:1;
+      min-width:0;
+      height:43px;
+      padding:0;
+      border:0;
+      background:transparent;
+      font-family:inherit;
+      font-size:13px;
+      font-weight:600;
+      color:${tab===key?'var(--ink)':'var(--dim)'};
+      border-bottom:2px solid
+        ${tab===key?tc(r):'transparent'};
+      transition:all .2s ease;
+    ">
+
+    ${label}
+
+  </button>
+
+`;
+
+openS(
+
+  p.n,
+
+  `
+
+  <div style="--tc:${tc(r)}">
+
+    <!-- PLAYER IDENTIFICATION -->
+
+    <div class="fo-split fo-mt-2">
+
+      <div class="fo-flex fo-items-center fo-gap-3">
+
+        ${x.b?.tid?`
+
+          <img
+            src="https://a.espncdn.com/i/teamlogos/ncaa/500${isDark()?'-dark':''}/${esc(x.b.tid)}.png"
+            width="48"
+            height="48"
+            alt=""
+            style="object-fit:contain"
+            onerror="this.remove()">
+
+        `:''}
+
+        <div class="fo-sub">
+
+          <div class="fo-font-semibold fo-text-sm">
+
+            ${esc(p.p)} · ${esc(p.sc)}
+
+          </div>
+
+          <div class="fo-text-xs fo-text-sub fo-mt-1">
+
+            ${esc(p.h)} · ${p.w} lb
+
+          </div>
+
+          <div class="fo-text-xs fo-mt-1"
+            style="color:${tc(r)}">
+
+            ${esc(p.a)}
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="fo-text-right fo-shrink-0">
+
+        <div class="fo-numbers"
+          style="
+            font-size:43px;
+            font-weight:600;
+            line-height:1;
+            color:${tc(r)};
+          ">
+
+          #${r}
+
+        </div>
+
+        <div class="fo-key fo-mt-1">
+          Board rank
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- PROJECTION -->
+
+    <div class="fo-split fo-mt-3"
+      style="
+        padding:11px 0;
+        border-top:1px solid var(--hair);
+      ">
+
+      <span class="fo-text-xs fo-text-sub">
+
+        Projected pick
+        <b style="color:var(--ink)">
+          ${esc(String(p.pk))}
+        </b>
+
+      </span>
+
+      ${g&&g.cls?'':`
+
+        <span class="fo-text-xs fo-font-semibold"
+          style="
+            color:${x.tag==='out'||x.tag==='gone'
+              ?'#efa979'
+              :mv>0?'#52dca3'
+              :mv<0?'#fa8194'
+              :'var(--dim)'};
+          ">
+
+          ${x.tag==='out'?'Inactive':
+            x.tag==='gone'?'Back to school':
+            mv>0?'↑ '+mv+' this week':
+            mv<0?'↓ '+Math.abs(mv)+' this week':
+            'Unchanged'}
+
+        </span>
+
+      `}
+
+    </div>
+
+    <!-- KEY STATISTICS -->
+
+    <div style="
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      align-items:center;
+      padding:15px 0;
+      border-top:1px solid var(--hair);
+      border-bottom:1px solid var(--hair);
+    ">
+
+      ${profileStat('PPG',averages[0])}
+
+      ${profileStat('RPG',averages[1])}
+
+      ${profileStat('APG',averages[2])}
+
+      ${profileStat(
+        '3PT',
+        p.s2[1]==='--'?'--':p.s2[1]+'%'
+      )}
+
+    </div>
+
+    <!-- NAVIGATION -->
+
+    <div class="fo-flex fo-items-center fo-mt-1"
+      style="
+        border-bottom:1px solid var(--hair);
+      ">
+
+      ${profileTab('over','Report')}
+      ${profileTab('games','Games')}
+      ${profileTab('scout','Scouts')}
+      ${profileTab('news','News')}
+
+    </div>
+
+    <!-- ACTIONS -->
+
+    <div class="fo-split fo-mt-3 fo-mb-3">
+
+      <button
+        data-a="editEval"
+        data-v="${esc(String(p.id))}"
+        class="fo-text-xs fo-font-semibold"
+        style="
+          background:transparent;
+          border:0;
+          color:var(--gold);
+          padding:8px 0;
+        ">
+
+        Edit my grade
+
+      </button>
+
+      <button
+        data-a="trips"
+        data-v="p:${esc(String(p.id))}"
+        class="fo-text-xs fo-font-medium"
+        style="
+          background:transparent;
+          border:0;
+          color:var(--soft);
+          padding:8px 0;
+        ">
+
+        Schedule
+
+      </button>
+
+      <button
+        data-a="rankings"
+        data-v="national"
+        class="fo-text-xs fo-font-medium"
+        style="
+          background:transparent;
+          border:0;
+          color:var(--soft);
+          padding:8px 0;
+        ">
+
+        Compare boards
+
+      </button>
+
+    </div>
+
+    ${body}
+
+  </div>
+
+  `,
  g?`<button class="st ${g.star[r]?'on':''}" style="width:50px;height:50px;background:var(--well)" data-a="star" data-v="${r}" aria-label="Save to my list" aria-pressed="${!!g.star[r]}">${ic('star')}</button>${me?`<button class="btn go" data-a="take" data-v="${r}">Draft ${esc(p.n.split(' ')[0])}</button>`:d&&d.own===g.you?`<button class="btn go" data-a="addt" data-v="${d.id}">Put him in a trade</button>`:d&&g.phase==='draft'?`<button class="btn" data-a="addt" data-v="${d.id}">Ask ${TM[d.own].nm} for him</button>`:`<button class="btn" data-a="close">Keep looking</button>`}`:`<button class="btn go" data-a="close">Done</button>`,1);if(keep)$('#sheet .bd').scrollTop=y}
-const bar=(n,v,q,u='')=>q==null?'':`<div class="pb"><span>${n}</span><i style="--w:${Math.max(4,q)}%"></i><b class="num">${v}${u}</b><em>${q>=90?'Elite':q>=70?'Strong':q>=40?'Average':q>=20?'Below':'Weak'}</em></div>`;
+const bar=(n,v,q,u='')=>{
+
+ if(q==null||!Number.isFinite(Number(q)))return '';
+
+ const score=Math.max(
+   0,
+   Math.min(100,Math.round(q))
+ );
+
+ const color=score>=90
+   ?'#eac47d'
+   :score>=70
+     ?'#60dfae'
+     :score>=40
+       ?'#89b9ed'
+       :'#f08b9a';
+
+ return `
+
+   <div style="
+     display:grid;
+     grid-template-columns:
+       90px minmax(35px,1fr) 51px 39px;
+     gap:10px;
+     align-items:center;
+     padding:12px 0;
+     border-bottom:1px solid var(--hair);
+   ">
+
+     <span style="
+       font-size:12px;
+       color:var(--soft);
+       font-weight:500;
+     ">
+
+       ${n}
+
+     </span>
+
+     <div style="
+       position:relative;
+       height:3px;
+       background:var(--well);
+       border-radius:3px;
+     ">
+
+       <div style="
+         position:absolute;
+         left:0;
+         top:0;
+         height:100%;
+         width:${score}%;
+         background:${color};
+         border-radius:3px;
+       "></div>
+
+       <span style="
+         position:absolute;
+         left:${score}%;
+         top:50%;
+         transform:translate(-50%,-50%);
+         width:6px;
+         height:6px;
+         border-radius:50%;
+         background:${color};
+       "></span>
+
+     </div>
+
+     <b class="fo-numbers fo-text-right"
+       style="
+         font-size:17px;
+         font-weight:550;
+         color:var(--ink);
+       ">
+
+       ${v}${u}
+
+     </b>
+
+     <span class="fo-text-right"
+       style="
+         font-size:11px;
+         font-weight:650;
+         color:${color};
+       ">
+
+       P${score}
+
+     </span>
+
+   </div>
+
+ `;
+
+};
 function pfOver(p,x){const b=x.b,a=(b&&b.avg)||p.st.map(Number),N=v=>v==='—'?null:+v,h=x.h||[],ts=N(p.s2[3]),us=N(p.s2[5]);
- return `${x.why?`<p class="why ${x.tag}">${esc(x.why)}.</p>`:''}${listBoard().evals?.[p.id]?`<div class="fo-panel fo-mb-3"><span class="fo-kicker fo-text-brass">My grade · #${myOrder().indexOf(p.id)+1}</span>${radar(myEval(p).g)}<b>Overall ${myEval(p).overall} · Ceiling ${myEval(p).ceiling}</b><p class="fo-caption fo-whitespace-pre-wrap fo-break-words">${esc(myEval(p).projection)}<br>${esc(myEval(p).notes)}</p></div><span class="fo-kicker">GLS model</span>`:''}${radar(p.g)}<div class="cf"><div><span>Ceiling</span><b>${esc(p.ce)}</b></div><div><span>Floor</span><b>${esc(p.fl)}</b></div></div>
- <div class="sw2"><div><h4 class="good">Why he works</h4><p>${esc(p.s)}</p></div><div><h4 class="bad">What worries you</h4><p>${esc(p.k)}</p></div></div>
- <h4 class="lh">Against this class</h4><div class="pbs">${bar('Scoring',a[0],pct(a[0],q=>+q.st[0]))}${bar('Rebounding',a[1],pct(a[1],q=>+q.st[1]))}${bar('Playmaking',a[2],pct(a[2],q=>+q.st[2]))}${bar('Shooting',N(p.s2[1])==null?'':p.s2[1],pct(N(p.s2[1]),q=>+q.s2[1]),'%')}${bar('Efficiency',p.s2[3],pct(ts,q=>+q.s2[3]))}${bar('Shot load',p.s2[5],pct(us,q=>+q.s2[5]),'%')}</div>
+ return `${x.why?`<p class="why ${x.tag}">${esc(x.why)}.</p>`:''}${listBoard().evals?.[p.id]?`<div class="fo-panel fo-mb-3"><span class="fo-kicker fo-text-brass">My grade · #${myOrder().indexOf(p.id)+1}</span>${radar(myEval(p).g)}<b>Overall ${myEval(p).overall} · Ceiling ${myEval(p).ceiling}</b><p class="fo-caption fo-whitespace-pre-wrap fo-break-words">${esc(myEval(p).projection)}<br>${esc(myEval(p).notes)}</p></div><span class="fo-kicker">GLS model</span>`:''}${radar(p.g)}<div class="fo-grid fo-grid-cols-2 fo-gap-3 fo-mt-2">
+
+  <div style="
+    padding:12px 0 12px 12px;
+    border-left:2px solid #68dfb6;
+  ">
+
+    <div class="fo-kicker"
+      style="color:#68dfb6">
+
+      Ceiling
+
+    </div>
+
+    <div class="fo-text-sm fo-font-semibold fo-mt-1"
+      style="line-height:1.45">
+
+      ${esc(p.ce)}
+
+    </div>
+
+  </div>
+
+  <div style="
+    padding:12px 0 12px 12px;
+    border-left:2px solid #91a6c5;
+  ">
+
+    <div class="fo-kicker"
+      style="color:#91a6c5">
+
+      Floor
+
+    </div>
+
+    <div class="fo-text-sm fo-font-semibold fo-mt-1"
+      style="line-height:1.45">
+
+      ${esc(p.fl)}
+
+    </div>
+
+  </div>
+
+</div>
+<div class="fo-mt-4">
+
+  <div style="
+    padding:16px 0;
+    border-top:1px solid var(--hair);
+  ">
+
+    <div class="fo-kicker"
+      style="color:#63dcb0">
+
+      Strengths
+
+    </div>
+
+    <p style="
+      font-size:14px;
+      line-height:1.65;
+      color:var(--soft);
+      margin:8px 0 0;
+    ">
+
+      ${esc(p.s)}
+
+    </p>
+
+  </div>
+
+  <div style="
+    padding:16px 0;
+    border-top:1px solid var(--hair);
+    border-bottom:1px solid var(--hair);
+  ">
+
+    <div class="fo-kicker"
+      style="color:#ed8c9d">
+
+      Concerns
+
+    </div>
+
+    <p style="
+      font-size:14px;
+      line-height:1.65;
+      color:var(--soft);
+      margin:8px 0 0;
+    ">
+
+      ${esc(p.k)}
+
+    </p>
+
+  </div>
+
+</div>
+<div class="fo-split fo-mt-4 fo-mb-3">
+
+  <span class="fo-kicker fo-text-brass">
+    Class comparison
+  </span>
+
+  <span class="fo-key">
+    Percentile
+  </span>
+
+</div><div class="pbs">${bar('Scoring',a[0],pct(a[0],q=>+q.st[0]))}${bar('Rebounding',a[1],pct(a[1],q=>+q.st[1]))}${bar('Playmaking',a[2],pct(a[2],q=>+q.st[2]))}${bar('Shooting',N(p.s2[1])==null?'':p.s2[1],pct(N(p.s2[1]),q=>+q.s2[1]),'%')}${bar('Efficiency',p.s2[3],pct(ts,q=>+q.s2[3]))}${bar('Shot load',p.s2[5],pct(us,q=>+q.s2[5]),'%')}</div>
  ${h.length>1?`<h4 class="lh">Draft stock</h4><div class="spw tall">${spark(h.map(q=>({r:q[1]})))}</div><p class="note">From No. ${h[0][1]} to No. ${h[h.length-1][1]} since ${new Date('20'+h[0][0]+'T12:00Z').toLocaleDateString('en-US',{month:'long',day:'numeric'})}.</p>`:''}<p class="note" style="padding-top:8px">Projected range ${p.pk}. Grades from the Greenlight 2027 board.</p>`}
 function pfGames(p,x){const b=briefOf(p,x);if(!b||!b.g||!b.g.length)return `<div class="four"><div><b>${p.st[0]}</b><span>Points</span></div><div><b>${p.st[1]}</b><span>Rebounds</span></div><div><b>${p.st[2]}</b><span>Assists</span></div><div><b>${p.s2[1]}</b><span>3P%</span></div></div><p class="note" style="padding-top:12px">${esc(p.lg)}. ${/NCAA/.test(p.lg)?'His game log hasn’t loaded yet.':'Game by game numbers aren’t published for his league here.'}</p>`;
  const g=b.g,m=Math.max(10,...g.map(q=>q.pts)),s=U.gm!=null&&g[U.gm]?U.gm:g.length-1,q=g[s];
