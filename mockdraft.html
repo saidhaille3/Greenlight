@@ -7146,10 +7146,649 @@ async function leaveArena(){if(!GM_&&!document.body.classList.contains('arena'))
 
 
 /* ---------- the calendar, the standings, the bracket ---------- */
-let CM='';function calS(t,m){U.ct=t||U.ct||'cal';CM=m||CM&&U.scr==='game'&&t!=='cal'&&CM||gday().slice(0,7);if(t==='cal'&&!m)CM=gday().slice(0,7);const c=G.cal;openS(U.ct==='cal'?SE.fmt(CM+'-15',{month:'long',year:'numeric'}):U.ct==='stand'?'Standings':U.ct==='po'?'Playoffs':'Around the league',`${segs('calt',[['cal','Calendar'],['stand','Standings'],...(c.po?[['po','Playoffs']]:[]),['news','News']],U.ct)}<div class="fo-pills">${pickBtn("trips","duels","Scouting trips",0)}${pickBtn("trips","trips","My itinerary",0)}</div><div class="calb">${U.ct==='cal'?calH():U.ct==='stand'?standH():U.ct==='po'?poH():newsH()}</div>`,'<button class="btn go" data-a="close">Done</button>',1)}
+let CM='';function calS(t,m){U.ct=t||U.ct||'cal';CM=m||CM&&U.scr==='game'&&t!=='cal'&&CM||gday().slice(0,7);if(t==='cal'&&!m)CM=gday().slice(0,7);const c=G.cal;openS(U.ct==='cal'?SE.fmt(CM+'-15',{month:'long',year:'numeric'}):U.ct==='stand'?'Standings':U.ct==='po'?'Playoffs':'Around the league',`${segs('calt',[['cal','Calendar'],['stand','Standings'],...(c.po?[['po','Playoffs']]:[]),['news','News']],U.ct)}${U.ct==='cal'?`
+  <div class="fo-pills">
+    ${pickBtn("trips","duels","Scouting trips",0)}
+    ${pickBtn("trips","trips","My itinerary",0)}
+  </div>
+`:''}<div class="calb">${U.ct==='cal'?calH():U.ct==='stand'?standH():U.ct==='po'?poH():newsH()}</div>`,'<button class="btn go" data-a="close">Done</button>',1)}
 function calH(){const c=G.cal,[y,m]=CM.split('-').map(Number),f=new Date(Date.UTC(y,m-1,1)).getUTCDay(),n=new Date(Date.UTC(y,m,0)).getUTCDate(),my=calGames(CM),ev={};for(const e of SE.EV)if(SE.KEY[e[0]].startsWith(CM))ev[+SE.KEY[e[0]].slice(8)]=e;let h='';for(let i=0;i<f;i++)h+='<i></i>';for(let i=1;i<=n;i++){const d=CM+'-'+String(i).padStart(2,'0'),g=my[i],e=ev[i];h+=`<div class="${d===c.day?'now':d<c.day?'past':''} ${g&&g.r?g.r[0]>g.r[1]?'w':'l':''} ${e?'ev':''}"><span class="num">${i}</span>${g?`${logo(g.o,26)}<small>${g.r?`${g.r[0]}-${g.r[1]}`:g.h?'vs':'at'}</small>`:e?'<u></u>':''}</div>`}
  return `<div class="cnav"><button class="ic" data-a="calm" data-v="-1" ${CM<='2026-10'?'disabled':''} aria-label="Previous month">${ic('l')}</button><p>${SE.fmt(c.day)}</p><button class="ic" data-a="calm" data-v="1" ${CM>='2027-06'?'disabled':''} aria-label="Next month">${ic('r')}</button></div><div class="cg hd_">${['S','M','T','W','T','F','S'].map(x=>`<b>${x}</b>`).join('')}</div><div class="cg">${h}</div>${Object.entries(ev).map(([d,e])=>`<div class="evr"><b class="num">${d}</b><p><b>${e[1]}</b><span>${e[2]}</span></p></div>`).join('')}<p class="note">${c.est?'ESPN didn’t send the schedule, so the games left are estimated.':'Real NBA schedule. Scores are real through today and projected after that.'}</p>`}
-function standH(){const c=G.cal;return ['E','W'].map(q=>{const l=SE.seeds(G,q),a=G.T[l[0]];return `<h4 class="lh">${q==='E'?'East':'West'}</h4><div class="list st_">${l.map((k,i)=>{const t=G.T[k],gb=((a.w-t.w)+(t.l-a.l))/2,L=SE.lastOf(G,k,5);return `<div class="r ${k===G.you?'mee':''} ${i===5||i===9?'cut':''}"><span class="rk" style="font-size:17px">${i+1}</span><span class="t"><b>${logo(k,26)}${nmT(k)}</b></span><span class="e"><b class="num">${t.w}-${t.l}</b><small class="num">${gb>0?gb:'–'}</small><i class="l5">${L.slice().reverse().map(x=>`<u class="${x.w?'w':''}"></u>`).join('')}</i></span></div>`}).join('')}</div>`}).join('')+'<p class="note">Top six are in. Seven through ten play for two spots.</p>'}
+function standH(conference){
+
+ const own=TM[G.you].cf;
+ const conf=conference||own;
+
+ const teams=SE.seeds(G,conf);
+ const leader=teams[0];
+ const first=G.T[leader];
+
+ const mine=teams.indexOf(G.you)+1;
+ const focus=mine?G.you:leader;
+ const record=G.T[focus];
+ const seed=teams.indexOf(focus)+1;
+
+ const pct=t=>
+   t.w+t.l
+   ?(t.w/(t.w+t.l)).toFixed(3).replace(/^0/,'')
+   :'--';
+
+ const gamesBack=t=>
+   ((first.w-t.w)+(t.l-first.l))/2;
+
+ const zone=i=>
+   i<=6?'Playoffs':
+   i<=10?'Play-in':
+   'Outside play-in';
+
+ const zoneColor=i=>
+   i===1?'#f8d58a':
+   i<=6?'#68e7ba':
+   i<=10?'#f4b968':
+   '#929eb4';
+
+ const recent=SE.lastOf(G,focus,10);
+
+ const wins=recent.filter(x=>x.w).length;
+
+ const sixth=G.T[teams[5]];
+ const tenth=G.T[teams[9]];
+
+ const distance=(a,b)=>
+   ((a.w-b.w)+(b.l-a.l))/2;
+
+ let race='';
+
+ if(seed===1){
+
+   const gap=distance(record,G.T[teams[1]]);
+
+   race=gap>0
+     ?`${gap} GB ahead of the No. 2 seed`
+     :'Tied for the conference lead';
+
+ }else if(seed<=6){
+
+   const gap=distance(record,G.T[teams[6]]);
+
+   race=gap>0
+     ?`${gap} games clear of the play-in`
+     :'On the playoff cut line';
+
+ }else if(seed<=10){
+
+   const gap=distance(sixth,record);
+
+   race=gap>0
+     ?`${gap} games out of sixth place`
+     :'Level with the sixth seed';
+
+ }else{
+
+   const gap=distance(tenth,record);
+
+   race=gap>0
+     ?`${gap} games out of the play-in`
+     :'Level with the tenth seed';
+
+ }
+
+ const switcher=(key,label)=>`
+
+   <button
+     data-a="standConf"
+     data-v="${key}"
+     aria-pressed="${conf===key}"
+     class="fo-w-full fo-rounded-xl fo-p-3
+            fo-text-sm fo-font-semibold"
+     style="
+       background:${conf===key
+         ?'linear-gradient(120deg,#a4f4d7,#56d5ad)'
+         :'transparent'};
+       color:${conf===key?'#082b23':'#a5afc2'};
+       border:0;
+       transition:all .22s ease;
+       box-shadow:${conf===key
+         ?'0 3px 18px rgba(84,221,174,.18)'
+         :'none'};
+     ">
+
+     ${label}
+
+     ${key===own
+       ?`<span style="font-size:10px"> ●</span>`
+       :''}
+
+   </button>
+
+ `;
+
+ const stat=(label,value,color)=>`
+
+   <div class="fo-text-center">
+
+     <div class="fo-value fo-numbers"
+       style="color:${color}">
+       ${value}
+     </div>
+
+     <div class="fo-key fo-mt-1">
+       ${label}
+     </div>
+
+   </div>
+
+ `;
+
+ const form=(k)=>{
+
+   const games=SE.lastOf(G,k,5).slice().reverse();
+
+   return `
+
+     <div class="fo-flex fo-items-center fo-gap-1">
+
+       ${games.map(g=>`
+
+         <span style="
+           display:flex;
+           align-items:center;
+           justify-content:center;
+           width:13px;
+           height:17px;
+           border-radius:4px;
+           font-size:9px;
+           font-weight:700;
+           color:${g.w?'#78edbf':'#ff8997'};
+           background:${g.w
+             ?'rgba(52,211,153,.13)'
+             :'rgba(251,113,133,.13)'};
+         ">
+
+           ${g.w?'W':'L'}
+
+         </span>
+
+       `).join('')}
+
+     </div>
+
+   `;
+
+ };
+
+ const division=(text,color)=>`
+
+   <div class="fo-flex fo-items-center fo-gap-2 fo-mt-3"
+     style="padding:8px 0">
+
+     <span style="
+       width:5px;
+       height:5px;
+       border-radius:50%;
+       background:${color};
+       box-shadow:0 0 9px ${color};
+     "></span>
+
+     <span class="fo-kicker"
+       style="color:${color}">
+       ${text}
+     </span>
+
+     <div style="
+       flex:1;
+       height:1px;
+       background:linear-gradient(
+         90deg,${color}45,transparent
+       );
+     "></div>
+
+   </div>
+
+ `;
+
+ const teamRow=(k,i)=>{
+
+   const t=G.T[k];
+   const rank=i+1;
+   const me=k===G.you;
+   const gb=gamesBack(t);
+   const color=zoneColor(rank);
+
+   const games=SE.lastOf(G,k,10);
+
+   const lastWins=games.filter(g=>g.w).length;
+
+   const home=games.filter(g=>g.h);
+   const away=games.filter(g=>!g.h);
+
+   const recordOf=arr=>{
+     const w=arr.filter(g=>g.w).length;
+     return `${w}-${arr.length-w}`;
+   };
+
+   return `
+
+     ${i===0
+       ?division('Playoff positions','#65dfb4')
+       :i===6
+         ?division('Play-in tournament','#efb967')
+         :i===10
+           ?division('Outside the play-in','#8996ae')
+           :''}
+
+     <details style="
+       margin-bottom:4px;
+       border-radius:13px;
+       overflow:hidden;
+       background:${me
+         ?'linear-gradient(105deg,rgba(46,211,160,.18),rgba(46,211,160,.045))'
+         :i===0
+           ?'linear-gradient(105deg,rgba(236,193,109,.10),transparent)'
+           :'rgba(255,255,255,.025)'};
+       border:1px solid ${me
+         ?'rgba(91,229,181,.38)'
+         :'rgba(255,255,255,.035)'};
+     ">
+
+       <summary style="
+         display:grid;
+         grid-template-columns:
+           20px minmax(0,1fr) 43px 34px 30px;
+         gap:5px;
+         align-items:center;
+         padding:11px 8px;
+         cursor:pointer;
+         list-style:none;
+       ">
+
+         <span class="fo-numbers fo-text-center"
+           style="
+             color:${color};
+             font-size:18px;
+             font-weight:600;
+           ">
+           ${rank}
+         </span>
+
+         <div class="fo-flex fo-items-center fo-gap-2"
+           style="min-width:0">
+
+           ${logo(k,29)}
+
+           <div style="min-width:0">
+
+             <div class="fo-truncate fo-font-semibold"
+               style="
+                 font-size:13px;
+                 color:${me?'#91f4d2':'#edf2fb'};
+               ">
+
+               ${esc(nmT(k))}
+
+             </div>
+
+             <div class="fo-mt-1">
+               ${form(k)}
+             </div>
+
+           </div>
+
+         </div>
+
+         <div class="fo-text-center fo-numbers"
+           style="font-size:16px;color:#f0f3fa">
+
+           ${t.w}-${t.l}
+
+         </div>
+
+         <div class="fo-text-center fo-numbers"
+           style="font-size:14px;color:#aab7cd">
+
+           ${pct(t)}
+
+         </div>
+
+         <div class="fo-text-center fo-numbers"
+           style="
+             color:${rank===1?'#edcc84':'#aab7cd'};
+             font-size:14px;
+           ">
+
+           ${rank===1?'--':gb}
+
+         </div>
+
+       </summary>
+
+       <!-- EXPANDED TEAM REPORT -->
+
+       <div class="fo-p-3"
+         style="
+           background:rgba(0,0,0,.17);
+           border-top:1px solid rgba(255,255,255,.07);
+         ">
+
+         <div class="fo-split fo-mb-3">
+
+           <span class="fo-kicker fo-text-brass">
+             Recent performance
+           </span>
+
+           <span class="fo-key"
+             style="color:${color}">
+
+             ${zone(rank)}
+
+           </span>
+
+         </div>
+
+         <div class="fo-grid fo-grid-cols-3 fo-gap-2">
+
+           ${stat(
+             `Last ${games.length}`,
+             games.length
+               ?`${lastWins}-${games.length-lastWins}`
+               :'--',
+             '#81e8c2'
+           )}
+
+           ${stat(
+             'Home',
+             home.length?recordOf(home):'--',
+             '#e8edf7'
+           )}
+
+           ${stat(
+             'Away',
+             away.length?recordOf(away):'--',
+             '#e8edf7'
+           )}
+
+         </div>
+
+         <div class="fo-key fo-text-center fo-mt-2">
+           Home and away splits over these games
+         </div>
+
+         <div class="fo-mt-3">
+
+           ${games.slice(0,5).map(g=>`
+
+             <div class="fo-split fo-py-2"
+               style="
+                 border-bottom:1px solid
+                 rgba(255,255,255,.06);
+               ">
+
+               <div class="fo-flex fo-items-center fo-gap-2">
+
+                 <span class="fo-key">
+                   ${g.h?'vs':'at'}
+                 </span>
+
+                 ${logo(g.o,23)}
+
+                 <span class="fo-text-sm">
+                   ${esc(nmT(g.o))}
+                 </span>
+
+               </div>
+
+               <div class="fo-flex fo-items-center fo-gap-2">
+
+                 <span class="fo-font-semibold fo-text-xs"
+                   style="color:${g.w
+                     ?'#69e5b7'
+                     :'#ff8496'}">
+
+                   ${g.w?'W':'L'}
+
+                 </span>
+
+                 <span class="fo-numbers fo-text-lg">
+                   ${g.f}-${g.a}
+                 </span>
+
+               </div>
+
+             </div>
+
+           `).join('')||`
+             <div class="fo-key">
+               No games played yet.
+             </div>
+           `}
+
+         </div>
+
+       </div>
+
+     </details>
+
+   `;
+
+ };
+
+ return `
+
+   <div id="standingsView" class="fo-stack">
+
+     <!-- CONFERENCE FEATURE -->
+
+     <div class="fo-stage">
+
+       <div class="fo-absolute fo-inset-0
+                   fo-bg-cover fo-bg-center"
+         style="
+           background-image:url('gls/arena.webp');
+           opacity:.65;
+         ">
+       </div>
+
+       <div class="fo-relative fo-p-4"
+         style="
+           background:
+             radial-gradient(
+               ellipse at 90% 10%,
+               rgba(28,160,118,.20),
+               transparent 65%
+             ),
+             linear-gradient(
+               110deg,
+               rgba(4,13,17,.97),
+               rgba(5,25,24,.72)
+             );
+         ">
+
+         <div class="fo-split">
+
+           <span class="fo-kicker fo-text-brass">
+             ${conf==='E'?'Eastern':'Western'} Conference
+           </span>
+
+           <span class="fo-flag">
+             ${G.cal.po?'Postseason':'Regular season'}
+           </span>
+
+         </div>
+
+         <div class="fo-split fo-mt-4">
+
+           <div class="fo-flex fo-items-center fo-gap-3">
+
+             ${logo(focus,58)}
+
+             <div>
+
+               <span class="fo-key">
+                 ${mine?'YOUR FRANCHISE':'CONFERENCE LEADER'}
+               </span>
+
+               <div class="fo-value fo-text-white">
+                 ${esc(nmT(focus))}
+               </div>
+
+               <div class="fo-text-sm fo-mt-1"
+                 style="color:${zoneColor(seed)}">
+
+                 ${zone(seed)}
+
+               </div>
+
+             </div>
+
+           </div>
+
+           <div class="fo-text-center">
+
+             <div class="fo-numbers fo-text-5xl"
+               style="
+                 color:${zoneColor(seed)};
+                 line-height:1;
+               ">
+
+               ${seed}
+
+             </div>
+
+             <span class="fo-kicker fo-text-sub">
+               Seed
+             </span>
+
+           </div>
+
+         </div>
+
+         <div class="fo-flex fo-items-center fo-gap-2 fo-mt-4">
+
+           <span style="
+             width:20px;
+             height:2px;
+             background:#eac980;
+             border-radius:2px;
+           "></span>
+
+           <span class="fo-text-xs fo-text-brass">
+             ${race}
+           </span>
+
+         </div>
+
+       </div>
+
+       <!-- TEAM PERFORMANCE -->
+
+       <div class="fo-relative fo-grid fo-grid-cols-3 fo-p-3"
+         style="
+           background:rgba(8,16,20,.85);
+           backdrop-filter:blur(20px);
+           border-top:1px solid rgba(255,255,255,.10);
+         ">
+
+         ${stat(
+           'Record',
+           `${record.w}-${record.l}`,
+           '#ffffff'
+         )}
+
+         ${stat(
+           'Win percentage',
+           pct(record),
+           '#7ce8c1'
+         )}
+
+         ${stat(
+           `Last ${recent.length}`,
+           recent.length
+             ?`${wins}-${recent.length-wins}`
+             :'--',
+           '#f0ce89'
+         )}
+
+       </div>
+
+     </div>
+
+     <!-- CONFERENCE SWITCH -->
+
+     <div class="fo-grid fo-grid-cols-2 fo-gap-1"
+       style="
+         padding:5px;
+         border-radius:16px;
+         background:rgba(255,255,255,.055);
+         border:1px solid rgba(255,255,255,.08);
+       ">
+
+       ${switcher('E','East')}
+       ${switcher('W','West')}
+
+     </div>
+
+     <!-- STANDINGS TABLE -->
+
+     <div>
+
+       <div style="
+         display:grid;
+         grid-template-columns:
+           20px minmax(0,1fr) 43px 34px 30px;
+         gap:5px;
+         align-items:center;
+         padding:5px 8px;
+         color:#8997ae;
+         font-size:10px;
+         font-weight:600;
+         letter-spacing:.6px;
+       ">
+
+         <span class="fo-text-center">#</span>
+         <span>TEAM</span>
+         <span class="fo-text-center">W-L</span>
+         <span class="fo-text-center">PCT</span>
+         <span class="fo-text-center">GB</span>
+
+       </div>
+
+       ${teams.map(teamRow).join('')}
+
+     </div>
+
+     <div class="fo-panel">
+
+       <div class="fo-kicker fo-text-brass">
+         Standings guide
+       </div>
+
+       <div class="fo-key fo-mt-2">
+         1–6 · Direct playoff positions
+       </div>
+
+       <div class="fo-key fo-mt-1">
+         7–10 · Play-in tournament
+       </div>
+
+       <div class="fo-key fo-mt-1">
+         11–15 · Outside the playoff picture
+       </div>
+
+       <div class="fo-key fo-mt-2">
+         GB = Games behind the conference leader.
+       </div>
+
+       <div class="fo-key fo-mt-1">
+         Recent results run from oldest to newest.
+       </div>
+
+     </div>
+
+   </div>
+
+ `;
+
+}
 function poH(){const p=G.cal.po;if(!p)return '';const row=s=>`<div class="ser ${s.win?'dn':''}">${[[s.hi,s.w[0]],[s.lo,s.w[1]]].map(([k,w])=>`<div class="${s.win&&s.win!==k?'out':''} ${k===G.you?'me':''}">${logo(k,30)}<span>${nmT(k)}</span><b class="num">${w}</b></div>`).join('')}</div>`;const pi=p.g.filter(g=>/^[EW][123]$/.test(g[7]));return [4,3,2,1].map(r=>{const l=p.s.filter(s=>s.rd===r);return l.length?`<h4 class="lh">${SE.RN[r]}</h4><div class="sers">${l.map(row).join('')}</div>`:''}).join('')+(pi.length?`<h4 class="lh">Play-In</h4><div class="sers">${pi.map(g=>{const r=G.cal.r[g[0]];return `<div class="ser">${[[g[3],r?r[1]:''],[g[2],r?r[0]:'']].map(([k,s])=>`<div class="${r&&s<Math.max(r[0],r[1])?'out':''} ${k===G.you?'me':''}">${logo(k,30)}<span>${nmT(k)}</span><b class="num">${s}</b></div>`).join('')}</div>`}).join('')}</div>`:'')}
 function newsH(){const ev=(U.ev||[]).filter(e=>e.t!=='alt').slice(0,8),l=(G.cal.last||[]);return `${l.length?`<h4 class="lh">Last night</h4><div class="scs">${l.map(g=>`<div>${[[g[1],g[3]],[g[0],g[2]]].map(([k,s])=>`<p class="${s===Math.max(g[2],g[3])?'w':''}">${logo(k,24)}<span>${k}</span><b class="num">${s}</b></p>`).join('')}</div>`).join('')}</div>`:''}${ev.length?`<h4 class="lh">Real moves</h4><div class="list">${ev.map(e=>`<div class="r">${logo(e.to,36)}<span class="t"><b>${esc(e.n)}</b><span>${e.t==='sign'?'Signed by your staff':`${nmT(e.from)} to ${nmT(e.to)}`}</span></span><span class="e"></span></div>`).join('')}</div>`:''}<section>${wire()}</section>`}
 function skipS(){const c=G.cal;openS('Skip to',`<div class="list">${[['+7','One week','']].concat(SE.EV.filter(e=>SE.KEY[e[0]]>c.day&&e[0]!=='guar').map(e=>[SE.KEY[e[0]],e[1],SE.fmt(SE.KEY[e[0]],{month:'long',day:'numeric'})+(e[3]?', projected':'')])).map(([v,n,s])=>`<button class="r tap" data-a="simto" data-v="${v}"><span class="t"><b>${n}</b>${s?`<span>${s}</span>`:''}</span><span class="e"><small>${v[0]==='+'?'7 days':SE.gap(c.day,v)+' days'}</small></span></button>`).join('')}</div><p class="note">Things still happen on the way. Big ones stop the clock.</p>`)}
@@ -7167,7 +7806,17 @@ function scoutsS(f){market(f)}
 const tier_=s=>{const v=s.eye*.5+s.pj*.32+s.tr*.18;return `<small>${v>=8.3?'Elite':v>=6.8?'Sharp':v>=5?'Solid':v>=3.8?'Uneven':'Risky'}</small>`},LEAN={ath:'Falls hard for athletes.',shoot:'Forgives a lot if the jumper goes in.',old:'Trusts older players who already know how.',size:'Never met a big frame he didn’t like.',stat:'Believes the box score.',young:'Always wants the freshman.'};
 function scoutV(id){const s=SCB[id],on=(G.staff||[]).includes(id),c=cost(s),L=(G.mail||[]).filter(m=>m.sid===id),full=staff().length>=MAXS;openS(s.n,`<div class="fo-stage fo-grid fo-grid-cols-[35%_1fr] fo-gap-3 fo-p-4 fo-items-center"><div class="fo-max-w-[150px]">${scoutImage(s,0,true)}</div><div class="fo-stack"><span class="fo-kicker fo-text-[#edce93]">${s.spec}</span><p>${esc(s.bio)}</p><b>${on?'On staff':c+' XP'} · ${REP.xp} XP available</b>${navBtn('xpGuide','','How to earn XP')}</div></div><div class="atts">${dots(s.eye,'Eye for talent')}${dots(s.pj,'Seeing upside')}${dots(s.tr,'Trade sense')}${dots(s.sp,'Speed')}</div><p class="note">Knows ${s.spec==='International'?'international players':s.spec.toLowerCase()} best. Writes about every ${Math.max(3,Math.round(12-s.sp*.75))} days.</p>${on&&L.length>2&&LEAN[s.bias]?`<p class="note">You’ve started to notice: ${LEAN[s.bias][0].toLowerCase()+LEAN[s.bias].slice(1)}</p>`:''}${L.length?`<h4 class="lh">What he or she sent</h4><div class="list">${L.slice(0,6).map(m=>`<button class="r tap" data-a="mailv" data-v="${m.id}"><span class="t"><b>${esc(m.sub)}</b><span>${SE.fmt(m.day,{month:'long',day:'numeric'})}</span></span></button>`).join('')}</div>`.replace('What he or she sent','Reports so far'):''}`,on?`<button class="btn" data-a="scx" data-v="${id}">Let go</button><button class="btn go" data-a="scouts">Back</button>`:`<button class="btn" data-a="scouts">Back</button><button class="btn go" data-a="sch" data-v="${id}" ${c>REP.xp||full?'disabled':''}>${full?'Staff is full':c>REP.xp?`Needs ${c-REP.xp} more XP`:`Hire for ${c} XP`}</button>`,1)}
 /* ---------- buttons ---------- */
-Object.assign(A,{spot(v){spot(v)},calo(){calS('cal')},calt(v){calS(v)},calm(v){const[y,m]=CM.split('-').map(Number),d=new Date(Date.UTC(y,m-1+ +v,1));calS('cal',d.toISOString().slice(0,7))},
+Object.assign(A,{spot(v){spot(v)},calo(){calS('cal')},calt(v){calS(v)},
+
+standConf(v){
+
+ const el=document.getElementById('standingsView');
+
+ if(!el)return;
+
+ el.outerHTML=standH(v);
+
+},calm(v){const[y,m]=CM.split('-').map(Number),d=new Date(Date.UTC(y,m-1+ +v,1));calS('cal',d.toISOString().slice(0,7))},
  sim1(){SE.tonight(G)?advance(gday(),{one:1}):advance(SE.add(gday(),1))},simw(){advance(SE.add(gday(),7),{stopText:unread()})},simg(){gameS()},simx(){skipS()},simto(v){closeS();setTimeout(()=>advance(v[0]==='+'?SE.add(gday(),7):v,{thru:v[0]!=='+'}),260)},
  gsim(){toGame(0)},gwatch(){toGame(1)},gskip(){GM_&&GM_.skip&&GM_.skip()},gleave(){leaveArena()},walkar(){closeS();document.body.classList.add('arena');document.body.classList.remove('hqon');GM_=null;$('#ghud').innerHTML='<button class="btn go gsk" data-a="gleave">Back to the office</button>';W3?.stop();arenaView()},
  cont3(){$('#cine').classList.remove('on');busy=false;all();setTimeout(()=>levelUp(),500)},lotgo(){closeS();G.phase='pre';U.field=null;U.tab='draft';save();all();scrollTo(0,0)},backhq(){G.phase='office';U.tab='draft';save();all();scrollTo(0,0)},deskgo(){closeS();go('trade')},
