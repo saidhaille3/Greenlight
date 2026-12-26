@@ -5625,8 +5625,472 @@ function showPick(d){LN=[];endLines();const r=d.r,p=PR[r-1],g=E.gradePick(G,d);U
  cine(`<i class="ray"></i><i class="ray"></i><i class="ray"></i><div style="display:grid;justify-items:center;width:100%"><div class="letter">${logo(G.you).replace('500-dark','500')}<p>With the ${E.ord(d.slot)} pick in the 2027 NBA draft, the ${t.city} ${t.nm} select</p><h2>${esc(p.n)}</h2><p class="m">${p.p}, ${esc(p.sc)}, ${p.h}</p><div class="gr2"><span>${d.slot-r>=6?`Ranked ${r} on our board. You got him at ${d.slot}.`:r-d.slot>=9?`Our board had him at ${r}. You saw something.`:`Right around where our board had him, at ${r}.`}</span><b>${g}</b></div></div><button class="btn" data-a="cont">Back to the draft</button></div>`);setTimeout(()=>burst(...cen(),120),1050)}
 function cine(h){const c=$('#cine');c.innerHTML=h;c.classList.add('on')}function endCine(){$('#cine').classList.remove('on');busy=false;if(G.job&&G.job.fired&&G.phase!=='done')return fired();if(G.phase==='done')finish();else{if(!wide())U.tab='draft';all();if(!wide())scrollTo(0,0);if(levelUp())return;if(U.after){const f=U.after;U.after=null;setTimeout(()=>ownerRing(f),900)}loop()}}
 /* ---------- board ---------- */
-function boardP(){const me=G.phase==='draft'&&E.clockTeam(G)===G.you;return `<section class="gl sec"><h3>${me?'Pick a player':'The board'} <small>${E.left(G).length} left</small></h3><div class="fo-pills fo-mb-3">${pickBtn('rankings','mine','My grades',0)}${G.hid&&staff().length?pickBtn('rankings','staff','Scouts',0):''}${pickBtn('rankings','national','Media',0)}${inOffice()?pickBtn('trips','duels','Trips',0):''}</div><label class="find">${ic('find')}<input id="q" type="search" placeholder="Name or school" value="${esc(U.q)}" autocomplete="off" aria-label="Search prospects"></label><div class="pills">${['All','My board',...(G.hid&&staff().length?['Staff']:[]),'Fits us','My list','PG','SG','SF','PF','C'].map(p=>`<button data-a="pos" data-v="${p}" class="${U.pos===p?'on':''}">${p}</button>`).join('')}</div><div class="list" id="bl"></div></section>`}
-function boardList(){const b=$('#bl');if(!b)return;const q=U.q.trim().toLowerCase();let l=PR.filter(p=>q?(p.n+' '+p.sc).toLowerCase().includes(q):!G.gone[p.r]);if(U.pos==='Staff')l=staffBoard().list.filter(p=>l.includes(p));else if(U.pos==='Fits us')l=l.filter(p=>fitTxt(G.you,p));else if(U.pos==='My list')l=l.filter(p=>G.star[p.r]);else if(U.pos==='My board'){const o=myOrder();l=o.map(k=>E.BY[k]).filter(p=>l.includes(p)&&!G.gone[p.r])}else if(U.pos!=='All')l=l.filter(p=>p.p.split('/').includes(U.pos));let last='',h='';for(const p of l){const t=tier(p.r);if(t[2]!==last&&!q&&!['Staff','My board'].includes(U.pos)){last=t[2];h+=`<div class="tier" style="--tc:${tc(p.r)}">${t[2]}</div>`}h+=['Staff','My board'].includes(U.pos)?prow(p,{e:'<b>#'+(U.pos==='Staff'?staffBoard().at[p.id]:myOrder().indexOf(p.id)+1)+'</b>'}):prow(p)}b.innerHTML=h||`<p class="note">${U.pos==='My list'?'Tap the star on a player’s page and he’ll wait for you here.':'Nobody left matches that.'}</p>`}
+function boardP(){
+
+ const me=G.phase==='draft'&&E.clockTeam(G)===G.you;
+ const remaining=E.left(G).length;
+ const hasStaff=G.hid&&staff().length;
+
+ const shortcut=(action,value,icon,label)=>`
+   <button data-a="${action}" data-v="${value}">
+     ${ic(icon)}
+     <span>${label}</span>
+   </button>
+ `;
+
+ const filter=(value,label)=>`
+   <button
+     data-a="pos"
+     data-v="${value}"
+     data-board-filter
+     class="fo-choice"
+     aria-pressed="${U.pos===value}">
+     ${label}
+   </button>
+ `;
+
+ return `
+
+ <section class="fo-stack">
+
+   <!-- DRAFT ROOM HEADER -->
+
+   <div class="fo-stage">
+
+     <div class="fo-absolute fo-inset-0 fo-bg-cover fo-bg-center fo-opacity-60"
+       style="background-image:url('gls/arena.webp')">
+     </div>
+
+     <div class="fo-relative fo-p-4"
+       style="background:linear-gradient(110deg,
+       rgba(3,12,15,.98),
+       rgba(5,27,24,.83),
+       rgba(5,15,20,.48))">
+
+       <div class="fo-split">
+
+         <div class="fo-flex fo-items-center fo-gap-2">
+
+           ${logo(G.you,36)}
+
+           <div>
+             <span class="fo-kicker fo-text-brass">
+               Basketball operations
+             </span>
+
+             <span class="fo-key">
+               ${me?'On the clock':'Draft intelligence'}
+             </span>
+           </div>
+
+         </div>
+
+         <span class="fo-flag">
+           ${G.phase==='draft'?'LIVE DRAFT':'PRE-DRAFT'}
+         </span>
+
+       </div>
+
+       <div class="fo-split fo-mt-3">
+
+         <div>
+           <div class="fo-value fo-text-white">
+             ${me?'Make your pick':'Draft Board'}
+           </div>
+
+           <div class="fo-key fo-mt-1">
+             ${me?'Your franchise is on the clock':'Prospect rankings & evaluations'}
+           </div>
+         </div>
+
+         <div class="fo-text-center">
+           <div class="fo-value fo-numbers fo-text-mint">
+             ${remaining}
+           </div>
+           <span class="fo-kicker">
+             Available
+           </span>
+         </div>
+
+       </div>
+
+     </div>
+
+     <div class="fo-relative fo-hud">
+
+       ${shortcut('rankings','mine','star','My grades')}
+
+       ${hasStaff
+         ?shortcut('rankings','staff','users','Scouts')
+         :''}
+
+       ${shortcut('rankings','national','league','Media')}
+
+       ${inOffice()
+         ?shortcut('trips','duels','find','Trips')
+         :''}
+
+     </div>
+
+   </div>
+
+   <!-- PROSPECT SEARCH -->
+
+   <label class="find">
+     ${ic('find')}
+
+     <input
+       id="q"
+       type="search"
+       placeholder="Search prospects or schools"
+       value="${esc(U.q)}"
+       autocomplete="off"
+       aria-label="Search prospects">
+   </label>
+
+   <!-- BOARD VIEWS -->
+
+   <div class="fo-stack">
+
+     <div class="fo-split">
+       <span class="fo-kicker fo-text-brass">
+         Board view
+       </span>
+
+       <span class="fo-key" id="boardResultCount">
+       </span>
+     </div>
+
+     <div class="fo-grid fo-grid-cols-3 fo-gap-2">
+
+       ${filter('All','All prospects')}
+
+       ${filter('My board','My board')}
+
+       ${hasStaff?filter('Staff','Staff'):''}
+
+       ${filter('Fits us','Team fit')}
+
+       ${filter('My list','Watchlist')}
+
+     </div>
+
+     <div class="fo-split">
+
+       ${['PG','SG','SF','PF','C'].map(p=>`
+         <button
+           data-a="pos"
+           data-v="${p}"
+           data-board-filter
+           class="fo-choice fo-w-full"
+           aria-pressed="${U.pos===p}">
+           ${p}
+         </button>
+       `).join('')}
+
+     </div>
+
+   </div>
+
+   <!-- PROSPECT RESULTS -->
+
+   <div id="bl" class="fo-stack"></div>
+
+ </section>
+ `;
+}
+
+
+function boardList(){
+
+ const b=$('#bl');
+
+ if(!b)return;
+
+ const q=U.q.trim().toLowerCase();
+
+ document.querySelectorAll('[data-board-filter]')
+ .forEach(btn=>{
+   btn.setAttribute(
+     'aria-pressed',
+     String(btn.dataset.v===U.pos)
+   );
+ });
+
+ let l=PR.filter(p=>
+   q
+   ?(p.n+' '+p.sc).toLowerCase().includes(q)
+   :!G.gone[p.r]
+ );
+
+ const personal=myOrder();
+
+ const personalRanks=new Map(
+   personal.map((id,i)=>[id,i+1])
+ );
+
+ const staffData=U.pos==='Staff'
+   ?staffBoard()
+   :null;
+
+ if(U.pos==='Staff'){
+
+   l=staffData.list.filter(p=>l.includes(p));
+
+ }else if(U.pos==='Fits us'){
+
+   l=l.filter(p=>fitTxt(G.you,p));
+
+ }else if(U.pos==='My list'){
+
+   l=l.filter(p=>G.star[p.r]);
+
+ }else if(U.pos==='My board'){
+
+   l=personal
+     .map(k=>E.BY[k])
+     .filter(p=>p&&l.includes(p)&&!G.gone[p.r]);
+
+ }else if(U.pos!=='All'){
+
+   l=l.filter(p=>p.p.split('/').includes(U.pos));
+
+ }
+
+ const count=$('#boardResultCount');
+
+ if(count){
+   count.textContent=
+     l.length+' '+(l.length===1?'prospect':'prospects');
+ }
+
+ let last='';
+ let h='';
+
+ const customBoard=['Staff','My board'].includes(U.pos);
+
+ if(customBoard){
+
+   h+=`
+     <div class="fo-split fo-panel">
+
+       <div>
+         <span class="fo-kicker fo-text-brass">
+           Ranking source
+         </span>
+
+         <div class="fo-text-sm fo-font-semibold fo-mt-1">
+           ${U.pos==='Staff'
+             ?'Scouting staff consensus'
+             :'Your personal rankings'}
+         </div>
+       </div>
+
+       <span class="fo-flag">
+         ${U.pos==='Staff'?'STAFF':'GM'}
+       </span>
+
+     </div>
+   `;
+
+ }
+
+ for(const p of l){
+
+   const t=tier(p.r);
+
+   const rank=U.pos==='Staff'
+     ?staffData.at[p.id]
+     :U.pos==='My board'
+       ?personalRanks.get(p.id)
+       :p.r;
+
+   const fit=fitTxt(G.you,p);
+
+   const watched=!!G.star[p.r];
+
+   const drafted=G.gone[p.r];
+
+   const color=customBoard
+     ?'#edca83'
+     :tc(p.r);
+
+   if(t[2]!==last&&!q&&!customBoard){
+
+     last=t[2];
+
+     h+=`
+
+       <div class="fo-split fo-mt-3">
+
+         <div class="fo-flex fo-items-center fo-gap-2">
+
+           <svg width="5" height="18" viewBox="0 0 5 18">
+             <rect
+               width="5"
+               height="18"
+               rx="2.5"
+               fill="${color}"/>
+           </svg>
+
+           <span class="fo-kicker"
+             style="color:${color}">
+             ${esc(t[2])}
+           </span>
+
+         </div>
+
+         <div class="fo-sub">
+           <svg width="100%" height="2">
+             <line
+               x1="0"
+               y1="1"
+               x2="100%"
+               y2="1"
+               stroke="${color}"
+               stroke-opacity=".25"/>
+           </svg>
+         </div>
+
+       </div>
+
+     `;
+
+   }
+
+   h+=`
+
+     <button
+       data-a="pro"
+       data-v="${p.r}"
+       class="fo-glass fo-w-full fo-text-left"
+       style="
+         background:linear-gradient(
+           115deg,
+           rgba(35,45,54,.90),
+           rgba(14,21,29,.96)
+         );
+         border-color:rgba(255,255,255,.09);
+         box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+       ">
+
+       <div class="fo-split">
+
+         <!-- RANK -->
+
+         <div class="fo-shrink-0 fo-text-center">
+
+           <div class="fo-value fo-numbers"
+             style="color:${color}">
+             ${rank??'--'}
+           </div>
+
+           <span class="fo-key">
+             ${U.pos==='Staff'
+               ?'STAFF'
+               :U.pos==='My board'
+                 ?'GM'
+                 :'RANK'}
+           </span>
+
+         </div>
+
+         <!-- PROSPECT -->
+
+         <div class="fo-sub">
+
+           <div class="fo-font-semibold fo-text-white">
+             ${esc(p.n)}${mvT(p)}
+           </div>
+
+           <div class="fo-flex fo-items-center fo-gap-2 fo-mt-1">
+
+             <span class="fo-text-xs fo-font-semibold"
+               style="color:${color}">
+               ${esc(p.p)}
+             </span>
+
+             <span class="fo-key">
+               ${esc(p.sc)}
+             </span>
+
+           </div>
+
+           <div class="fo-text-xs fo-text-sub fo-mt-1">
+             ${esc(p.a)}
+           </div>
+
+           ${!drafted&&(fit||watched)?`
+
+             <div class="fo-flex fo-items-center fo-gap-2 fo-mt-2">
+
+               ${fit?`
+                 <span class="fo-flag">
+                   Team fit
+                 </span>
+               `:''}
+
+               ${watched?`
+                 <span class="fo-kicker fo-text-brass">
+                   ★ Watchlist
+                 </span>
+               `:''}
+
+             </div>
+
+           `:''}
+
+         </div>
+
+         <!-- ACTION -->
+
+         <div class="fo-shrink-0 fo-text-sub">
+
+           ${drafted
+             ?logo(drafted,30)
+             :`<svg
+                 width="17"
+                 height="17"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                 <path d="M9 5l7 7-7 7"/>
+               </svg>`}
+
+         </div>
+
+       </div>
+
+     </button>
+
+   `;
+
+ }
+
+ b.innerHTML=h||`
+
+   <div class="fo-panel fo-text-center">
+
+     <div class="fo-text-lg fo-font-semibold">
+       ${U.pos==='My list'
+         ?'Your watchlist is empty'
+         :'No prospects found'}
+     </div>
+
+     <div class="fo-key fo-mt-2">
+       ${U.pos==='My list'
+         ?'Star a prospect to track his development here.'
+         :'Try another position, school or player name.'}
+     </div>
+
+   </div>
+
+ `;
+
+}
 function radar(g){const cx=170,cy=140,R=96,pt=(i,v)=>{const a=-Math.PI/2+i*Math.PI/4;return[cx+Math.cos(a)*R*v,cy+Math.sin(a)*R*v]},poly=v=>g.map((_,i)=>pt(i,v).map(x=>x.toFixed(1)).join()).join(' ');return `<svg class="radar" viewBox="0 0 340 284" role="img" aria-label="${g.map((v,i)=>GR[i]+' '+v).join(', ')}">${[.25,.5,.75,1].map(v=>`<polygon class="g" points="${poly(v)}"/>`).join('')}<polygon class="v" points="${g.map((v,i)=>pt(i,v/10).map(x=>x.toFixed(1)).join()).join(' ')}"/>${g.map((v,i)=>{const[x,y]=pt(i,1.17);return `<text x="${x.toFixed(1)}" y="${(y+4).toFixed(1)}" text-anchor="${Math.abs(x-cx)<8?'middle':x>cx?'start':'end'}">${GR[i]} ${v}</text>`}).join('')}</svg>`}
 /* ---------- team ---------- */
 function gauge(k){const pay=E.payroll(G,k),mx=Math.max(240,pay+8),mn=110,x=v=>E.clamp((v-mn)/(mx-mn)*100,0,100);return `<div class="gauge" role="img" aria-label="Payroll ${m1(pay)}"><i style="width:${x(pay)}%"></i><u class="hi" style="left:${x(CAP.cap)}%"><span>Cap ${Math.round(CAP.cap)}</span></u><u class="lo" style="left:${x(CAP.tax)}%"><span style="transform:translateX(-78%)">Tax ${Math.round(CAP.tax)}</span></u><u class="hi" style="left:${x(CAP.a1)}%"><span>Apron ${Math.round(CAP.a1)}</span></u><u class="lo" style="left:${x(CAP.a2)}%"><span style="transform:translateX(-30%)">Second ${Math.round(CAP.a2)}</span></u></div>`}
