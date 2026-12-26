@@ -7086,110 +7086,689 @@ function trips(v){
 
     <div class="fo-stack">
 
-      <!-- CALENDAR HEADER -->
+<!-- PREMIUM SCOUTING HEADER -->
 
-      <div class="fo-glass fo-stack">
+<div
+  class="fo-relative fo-rounded-xl"
 
-        <div class="fo-split">
+  style="
+    overflow:hidden;
+    isolation:isolate;
+    border:1px solid rgba(211,232,225,.16);
+    border-radius:22px;
+    background:#07110f;
+    color:#ffffff;
 
-          <div>
+    box-shadow:
+      0 16px 35px rgba(0,0,0,.24),
+      inset 0 1px 0 rgba(255,255,255,.09);
+  "
+>
 
-            <span class="
-              fo-kicker
-              fo-text-brass
-            ">
-              Scouting operations
-            </span>
+  <!-- CINEMATIC ARENA -->
 
-            <div class="
-              fo-text-xl
-              fo-font-semibold
-              fo-mt-1
-            ">
-              ${esc(SE.fmt(gday(),{
-                weekday:'long',
-                month:'long',
-                day:'numeric'
-              }))}
-            </div>
+  <div
+    class="fo-absolute fo-inset-0"
+    style="
+      background-image:url('gls/arena.webp');
+      background-size:cover;
+      background-position:center 58%;
+      opacity:.65;
+      z-index:-3;
+    "
+  ></div>
 
-          </div>
 
-          <span class="fo-flag">
-            ET
+  <!-- CINEMATIC LIGHTING -->
+
+  <div
+    class="fo-absolute fo-inset-0"
+    style="
+      background:
+        radial-gradient(
+          ellipse at 95% 0%,
+          rgba(23,201,142,.24),
+          transparent 65%
+        ),
+        radial-gradient(
+          ellipse at 0% 100%,
+          rgba(225,177,74,.13),
+          transparent 65%
+        ),
+        linear-gradient(
+          110deg,
+          rgba(3,10,13,.97) 0%,
+          rgba(3,10,13,.78) 50%,
+          rgba(3,10,13,.28) 100%
+        ),
+        linear-gradient(
+          0deg,
+          rgba(3,9,12,.98),
+          transparent 90%
+        );
+
+      z-index:-2;
+    "
+  ></div>
+
+
+  <!-- TOP LIGHT REFLECTION -->
+
+  <div
+    class="fo-absolute"
+    style="
+      top:0;
+      left:10%;
+      width:80%;
+      height:1px;
+
+      background:linear-gradient(
+        90deg,
+        transparent,
+        rgba(136,255,208,.8),
+        transparent
+      );
+    "
+  ></div>
+
+
+  <!-- FRANCHISE IDENTITY -->
+
+  <div style="padding:19px 18px 16px">
+
+    <div class="fo-split">
+
+      <div class="
+        fo-flex
+        fo-items-center
+        fo-gap-2
+      ">
+
+        ${desk && G?.you
+          ? logo(G.you,34)
+          : ''
+        }
+
+        <div>
+
+          <span
+            class="fo-block fo-font-semibold"
+            style="
+              font-size:13px;
+              color:#ffffff;
+            "
+          >
+
+            ${desk && G?.you
+              ? esc(TM[G.you].city+' '+TM[G.you].nm)
+              : 'GLS Basketball'
+            }
+
+          </span>
+
+          <span
+            class="fo-kicker"
+            style="
+              color:#a6bdb8;
+              font-size:9px;
+              letter-spacing:1.8px;
+              margin-top:2px;
+            "
+          >
+
+            Basketball operations
+
           </span>
 
         </div>
 
-        ${desk ? `
+      </div>
 
-          <div class="
-            fo-grid
-            fo-grid-cols-3
-            fo-gap-2
-          ">
 
-            <div class="
-              fo-panel
-              fo-text-center
-              fo-p-3
-            ">
+      <!-- DRAFT CLASS -->
 
-              <div class="
-                fo-value
-                fo-text-mint
-              ">
-                ${staff().length}
-              </div>
+      <div
+        style="
+          background:rgba(0,0,0,.26);
+          border:1px solid rgba(237,203,136,.28);
+          border-radius:8px;
+          padding:6px 9px;
+          backdrop-filter:blur(12px);
+          -webkit-backdrop-filter:blur(12px);
+        "
+      >
 
-              <span class="fo-key">
-                Scouts
-              </span>
+        <span
+          class="fo-kicker"
+          style="
+            color:#f3d492;
+            font-size:9px;
+            white-space:nowrap;
+          "
+        >
 
-            </div>
+          DRAFT '27
 
-            <div class="
-              fo-panel
-              fo-text-center
-              fo-p-3
-            ">
+        </span>
 
-              <div class="
-                fo-value
-                fo-text-brass
-              ">
-                ${count}
-              </div>
+      </div>
 
-              <span class="fo-key">
-                Booked
-              </span>
+    </div>
 
-            </div>
 
-            <div class="
-              fo-panel
-              fo-text-center
-              fo-p-3
-            ">
+    <!-- FEATURE DATE -->
 
-              <div class="fo-value">
-                ${completed}
-              </div>
+    <div style="margin-top:23px">
 
-              <span class="fo-key">
-                Filed
-              </span>
+      <div
+        class="fo-kicker"
+        style="
+          color:#71e6b6;
+          font-size:11px;
+          letter-spacing:3px;
+        "
+      >
 
-            </div>
+        ${esc(SE.fmt(gday(),{
+          weekday:'long'
+        }))}
 
-          </div>
+      </div>
 
-        ` : ''}
+      <div
+        style="
+          font-family:var(--head);
+          font-size:clamp(34px,9vw,48px);
+          font-weight:600;
+          letter-spacing:-1.8px;
+          line-height:1.1;
+          margin-top:5px;
+          color:#ffffff;
+          text-shadow:0 3px 16px rgba(0,0,0,.35);
+        "
+      >
+
+        ${esc(SE.fmt(gday(),{
+          month:'long',
+          day:'numeric'
+        }))}
 
       </div>
 
 
+      <!-- DRAFT COUNTDOWN -->
+
+      <div
+        class="fo-flex fo-items-center fo-gap-2"
+        style="margin-top:9px"
+      >
+
+        <span
+          style="
+            width:22px;
+            height:2px;
+            border-radius:2px;
+            background:#e9c780;
+            box-shadow:0 0 9px rgba(233,199,128,.4);
+          "
+        ></span>
+
+        <span
+          style="
+            color:#e9d7ae;
+            font-size:12px;
+            font-weight:500;
+          "
+        >
+
+          ${gdays()} days until draft night
+
+        </span>
+
+      </div>
+
+    </div>
+
+
+    ${desk ? `
+
+      <!-- STAFF PORTRAITS -->
+
+      <div
+        class="fo-split"
+        style="margin-top:24px"
+      >
+
+        <div>
+
+          <span
+            class="fo-kicker"
+            style="
+              color:#a7b9b6;
+              font-size:9px;
+            "
+          >
+
+            Your scouting staff
+
+          </span>
+
+          <div
+            class="fo-flex fo-items-center"
+            style="margin-top:8px"
+          >
+
+            ${staff().map((s,i)=>`
+
+              <button
+                data-a="scv"
+                data-v="${s.id}"
+                aria-label="${esc(s.n)}"
+
+                style="
+                  position:relative;
+                  margin-left:${i===0?'0':'-7px'};
+                  z-index:${10-i};
+                  border-radius:50%;
+                  border:2px solid #10211f;
+                  background:#10211f;
+                  padding:0;
+                  box-shadow:0 3px 10px rgba(0,0,0,.3);
+                "
+              >
+
+                ${ava(s,35)}
+
+              </button>
+
+            `).join('')}
+
+
+            ${staff().length<MAXS ? `
+
+              <button
+
+                data-a="scouts"
+                aria-label="Hire a scout"
+
+                class="
+                  fo-flex
+                  fo-items-center
+                  fo-justify-center
+                  fo-rounded-full
+                "
+
+                style="
+                  height:35px;
+                  width:35px;
+                  margin-left:6px;
+                  border:1px dashed rgba(150,240,202,.5);
+                  color:#83efbd;
+                  background:rgba(63,217,151,.08);
+                  font-size:22px;
+                  font-weight:300;
+                "
+              >
+                +
+              </button>
+
+            ` : ''}
+
+          </div>
+
+        </div>
+
+
+        <!-- SCOUTING BUDGET -->
+
+        <div class="fo-text-right">
+
+          <span
+            class="fo-kicker"
+            style="
+              font-size:9px;
+              color:#a7b9b6;
+            "
+          >
+            Budget
+          </span>
+
+          <div
+            style="
+              font-family:var(--num);
+              font-size:27px;
+              font-weight:600;
+              color:#73efb5;
+              margin-top:5px;
+              line-height:1;
+            "
+          >
+
+            ${REP.xp.toLocaleString()}
+
+            <span
+              style="
+                font-size:12px;
+                font-weight:600;
+              "
+            >
+              XP
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    ` : ''}
+
+  </div>
+
+
+  <!-- GLASS STATISTICS STRIP -->
+
+  ${desk ? `
+
+    <div
+      class="
+        fo-grid
+        fo-grid-cols-3
+        fo-text-center
+        fo-items-center
+      "
+
+      style="
+        background:rgba(255,255,255,.035);
+        backdrop-filter:blur(20px);
+        -webkit-backdrop-filter:blur(20px);
+        border-top:1px solid rgba(255,255,255,.10);
+        padding:14px 0;
+      "
+    >
+
+      <!-- STAFF -->
+
+      <button
+        data-a="scouts"
+        class="fo-text-center"
+      >
+
+        <span
+          class="fo-block"
+          style="
+            font-size:21px;
+            font-family:var(--num);
+            font-weight:600;
+            color:#ffffff;
+          "
+        >
+
+          ${staff().length}
+
+          <span
+            style="
+              color:#849694;
+              font-size:14px;
+            "
+          >
+            / ${MAXS}
+          </span>
+
+        </span>
+
+        <span
+          class="fo-block"
+          style="
+            font-size:11px;
+            color:#afbfbd;
+            margin-top:3px;
+          "
+        >
+          Staff
+        </span>
+
+      </button>
+
+
+      <!-- ASSIGNMENTS -->
+
+      <button
+        data-a="trips"
+        data-v="trips"
+
+        class="fo-text-center"
+
+        style="
+          border-left:1px solid rgba(255,255,255,.12);
+          border-right:1px solid rgba(255,255,255,.12);
+        "
+      >
+
+        <span
+          class="fo-block"
+          style="
+            font-size:21px;
+            font-family:var(--num);
+            font-weight:600;
+            color:#f3cf87;
+          "
+        >
+
+          ${count}
+
+        </span>
+
+        <span
+          class="fo-block"
+          style="
+            font-size:11px;
+            color:#afbfbd;
+            margin-top:3px;
+          "
+        >
+
+          Trips booked
+
+        </span>
+
+      </button>
+
+
+      <!-- REPORTS -->
+
+      <button
+        data-a="mails"
+        class="fo-text-center"
+      >
+
+        <span
+          class="fo-block"
+          style="
+            font-size:21px;
+            font-family:var(--num);
+            font-weight:600;
+            color:#72e9b3;
+          "
+        >
+
+          ${completed}
+
+        </span>
+
+        <span
+          class="fo-block"
+          style="
+            font-size:11px;
+            color:#afbfbd;
+            margin-top:3px;
+          "
+        >
+
+          Reports filed
+
+        </span>
+
+      </button>
+
+    </div>
+
+  ` : ''}
+
+</div>
+
+
+<!-- PRIORITY SCOUTING OPPORTUNITY -->
+
+${(()=>{
+
+  if(!desk) return '';
+
+  const priority = feed.games
+    .filter(g=>{
+
+      if(g.d<=gday()) return false;
+
+      if(booked(g.id)) return false;
+
+      const ps=participants(g);
+
+      return (
+        ps.some(p=>p.sc===g.a && p.r<=15)
+        &&
+        ps.some(p=>p.sc===g.h && p.r<=15)
+      );
+
+    })
+    .sort((a,b)=>a.d.localeCompare(b.d))[0];
+
+  if(!priority) return '';
+
+  const ps=participants(priority);
+
+  const a=ps
+    .filter(p=>p.sc===priority.a)
+    .sort((x,y)=>x.r-y.r)[0];
+
+  const h=ps
+    .filter(p=>p.sc===priority.h)
+    .sort((x,y)=>x.r-y.r)[0];
+
+  return `
+
+    <button
+
+      data-a="fixture"
+      data-v="${esc(priority.id)}"
+
+      class="
+        fo-block
+        fo-w-full
+        fo-text-left
+        fo-rounded-xl
+        fo-p-4
+      "
+
+      style="
+        background:linear-gradient(
+          115deg,
+          rgba(218,172,84,.14),
+          rgba(218,172,84,.025)
+        );
+
+        border:1px solid rgba(221,183,110,.26);
+
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.055);
+      "
+    >
+
+      <span class="fo-split">
+
+        <span class="
+          fo-flex
+          fo-items-center
+          fo-gap-2
+        ">
+
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#eac77e"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M12 2L15 8.5L22 9.5L17 14.5L18.2 22L12 18.5L5.8 22L7 14.5L2 9.5L9 8.5Z"/>
+          </svg>
+
+          <span class="fo-kicker fo-text-brass">
+            Priority matchup
+          </span>
+
+        </span>
+
+        <span class="fo-key">
+
+          ${dateShort(priority.d)}
+
+        </span>
+
+      </span>
+
+
+      <span
+        class="
+          fo-block
+          fo-font-semibold
+          fo-mt-3
+        "
+        style="font-size:16px"
+      >
+
+        ${esc(matchName(priority))}
+
+      </span>
+
+
+      <span class="
+        fo-block
+        fo-caption
+        fo-mt-1
+      ">
+
+        <b class="fo-text-brass">
+          #${a.r}
+        </b>
+
+        ${esc(a.n)}
+
+        vs
+
+        <b class="fo-text-brass">
+          #${h.r}
+        </b>
+
+        ${esc(h.n)}
+
+      </span>
+
+
+      <span
+        class="fo-block fo-mt-3 fo-text-brass"
+        style="font-size:12px;font-weight:600"
+      >
+
+        Review matchup →
+
+      </span>
+
+    </button>
+
+  `;
+
+})()}
       <!-- FILTER CONTROLS -->
 
       <div class="
