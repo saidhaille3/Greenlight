@@ -8577,9 +8577,143 @@ function fetchLine(t){if(mute||voxOff||!G)return Promise.resolve(null);const k=G
 function hush(){stopVoice();voxN++;$('#call')?.classList.remove('talk');if(vox){vox.onended=null;vox.pause()}}
 function wake(){if(mute||voxOff)return;vox=vox||new Audio();vox.src=HUSH;vox.play().catch(()=>{})} // iPhones only allow sound that starts with a tap
 /* Says the line, then runs go(ms per letter) the moment the sound starts, so the words land with the voice */
-async function speak(t,go){hush();const n=voxN,u=await Promise.race([fetchLine(t),new Promise(r=>setTimeout(r,6500,null))]);if(n!==voxN||!U.own)return;if(!u||mute||!vox){voiceFallback(t);return go(mute?13:38)}
- let on=false;const start=()=>{if(on||n!==voxN)return;on=true;const d=vox.duration;go(d>0&&isFinite(d)?Math.min(110,d*940/t.length):0)};vox.onplaying=()=>{if(n===voxN){$('#call').classList.add('talk');start()}};vox.onended=()=>$('#call').classList.remove('talk');vox.src=u;vox.playbackRate=speed;vox.preservesPitch=true;vox.play().catch(()=>{voiceFallback(t);start()});setTimeout(start,1200)}
-function type(el,t,done,ms){let i=0;ms=ms||13;clearTimeout(talkT);if(!el)return;if(calm){el.textContent=t;return done&&done()}const f=()=>{if(!el.isConnected)return;i+=2;el.textContent=t.slice(0,i);const cp=el.parentNode;if(cp&&cp.id==='cap')cp.scrollTop=cp.scrollHeight;if(i<t.length)talkT=setTimeout(f,ms*2/speed);else if(done)done()};f()}
+async function speak(t,go){
+ hush();
+
+ const n=voxN;
+ const owner=U.own;
+
+ if(!owner)return;
+
+ const active=()=>
+   n===voxN&&U.own===owner;
+
+ // Start dialogue immediately.
+ go(mute?13:26);
+
+ if(mute||!active())return;
+
+ let started=false;
+ let fallbackUsed=false;
+ let timer;
+
+ const fallback=()=>{
+   if(!active()||started||fallbackUsed||mute)return;
+
+   fallbackUsed=true;
+   clearTimeout(timer);
+
+   if(vox){
+     vox.onplaying=null;
+     vox.onended=null;
+     vox.onerror=null;
+     vox.pause();
+   }
+
+   voiceFallback(t);
+ };
+
+ // Give the premium voice a short head start.
+ timer=setTimeout(fallback,450);
+
+ try{
+   const url=await fetchLine(t);
+
+   if(!active()||fallbackUsed||mute)return;
+
+   if(!url||!vox){
+     fallback();
+     return;
+   }
+
+   vox.onplaying=()=>{
+     if(!active()||fallbackUsed)return;
+
+     started=true;
+     clearTimeout(timer);
+
+     $('#call')?.classList.add('talk');
+   };
+
+   vox.onended=()=>{
+     if(!active())return;
+
+     clearTimeout(timer);
+     $('#call')?.classList.remove('talk');
+   };
+
+   vox.onerror=()=>{
+     if(!active())return;
+     $('#call')?.classList.remove('talk');
+     fallback();
+   };
+
+   vox.preload='auto';
+   vox.src=url;
+   vox.playbackRate=speed;
+   vox.preservesPitch=true;
+
+   await vox.play();
+
+ }catch{
+   fallback();
+ }
+}
+function type(el,t,done,ms){
+ clearTimeout(talkT);
+
+ if(!el)return;
+
+ t=String(t||'');
+
+ if(calm){
+   el.textContent=t;
+   if(done)done();
+   return;
+ }
+
+ const words=t.match(/\S+\s*/g)||[];
+ let i=0;
+
+ el.textContent='';
+
+ function reveal(){
+   if(!el.isConnected)return;
+
+   if(i>=words.length){
+     if(done)done();
+     return;
+   }
+
+   const word=words[i++];
+
+   el.textContent+=word;
+
+   const cap=el.parentNode;
+
+   if(cap&&cap.id==='cap'){
+     cap.scrollTop=cap.scrollHeight;
+   }
+
+   const pause=/[.!?]\s*$/.test(word)
+     ?160
+     :/[,;]\s*$/.test(word)
+     ?75
+     :0;
+
+   const delay=Math.min(
+     240,
+     Math.max(65,word.length*(ms||19))
+   );
+
+   talkT=setTimeout(
+     reveal,
+     (delay+pause)/speed
+   );
+ }
+
+ reveal();
+}
 function pickUp(){clearTimeout(ringT);wake();const o=U.own,b=$('#call');if(!o)return;b.classList.add('live');b.innerHTML=`<div class="cw soft"><i></i><i></i><i></i></div><div class="cc sm">${logo(G.you,64)}<h2>Team Owner</h2>${speedButton()}<p class="num" id="ctm">0:00</p></div><div class="wv" aria-hidden="true">${'<i></i>'.repeat(17)}</div><div class="cap_" id="cap"><blockquote id="cl" aria-live="polite"></blockquote></div><div class="ans" id="ans"></div>`;
  let s=0;clockT=setInterval(()=>{s++;const e=$('#ctm');if(e)e.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000);
  speak(o.x,ms=>type($('#cl'),o.x,()=>{$('#ans').innerHTML=o.o.map((a,i)=>`<button class="btn" data-a="answer" data-v="${i}" style="animation-delay:${i*.09}s">${esc(a[0])}</button>`).join('')},ms))}

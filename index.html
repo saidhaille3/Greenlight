@@ -18060,14 +18060,157 @@ const nbaTeam={ATL:'Hawks',BOS:'Celtics',BKN:'Nets',CHA:'Hornets',CHI:'Bulls',CL
 async function frontOffice(u){
  const box=$('glFront');if(!box||!safe(u))return;const key=epoch,mine=u===me,ok=()=>key===epoch&&box.isConnected;
  const logo=t=>nbaMark[t]?`<img src="https://a.espncdn.com/i/teamlogos/nba/500/${nbaMark[t]}.png" alt="">`:'';
- const phase=s=>s.fired&&s.phase!=='done'?'Fired':s.phase==='office'?'Running the office':s.phase==='done'?'Draft grade '+esc(s.grade):s.phase==='draft'?'On pick '+(Number(s.cur)+1)+' of 60':'Draft night';
+ function careerProgress(s){
+ const start=Date.parse('2026-10-20T00:00:00Z');
+ const end=Date.parse('2027-06-22T00:00:00Z');
+ const current=Date.parse(s.day+'T00:00:00Z');
+ const valid=Number.isFinite(current);
+ const draft=s.phase==='draft';
+ const done=s.phase==='done';
+ const fired=s.phase==='fired'||(s.fired&&!done);
+ const pick=Math.max(0,Math.min(60,Number(s.cur)||0));
+
+ const date=valid
+ ?new Date(current).toLocaleDateString('en-US',{
+   month:'short',
+   day:'numeric',
+   year:'numeric',
+   timeZone:'UTC'
+ })
+ :'';
+
+ const days=valid
+ ?Math.max(0,Math.round((end-current)/86400000))
+ :null;
+
+ const pct=done?100:draft?pick/60*100:
+ valid?Math.max(0,Math.min(100,
+ (current-start)/(end-start)*100)):0;
+
+ let stage='Regular season';
+
+ if(!valid)stage='Front office';
+ else if(s.day>='2027-06-22')stage='Draft night';
+ else if(s.day>='2027-06-03')stage='Finals';
+ else if(s.day>='2027-05-09')stage='Post-lottery';
+ else if(s.day>='2027-04-17')stage='Playoffs';
+ else if(s.day>='2027-04-13')stage='Play-in';
+ else if(s.day>='2027-02-25')stage='Playoff race';
+ else if(s.day>='2027-02-19')stage='All-Star break';
+ else if(s.day==='2027-02-11')stage='Trade deadline';
+
+ if(s.phase==='pre')stage='Pre-draft';
+ if(draft)stage='Draft night';
+ if(done)stage='Draft complete';
+ if(fired)stage='Career ended';
+
+ const detail=fired?'Fired':
+ done?'Grade '+esc(String(s.grade||'--')):
+ draft?'Pick '+Math.min(60,pick+1)+' of 60':
+ days===null?'':days===0?'Draft day':
+ days+'d to draft';
+
+ const color=fired?'#fb7185':
+ done?'#f6d38b':'#52e3ae';
+
+ return `
+ <div class="pt-3 pb-4">
+
+   <a href="mockdraft.html?resume=${s.id}"
+      class="flex items-center gap-3 no-underline text-inherit">
+
+     ${logo(s.team)}
+
+     <div class="flex-1 min-w-0">
+       <div class="flex items-center gap-2 flex-wrap">
+         <strong>${nbaTeam[s.team]}</strong>
+         <span class="text-xs font-medium opacity-60">
+           ${esc(String(s.rec||''))}
+         </span>
+       </div>
+
+       <div class="text-[13px] font-medium opacity-75 mt-0.5">
+         ${date}
+       </div>
+     </div>
+
+     <em>${done?'Results':fired?'View':'Resume'}</em>
+   </a>
+
+   <div class="flex justify-between items-center gap-2 mt-4 mb-2">
+
+     <div class="text-[11px] uppercase tracking-[0.13em] font-bold text-emerald-400">
+       ${stage}
+     </div>
+
+     <div class="text-[12px] font-semibold opacity-80">
+       ${detail}
+     </div>
+
+   </div>
+
+   ${valid||draft||done?`
+   <svg viewBox="0 0 300 16"
+        class="w-full h-4 overflow-visible"
+        preserveAspectRatio="none"
+        role="progressbar"
+        aria-label="${draft?'Draft progress':'Season progress'}"
+        aria-valuenow="${Math.round(pct)}"
+        aria-valuemin="0"
+        aria-valuemax="100">
+
+     <defs>
+       <linearGradient id="careerFill">
+         <stop offset="0%" stop-color="#087c60"/>
+         <stop offset="100%" stop-color="${color}"/>
+       </linearGradient>
+     </defs>
+
+     <rect x="0" y="6" width="300" height="4"
+           rx="2" fill="currentColor" opacity=".12"/>
+
+     <rect x="0" y="6" width="${pct*3}" height="4"
+           rx="2" fill="url(#careerFill)"/>
+
+     ${(draft?[25,50,75]:[113/245*100,175/245*100,201/245*100])
+       .map(x=>`
+       <rect x="${x*3-1}" y="4" width="2" height="8"
+             rx="1" fill="currentColor" opacity=".4"/>
+     `).join('')}
+
+     <circle cx="${pct*3}" cy="8" r="7"
+             fill="${color}" opacity=".17"/>
+
+     <circle cx="${pct*3}" cy="8" r="3.5"
+             fill="${color}" stroke="#10221c"
+             stroke-width="1.5"/>
+
+   </svg>
+
+   <div class="flex justify-between mt-1 text-[10px]
+               font-semibold tracking-wider uppercase opacity-50">
+     <span>${draft?'Pick 1':'Oct 20'}</span>
+     <span>${draft?'Round 2':'Jun 22 · Draft'}</span>
+   </div>
+   `:''}
+
+ </div>`;
+}
  const [gm,sims,inv,bb]=await Promise.all([getDoc(doc(db,'draftGM',u)).then(s=>s.exists()?s.data():null).catch(()=>null),mine?getDocs(collection(db,'draftSims',u,'items')).then(s=>s.docs.map(d=>({...d.data(),id:d.id}))).catch(()=>[]):[],mine?getDocs(query(collection(db,'draftInvites'),where('to','==',u))).then(s=>s.docs.map(d=>d.data())).catch(()=>[]):[],getDoc(doc(db,'bigBoards',u)).then(s=>s.exists()?s.data():null).catch(()=>null)]);
  if(!ok())return;
  const t=x=>x&&x.toMillis?x.toMillis():0,s=sims.filter(x=>nbaMark[x.team]&&/^[a-z0-9]{6,24}$/.test(x.id)).sort((a,b)=>t(b.at)-t(a.at))[0],fresh=inv.filter(x=>/^[a-z0-9]{8}$/.test(x.room)&&Date.now()-t(x.at)<1728e5).slice(0,3);
  if(!mine&&!(gm&&nbaMark[gm.team])&&!bb){box.remove();return}
  const draw=r=>{box.innerHTML=`<div class="gl-fo"><div class="fh"><h3>Front office</h3><a href="${mine?'mockdraft.html':'mockdraft.html?new=1'}">${mine?'Open':'Play'}</a></div>
  ${fresh.map(x=>`<a class="fr" href="mockdraft.html?room=${x.room}"><i></i><span><strong>${esc(x.name)} wants to draft</strong><small>Take a team in his room</small></span><em>Join</em></a>`).join('').replace(/in his room/g,'and join the room')}
- ${s?`<a class="fr" href="mockdraft.html?resume=${s.id}">${logo(s.team)}<span><strong>${nbaTeam[s.team]}</strong><small>${phase(s)}</small>${s.job!=null?`<u style="--v:${Math.max(0,Math.min(100,Number(s.job)||0))}%;--c:${s.job>=65?'#23b877':s.job>=35?'#e0a03c':'#dc4c67'}"></u>`:''}</span><em>${s.phase==='done'?'Results':'Resume'}</em></a>`:mine?'<a class="fr" href="mockdraft.html?new=1"><i></i><span><strong>Run an NBA team</strong><small>Trade, draft and keep your job</small></span><em>Start</em></a>':''}
+${s?careerProgress(s):mine?`
+<a class="fr" href="mockdraft.html?new=1">
+  <i></i>
+  <span>
+    <strong>New career</strong>
+    <small>Choose your franchise</small>
+  </span>
+  <em>Start</em>
+</a>`:''}
  ${gm&&nbaMark[gm.team]?`<div class="fr gmr">${logo(gm.team)}<span><strong>GM record</strong><small>${r&&r.fired?'Would have been fired by now':r&&r.days>=21?`${nbaTeam[gm.team]}, against 30 real front offices`:`${nbaTeam[gm.team]}, too early to rank`}</small></span><b>${r&&r.days>=21?`${Number(r.rank)}<small>of ${Number(r.of)}</small>`:esc(gm.grade)}</b></div>`:''}
  ${bb?.pin&&Array.isArray(bb.top)?`<a class="fr" href="mockdraft.html?${mine?'mine=1':'board='+encodeURIComponent(u)}"><span><strong>${esc(bb.name||'2027 big board')}</strong>${bb.top.slice(0,5).map((p,i)=>`<small>${i+1}. ${esc(String(p.n||''))} · ${esc(String(p.p||''))}</small>`).join('')}</span><em>View</em></a>`:''} ${mine||bb?`<a class="fl" href="mockdraft.html?${mine?"mine=1":"board="+encodeURIComponent(u)}">${mine?'My big board':'See the big board'}</a>`:''}</div>`;box.querySelectorAll('img').forEach(i=>i.onerror=()=>{i.style.visibility='hidden'})};
  draw(null);
