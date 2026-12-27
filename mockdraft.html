@@ -6767,6 +6767,268 @@ const futH=()=>G.fut.map((f,i)=>{const p=PR[f.r-1];return `<div class="fut"><b>$
 /* ---------- sheet ---------- */
 let backF=null;const A={};function openS(h,b,f,big){hideTags();const s=$('#sheet');s.classList.toggle('big',!!big);if(!s.classList.contains('on'))backF=document.activeElement;$('#sheet h3').textContent=h;$('#sheet .bd').innerHTML=b;$('#sheet .bd').scrollTop=0;$('#sheet .ft').innerHTML=f||'';s.classList.add('on');clearTimeout(aiT);document.documentElement.style.overflow='hidden'}
 function closeS(){const s=$('#sheet');if(!s.classList.contains('on'))return;U.msgs=0;s.classList.remove('on');document.documentElement.style.overflow='';if(backF&&backF.isConnected)backF.focus({preventScroll:true});if(U.scr==='game'&&!busy)loop()}
+
+/* ===== UNIVERSAL WINDOW NAVIGATION ===== */
+
+(()=>{
+ const stack=[];
+
+ let current=null;
+ let next=null;
+ let restoring=false;
+
+ const show=openS;
+ const close=closeS;
+
+ // Back button
+ const back=document.createElement('button');
+
+ back.type='button';
+ back.className='ic fo-shrink-0';
+ back.setAttribute('aria-label','Back');
+ back.style.display='none';
+ back.innerHTML=ic('l');
+
+ $('#shh').before(back);
+ $('#shh').classList.add('fo-flex-1');
+
+ // Remember each window
+ function track(fn,key){
+
+   return function(...args){
+
+     const prev=next;
+
+     if(
+       !restoring &&
+       current &&
+       ['trips','itinerary'].includes(current.key)
+     ){
+
+       const state=[
+         tripMode,
+         tripText,
+         tripLimit
+       ];
+
+       current.run=()=>{
+
+         [
+           tripMode,
+           tripText,
+           tripLimit
+         ]=state;
+
+         trips();
+       };
+     }
+
+     next={
+       key:key(...args),
+       run:()=>fn(...args)
+     };
+
+     try{
+       return fn(...args);
+     }
+     finally{
+       next=prev;
+     }
+
+   };
+
+ }
+
+ // Track window changes
+ openS=function(...args){
+
+   const body=$('#sheet .bd');
+
+   if(!$('#sheet.on')){
+     stack.length=0;
+     current=null;
+   }
+
+   if(
+     !restoring &&
+     current &&
+     current.key!==next?.key
+   ){
+
+     current.y=body.scrollTop;
+
+     current.conf=body.querySelector(
+       '[data-a="standConf"][aria-pressed="true"]'
+     )?.dataset.v;
+
+     stack.push(current);
+
+     if(stack.length>24){
+       stack.shift();
+     }
+
+   }
+
+   if(!restoring){
+     current=next;
+   }
+
+   show(...args);
+
+   back.style.display=stack.length?'':'none';
+
+ };
+
+ // X closes the entire window
+ closeS=function(){
+
+   stack.length=0;
+   current=null;
+
+   return close();
+
+ };
+
+ // Return to the previous screen
+ back.onclick=()=>{
+
+   const page=stack.pop();
+
+   if(!page)return;
+
+   current=page;
+   restoring=true;
+
+   try{
+
+     U.msgs=0;
+     PF=null;
+
+     page.run();
+
+     if(page.conf){
+       A.standConf(page.conf);
+     }
+
+     $('#sheet .bd').scrollTop=page.y;
+
+     (stack.length?back:$('#sheet .cl'))
+       .focus({preventScroll:true});
+
+   }
+   finally{
+     restoring=false;
+   }
+
+ };
+
+ // Calendar, standings and news
+ const calendar=calS;
+
+ calS=function(t,m){
+
+   const tab=t||U.ct||'cal';
+
+   const month=
+     m||
+     ($('#sheet.on')&&CM)||
+     gday().slice(0,7);
+
+   return track(
+     calendar,
+     ()=>tab
+   )(tab,month);
+
+ };
+
+ // Scouting calendar
+ trips=track(
+   trips,
+   v=>v==='trips'?'itinerary':'trips'
+ );
+
+ // Prospect windows and tabs
+ const draw=drawPF;
+
+ drawPF=function(keep){
+
+   const saved={...PF};
+
+   return track(()=>{
+
+     PF={...saved};
+
+     draw(keep);
+
+     if(restoring&&!PF.d){
+       loadPF(PF.p);
+     }
+
+   },()=>
+     'player:'+saved.p.id+':'+saved.tab
+   )();
+
+ };
+
+ // Matchups
+ fixture=track(
+   fixture,
+   id=>'game:'+id
+ );
+
+ // Scouting department
+ market=track(
+   market,
+   ()=>'staff'
+ );
+
+ scoutV=track(
+   scoutV,
+   id=>'scout:'+id
+ );
+
+ // Email
+ mailS=track(
+   mailS,
+   ()=>'mail'
+ );
+
+ mailV=track(
+   mailV,
+   id=>'email:'+id
+ );
+
+ // Text messages
+ inbox=track(
+   inbox,
+   ()=>'inbox'
+ );
+
+ thread=track(
+   thread,
+   id=>'text:'+id
+ );
+
+ // Big boards
+ rankings=track(
+   rankings,
+   ()=>'rankings'
+ );
+
+ // Phone directory
+ phonebook=track(
+   phonebook,
+   ()=>'phone'
+ );
+
+ // Team analytics
+ audit=track(
+   audit,
+   id=>'audit:'+id
+ );
+
+})();
+
 /* ---------- taps ---------- */
 Object.assign(A,{
  theme(){const d=!isDark();document.documentElement.classList.toggle('dark',d);try{localStorage.setItem('theme',d?'dark':'light')}catch(e){}redraw()},
