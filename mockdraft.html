@@ -5793,10 +5793,25 @@ function setup(){return `<div class="gl rules"><div><h3>Difficulty</h3>${segs('d
 function setTeam(k,d){U.pick=k;if(TM[k].cf!==U.conf){U.conf=TM[k].cf;const x=$('#divs');if(x)x.innerHTML=divs()}mem.set('gl-draft-team',k);tint(k);$('#pod').innerHTML=podium(d*70);document.querySelectorAll('#divs .dv button').forEach(b=>b.classList.toggle('on',b.dataset.v===k));$('[data-a=start]').textContent=`Take the ${TM[k].nm} job`}
 /* ---------- the shell ---------- */
 const shellTop=()=>{const pay=E.payroll(G,G.you),rm=CAP.a1-pay;return `<button class="tap" data-a="menu" aria-label="Menu">${logo(G.you,42)}</button><div class="capbar"><b>${TM[G.you].nm}</b><span>${G.cal?`${G.T[G.you].w}-${G.T[G.you].l}, `:''}${rm>=0?m1(rm)+' apron room':m1(-rm)+' over apron'}</span></div>${G.job?`<button class="jobb" data-a="job" aria-label="Job security ${G.job.v} percent" style="--v:${G.job.v}%;--jc:${jobC(G.job.v)}"><b class="num">${G.job.v}</b><i></i></button>`:''}<div class="mini" id="mini" hidden></div>${G.job&&!RM?`<button class="ic mb" data-a="inbox" aria-label="Messages">${ic('msg')}<em id="mbdg" ${unread()?'':'hidden'}>${unread()||''}</em></button><button class="ic" data-a="mute" aria-label="${mute?'Turn sound on':'Turn sound off'}">${ic(mute?'mute':'snd')}</button>`:topbtns()}`};
+I.media=`
+ <rect
+   x="3" y="5"
+   width="18" height="14"
+   rx="3"
+ />
+ <path d="M7 9h5M7 12h5M7 15h10"/>
+ <rect
+   x="15" y="9"
+   width="2" height="3"
+   rx=".5"
+ />
+`;
+
 const DK=[
  ['draft','Office','home'],
  ['board','Board','board'],
  ['team','Team','team'],
+ ['media','Media','media'],
  ['league','League','league']
 ];
 function shell(){U.scr='game';tint(G.you);if(wide()&&U.tab==='draft'&&G.phase!=='office')U.tab='board';app.innerHTML=`<div class="wrap"><div class="top" id="top"></div><div class="shell" id="shell"><div class="colL" id="L"></div><div class="colR"><nav class="gl dock" id="dock" aria-label="Sections"></nav><div class="pane colR2" id="R" style="display:grid;gap:14px;min-width:0"></div></div></div></div>`;all()}
@@ -5847,7 +5862,7 @@ function pane(){const R=$('#R'),y=R.dataset.t===U.tab?1:0;R.innerHTML=({board:bo
   'tab',
   'team',
   '‹ Back to roster'
-)+tradeP(),league:leagueP}[U.tab]||(()=>''))();R.dataset.t=U.tab;if(U.tab==='board')boardList();if(!y&&!wide())scrollTo(0,0)}
+)+tradeP(),media:mediaP,league:leagueP}[U.tab]||(()=>''))();R.dataset.t=U.tab;if(U.tab==='board')boardList();if(!y&&!wide())scrollTo(0,0)}
 function go(t){hideTags();U.tab=t;hqMode();dock();pane();mini();loop()}
 /* ---------- lottery ---------- */
 let CH=null;
@@ -20059,7 +20074,7 @@ Object.assign(A,{
 
      <section class="gl sec fo-stack">
 
-       ${mediaButton()}
+
 
        ${active.map(x=>`
 
@@ -21129,6 +21144,2756 @@ Object.assign(A,{
  };
 
 })();
+/* ==========================================
+   GLS MEDIA CENTER
+========================================== */
+
+function mediaP(){
+
+ const stories=G.market?.feed||[];
+
+ const latest=stories[0];
+
+ const channels=[
+
+   {
+     id:'paper',
+     name:'The Ledger',
+     desc:'Reporting & analysis',
+     icon:'media'
+   },
+
+   {
+     id:'tv',
+     name:'Studio',
+     desc:'Shows & debates',
+     icon:'play'
+   },
+
+   {
+     id:'fan',
+     name:'Pulse',
+     desc:'Fan reactions',
+     icon:'msg'
+   }
+
+ ];
+
+ return `
+
+   <section class="fo-stack">
+
+     <div class="fo-relative fo-p-4">
+
+       <svg
+         class="
+           fo-absolute
+           fo-inset-0
+           fo-w-full
+           fo-h-full
+           fo-pointer-events-none
+         "
+         viewBox="0 0 350 210"
+         preserveAspectRatio="none"
+       >
+
+         <defs>
+
+           <clipPath id="mediaHeroCut">
+             <rect
+               width="350"
+               height="210"
+               rx="18"
+             />
+           </clipPath>
+
+           <linearGradient
+             id="mediaHeroShade"
+             x2="0"
+             y2="1"
+           >
+             <stop
+               stop-color="#06151c"
+               stop-opacity=".45"
+             />
+             <stop
+               offset="1"
+               stop-color="#030810"
+             />
+           </linearGradient>
+
+         </defs>
+
+         <g clip-path="url(#mediaHeroCut)">
+
+           <rect
+             width="350"
+             height="210"
+             fill="#103c36"
+           />
+
+           <image
+             href="gls/arena.webp"
+             width="350"
+             height="210"
+             preserveAspectRatio="xMidYMid slice"
+           />
+
+           <rect
+             width="350"
+             height="210"
+             fill="url(#mediaHeroShade)"
+           />
+
+         </g>
+
+       </svg>
+
+       <div class="fo-relative fo-stack fo-text-white">
+
+         <div class="fo-split">
+
+           <span class="fo-kicker fo-text-brass">
+             GLS MEDIA
+           </span>
+
+           <span class="fo-text-xs">
+             ${dateShort(gday())}
+           </span>
+
+         </div>
+
+         <div class="fo-mt-3">
+
+           <span class="fo-kicker fo-text-mint">
+             ${esc(latest?.tag||'League coverage')}
+           </span>
+
+           <h2 class="
+             fo-text-[22px]
+             fo-tracking-tight
+             fo-leading-tight
+             fo-mt-2
+           ">
+
+             ${esc(
+               latest?.title||
+               TM[G.you].city+' '+TM[G.you].nm
+             )}
+
+           </h2>
+
+         </div>
+
+         ${navBtn(
+           'sportsDesk',
+           'paper',
+           'Open The Ledger'
+         )}
+
+       </div>
+
+     </div>
+
+
+     ${channels.map(c=>`
+
+       <button
+         class="gl sec fo-split fo-w-full fo-text-left"
+         data-a="sportsDesk"
+         data-v="${c.id}"
+       >
+
+         <span class="fo-text-brass fo-w-7">
+
+           ${ic(c.icon)}
+
+         </span>
+
+         <span class="fo-sub">
+
+           <b class="fo-text-[18px]">
+             ${c.name}
+           </b>
+
+           <span class="fo-key">
+             ${c.desc}
+           </span>
+
+         </span>
+
+         <span class="fo-text-brass">
+           ›
+         </span>
+
+       </button>
+
+     `).join('')}
+
+   </section>
+
+ `;
+
+}
+/* ==========================================
+   THE LEDGER -- EDITORIAL ENGINE
+========================================== */
+
+;(()=>{
+
+ const previousDesk=A.sportsDesk;
+
+ const writers=[
+
+   {
+     name:'Marcus Bell',
+     role:'Senior NBA Insider'
+   },
+
+   {
+     name:'Elena Brooks',
+     role:'National Columnist'
+   },
+
+   {
+     name:'Julian Price',
+     role:'Basketball Analyst'
+   },
+
+   {
+     name:'Nia Vale',
+     role:'Salary Cap Analyst'
+   }
+
+ ];
+
+
+ /* GENERATE CURRENT TEAM FEATURE */
+
+ function ledgerFeature(){
+
+   const k=G.you;
+
+   const team=TM[k];
+
+   const roster=E.roster(G,k)
+     .slice()
+     .sort((a,b)=>b.o-a.o);
+
+   const star=roster[0];
+
+   const second=roster[1];
+
+   const pay=E.payroll(G,k);
+
+   const room=CAP.a1-pay;
+
+   const cap=CAP.cap-pay;
+
+   const games=G.cal
+     ?SE.lastOf(G,k,5)
+     :[];
+
+   const wins=games.filter(g=>g.w).length;
+
+   const losses=games.length-wins;
+
+   const margin=games.reduce(
+     (a,g)=>a+g.f-g.a,0
+   );
+
+   const need=POS[E.topNeeds(G,k)[0]];
+
+   const depth=roster.filter(
+     p=>POS[p.pos]===need
+   );
+
+   const next=G.cal&&SE.next(G,k);
+
+   const opp=next&&(
+     next[2]===k?next[3]:next[2]
+   );
+
+   const mode=E.mode(G,k);
+
+   const veteran=roster.filter(
+     p=>p.a>=30
+   ).length;
+
+   const young=roster.filter(
+     p=>p.a<=24
+   ).length;
+
+   const paragraphs=[];
+
+
+   /* OPENING */
+
+   paragraphs.push(
+
+     `${team.city} enters ${dateShort(gday())} `+
+     `with a ${recT(k)} record and a roster `+
+     `carrying ${m1(pay)} in payroll. `+
+
+     (mode==='win'
+
+       ?`Winning has bought the organization some patience. It has also raised the price of standing still.`
+
+       :mode==='build'
+
+       ?`The difficult question facing the front office is how much of the current roster belongs in its next competitive window.`
+
+       :`The standings offer little clarity. A handful of wins could change the conversation entirely, and so could another difficult stretch.`)
+
+   );
+
+
+   /* RECENT PERFORMANCE */
+
+   if(games.length){
+
+     paragraphs.push(
+
+       `Over their last ${games.length} games, `+
+       `the ${team.nm} have gone ${wins}–${losses}, `+
+
+       (margin>0
+
+         ?`outscoring opponents by ${margin} points.`
+
+         :margin<0
+
+         ?`being outscored by ${Math.abs(margin)} points.`
+
+         :`scoring exactly as many points as they allowed.`)+
+
+       (wins>=4
+
+         ?` That run gives management a reason to explore upgrades around the existing group.`
+
+         :losses>=4
+
+         ?` A stretch like this makes it increasingly difficult to separate temporary struggles from problems with roster construction.`
+
+         :` The front office has evidence to support more than one direction.`)
+
+     );
+
+   }
+
+
+   /* FRANCHISE PLAYER */
+
+   if(star){
+
+     paragraphs.push(
+
+       `Any serious discussion about the future of `+
+       `${team.city} begins with ${star.n}. `+
+       `At ${star.a} years old, the ${POS[star.pos]} `+
+       `carries a ${m1(star.s)} salary, accounting for `+
+       `${Math.round(star.s/Math.max(pay,1)*100)}% `+
+       `of the team's current payroll. `+
+
+       (star.a<=25
+
+         ?`His age gives the organization time to be selective about the pieces it puts around him.`
+
+         :star.a>=31
+
+         ?`The challenge is balancing what he can provide today against how quickly the organization may need to change direction.`
+
+         :`These are the years when the organization should be particularly careful about wasting a competitive opportunity.`)
+
+     );
+
+   }
+
+
+   if(star&&second){
+
+     paragraphs.push(
+
+       `${second.n} represents another significant `+
+       `piece of the equation. Together, ${star.n} `+
+       `and ${second.n} account for `+
+       `${m1(star.s+second.s)} in salary. `+
+       `Every decision farther down the roster has `+
+       `to be evaluated against the flexibility that `+
+       `remains after those commitments.`
+
+     );
+
+   }
+
+
+   /* FINANCIAL ANALYSIS */
+
+   paragraphs.push(
+
+     room<0
+
+       ?`The financial situation deserves particular attention. ${team.city} sits ${m1(Math.abs(room))} above the first apron. Under the game's current transaction rules, taking back additional salary presents a problem while the club remains above that threshold. A larger move may require outgoing contracts or cooperation from another organization.`
+
+       :cap>0
+
+       ?`${team.city} currently has ${m1(cap)} in cap space. That flexibility could become valuable in conversations with teams looking to reduce payroll. Absorbing an unwanted contract could also provide an opportunity to negotiate draft compensation.`
+
+       :`Although ${team.city} sits above the salary cap, the organization remains ${m1(room)} below the first apron. That distinction matters when evaluating potential transactions. The front office must still account for salary matching and the contracts involved.`
+
+   );
+
+
+   /* ROSTER CONSTRUCTION */
+
+   paragraphs.push(
+
+     `The roster includes ${young} players aged 24 `+
+     `or younger and ${veteran} players aged 30 `+
+     `or older. `+
+
+     (young>veteran
+
+       ?`Development opportunities should weigh heavily in any decision involving another established veteran.`
+
+       :`Finding younger contributors without sacrificing too much of the current rotation will be an important consideration.`)
+
+   );
+
+
+   if(depth.length){
+
+     paragraphs.push(
+
+       `One position worth monitoring is ${need}. `+
+       `${depth.map(p=>p.n).join(', ')} `+
+       `make up the current group listed at that position. `+
+       `An injury or a departure there could force `+
+       `the coaching staff to reconsider its rotation.`
+
+     );
+
+   }
+
+
+   /* NEXT OPPONENT */
+
+   if(opp){
+
+     paragraphs.push(
+
+       `The next opportunity comes on `+
+       `${dateShort(next[1])} against the `+
+       `${TM[opp].city} ${TM[opp].nm}, `+
+       `who enter the matchup at ${recT(opp)}. `+
+       `For the ${team.nm}, the result will provide `+
+       `another piece of evidence as management `+
+       `decides how aggressively to pursue changes.`
+
+     );
+
+   }
+
+
+   return {
+
+     day:gday(),
+
+     tag:'INSIDE THE FRANCHISE',
+
+     writer:writers[1],
+
+     title:mode==='win'
+
+       ?`How far can this ${team.city} team really go?`
+
+       :mode==='build'
+
+       ?`What comes next for the ${team.nm}?`
+
+       :`${team.city} is approaching a crossroads`,
+
+     deck:`A closer look at the ${team.nm}, their finances and the decisions facing the front office.`,
+
+     paragraphs,
+
+     games,
+
+     team:k
+
+   };
+
+ }
+
+
+ /* NEWSPAPER LANDING PAGE */
+
+ function ledgerHome(){
+
+   const feature=ledgerFeature();
+
+   const feed=G.market?.feed||[];
+
+   openS(
+
+     'The Ledger',
+
+     `
+
+       <div class="fo-stack">
+
+
+         <div class="fo-split">
+
+           <span class="fo-kicker fo-text-brass">
+             NATIONAL EDITION
+           </span>
+
+           <span class="fo-key">
+
+             ${SE.fmt(gday(),{
+               month:'long',
+               day:'numeric',
+               year:'numeric'
+             })}
+
+           </span>
+
+         </div>
+
+
+         <!-- FRONT PAGE -->
+
+         <button
+           data-a="ledgerRead"
+           data-v="feature"
+           class="fo-relative fo-w-full fo-text-left fo-p-4"
+         >
+
+           <svg
+             class="
+               fo-absolute
+               fo-inset-0
+               fo-w-full
+               fo-h-full
+               fo-pointer-events-none
+             "
+             viewBox="0 0 350 280"
+             preserveAspectRatio="none"
+           >
+
+             <defs>
+
+               <clipPath id="ledgerCut">
+
+                 <rect
+                   width="350"
+                   height="280"
+                   rx="18"
+                 />
+
+               </clipPath>
+
+               <linearGradient
+                 id="ledgerFade"
+                 x2="0"
+                 y2="1"
+               >
+
+                 <stop
+                   stop-color="#020710"
+                   stop-opacity=".30"
+                 />
+
+                 <stop
+                   offset="1"
+                   stop-color="#020710"
+                   stop-opacity=".99"
+                 />
+
+               </linearGradient>
+
+             </defs>
+
+             <g clip-path="url(#ledgerCut)">
+
+               <rect
+                 width="350"
+                 height="280"
+                 fill="${TM[G.you].c1}"
+               />
+
+               <image
+                 href="gls/arena.webp"
+                 width="350"
+                 height="280"
+                 preserveAspectRatio="xMidYMid slice"
+               />
+
+               <rect
+                 width="350"
+                 height="280"
+                 fill="url(#ledgerFade)"
+               />
+
+             </g>
+
+           </svg>
+
+
+           <div class="fo-relative fo-stack fo-text-white">
+
+             <div class="fo-split">
+
+               <span class="fo-kicker fo-text-brass">
+                 COVER STORY
+               </span>
+
+               ${logo(G.you,52)}
+
+             </div>
+
+
+             <h2 class="
+               fo-text-[22px]
+               fo-leading-tight
+               fo-tracking-tight
+             ">
+
+               ${esc(feature.title)}
+
+             </h2>
+
+
+             <p class="fo-text-sm fo-text-white/80">
+
+               ${esc(feature.deck)}
+
+             </p>
+
+
+             <div class="fo-split">
+
+               <span class="fo-text-xs">
+
+                 ${esc(feature.writer.name)}
+
+               </span>
+
+               <b class="fo-text-brass fo-text-sm">
+                 Read story →
+               </b>
+
+             </div>
+
+           </div>
+
+         </button>
+
+
+         <!-- NEWS FEED -->
+
+         ${feed.length?`
+
+           <div class="fo-split fo-mt-3">
+
+             <b class="fo-text-lg">
+               Latest coverage
+             </b>
+
+             <span class="fo-key">
+               ${feed.length} stories
+             </span>
+
+           </div>
+
+         `:''}
+
+
+         ${feed.map((e,i)=>`
+
+           <button
+             class="fo-row"
+             data-a="ledgerRead"
+             data-v="${i}"
+           >
+
+             <div class="fo-sub">
+
+               <span class="fo-kicker ${
+                 e.tag==='Confirmed'
+                   ?'fo-text-mint'
+                   :'fo-text-brass'
+               }">
+
+                 ${esc(e.tag)}
+                 ·
+                 ${dateShort(e.day)}
+
+               </span>
+
+               <b class="fo-block fo-text-sm fo-mt-1">
+
+                 ${esc(e.title)}
+
+               </b>
+
+               <span class="fo-key">
+
+                 ${esc(e.body||'')}
+
+               </span>
+
+             </div>
+
+             <span class="fo-text-brass">
+               ›
+             </span>
+
+           </button>
+
+         `).join('')}
+
+       </div>
+
+     `,
+
+     navBtn('close','','Back to Media'),
+
+     1
+
+   );
+
+ }
+
+
+ /* FULL ARTICLE READER */
+
+ A.ledgerRead=function(id){
+
+   const feature=id==='feature';
+
+   const story=feature
+     ?ledgerFeature()
+     :G.market?.feed?.[+id];
+
+   if(!story)return;
+
+   const author=story.writer||(
+
+     story.tag==='Final'
+
+       ?writers[2]
+
+       :writers[0]
+
+   );
+
+   const paragraphs=story.paragraphs||[
+
+     story.body,
+
+     story.take
+
+   ].filter(Boolean);
+
+
+   const words=paragraphs
+     .join(' ')
+     .split(/\s+/)
+     .length;
+
+   const minutes=Math.max(
+     1,
+     Math.ceil(words/220)
+   );
+
+
+   openS(
+
+     'The Ledger',
+
+     `
+
+       <article class="fo-stack">
+
+
+         <span class="fo-kicker fo-text-brass">
+
+           ${esc(story.tag)}
+
+         </span>
+
+
+         <h2 class="
+           fo-text-[22px]
+           fo-leading-tight
+           fo-tracking-tight
+         ">
+
+           ${esc(story.title)}
+
+         </h2>
+
+
+         ${story.deck?`
+
+           <p class="fo-caption">
+
+             ${esc(story.deck)}
+
+           </p>
+
+         `:''}
+
+
+         <div class="fo-row">
+
+           <div class="fo-sub">
+
+             <b>${esc(author.name)}</b>
+
+             <span class="fo-key">
+               ${esc(author.role)}
+             </span>
+
+           </div>
+
+           <div class="fo-text-right">
+
+             <span class="fo-key">
+               ${dateShort(story.day)}
+             </span>
+
+             <span class="fo-key">
+               ${minutes} min read
+             </span>
+
+           </div>
+
+         </div>
+
+
+         ${paragraphs.map((p,i)=>`
+
+           ${feature&&i===2?`
+
+             <h3 class="fo-text-lg fo-mt-3">
+               The core
+             </h3>
+
+           `:''}
+
+
+           ${feature&&i===4?`
+
+             <h3 class="fo-text-lg fo-mt-3">
+               The financial picture
+             </h3>
+
+           `:''}
+
+
+           ${feature&&i===6?`
+
+             <h3 class="fo-text-lg fo-mt-3">
+               What to watch
+             </h3>
+
+           `:''}
+
+
+           <p class="fo-text-sm">
+
+             ${esc(p)}
+
+           </p>
+
+
+           ${feature&&i===1&&story.games?.length?`
+
+             <section class="fo-panel">
+
+               <span class="fo-kicker fo-text-brass">
+                 Recent results
+               </span>
+
+               ${story.games.map(g=>`
+
+                 <div class="fo-row">
+
+                   ${logo(g.o,28)}
+
+                   <span class="fo-sub">
+
+                     <b class="fo-text-sm">
+                       ${g.h?'vs':'at'}
+                       ${TM[g.o].nm}
+                     </b>
+
+                     <span class="fo-key">
+                       ${dateShort(g.d)}
+                     </span>
+
+                   </span>
+
+                   <b class="${g.w?'good':'bad'}">
+
+                     ${g.w?'W':'L'}
+                     ${g.f}–${g.a}
+
+                   </b>
+
+                 </div>
+
+               `).join('')}
+
+             </section>
+
+           `:''}
+
+         `).join('')}
+
+       </article>
+
+     `,
+
+     navBtn(
+       'sportsDesk',
+       'paper',
+       '← The Ledger'
+     ),
+
+     1
+
+   );
+
+ };
+
+
+ /* CONNECT NEWSPAPER */
+
+ A.sportsDesk=function(v='paper'){
+
+   if(v==='paper'){
+
+     return ledgerHome();
+
+   }
+
+   return previousDesk(v);
+
+ };
+
+})();
+/* ==========================================
+   GLS STUDIO
+   ORIGINAL PROGRAMMING
+========================================== */
+
+;(()=>{
+
+ const desk=A.sportsDesk;
+
+ let shows=[];
+ let show=0;
+ let beat=0;
+
+
+ /* ==========================================
+    PROGRAMMING ENGINE
+ ========================================== */
+
+ function lineup(){
+
+   const k=G.you;
+
+   const name=TM[k].nm;
+
+   const pay=E.payroll(G,k);
+
+   const roster=E.roster(G,k)
+     .slice()
+     .sort((a,b)=>b.o-a.o);
+
+   const pos=POS[E.topNeeds(G,k)[0]];
+
+   const options=roster.filter(
+     p=>POS[p.pos]===pos
+   );
+
+   const games=G.cal
+     ?SE.lastOf(G,k,5)
+     :[];
+
+   const game=games[0];
+
+   const wins=games.filter(z=>z.w).length;
+
+   const gap=pay-CAP.a1;
+
+   const list=[];
+
+
+   /* ========================================
+      AFTER THE HORN
+   ======================================== */
+
+   if(game){
+
+     const opp=TM[game.o].nm;
+
+     const margin=Math.abs(
+       game.f-game.a
+     );
+
+     const close=games.filter(
+       z=>Math.abs(z.f-z.a)<=5
+     );
+
+
+     list.push([
+
+       'After the Horn',
+
+       name+' '+game.f+
+       ' / '+opp+' '+game.a,
+
+       game.d,
+
+       game.o,
+
+       [
+
+         [
+
+           'Cam Reed',
+
+           `${name} ${game.w?'win':'lose'} by `+
+           `${margin} ${game.h?'at home':'on the road'}. `+
+           `Darius, you're sitting in that coaching `+
+           `meeting tomorrow morning. What's the `+
+           `first thing you're asking to see?`
+
+         ],
+
+         [
+
+           'Darius Knox',
+
+           margin<=5
+
+             ?`The final six possessions. Run them without the scoreboard. I want to see who got the basketball when the first action broke down. Everybody looks organized until somebody switches the screen and takes away your first option.`
+
+             :`Every possession after a missed shot. Did we get back and match up, or did we spend the next ten seconds chasing the wrong guy? That's where I'm starting.`
+
+         ],
+
+         [
+
+           'Julian Price',
+
+           `Let me widen the frame here. Over `+
+           `their last ${games.length} games, `+
+           `they've gone ${wins}–${games.length-wins}. `+
+           `${close.length} finished within five points. `+
+           `That gives us some context before we `+
+           `start making sweeping statements.`
+
+         ],
+
+         [
+
+           'Cam Reed',
+
+           `So how much weight are you putting `+
+           `on this particular ${opp} game? `+
+           `Because the conversation tomorrow `+
+           `is going to be about whether this `+
+           `front office needs to make a move.`
+
+         ],
+
+         [
+
+           'Julian Price',
+
+           games.length<3
+
+             ?`Very little yet. We need more games before we can call this a pattern.`
+
+             :close.length>=3
+
+             ?`A lot of these outcomes could swing on one possession. I'd chart the quality of the last shot before making a roster decision.`
+
+             :`I'd compare the first half with the last two games. When does the separation start? That's the question that matters.`
+
+         ],
+
+         [
+
+           'Darius Knox',
+
+           `Start with the ${pos} minutes. `+
+
+           (
+
+             options[0]
+
+               ?`When ${options[0].n} sits, who gets the same assignment?`
+
+               :`Who's covering that spot?`
+
+           )+
+
+           ` That's the tape I'd bring to the meeting.`
+
+         ],
+
+         [
+
+           'Cam Reed',
+
+           `The ${name} now sit at ${recT(k)}. `+
+           `We'll keep an eye on whether the `+
+           `organization chooses to address that `+
+           `rotation or gives this group more time.`
+
+         ]
+
+       ]
+
+     ]);
+
+   }
+
+
+   /* ========================================
+      THE DEAL ROOM
+   ======================================== */
+
+   list.push([
+
+     'The Deal Room',
+
+     name+' · '+m1(pay)+' payroll',
+
+     gday(),
+
+     null,
+
+     [
+
+       [
+
+         'Cam Reed',
+
+         `You have one phone call to make `+
+         `for the ${name}. Are you looking `+
+         `for talent or trying to move money?`
+
+       ],
+
+       [
+
+         'Nia Vale',
+
+         `Look at the first apron. They're `+
+         `${m1(Math.abs(gap))} `+
+
+         (
+
+           gap>0
+
+             ?`above it. If they stay over, taking back additional salary becomes a problem.`
+
+             :`below it. That figure alone doesn't tell you how much salary they can absorb.`
+
+         )
+
+       ],
+
+       [
+
+         'Darius Knox',
+
+         `I'm asking about a ${pos}. `+
+
+         (
+
+           options.length
+
+             ?`You've got ${options.map(p=>p.n).join(', ')} listed there. `
+
+             :`There's nobody listed there. `
+
+         )+
+
+         `What happens when the matchup changes `+
+         `in a playoff series?`
+
+       ],
+
+       [
+
+         'Nia Vale',
+
+         roster.length
+
+           ?`Here's the cost of that phone call. ${roster[0].n} alone accounts for ${m1(roster[0].s)} in salary. Start naming the contracts you'd actually send back.`
+
+           :`First we need to fill the rotation.`
+
+       ],
+
+       [
+
+         'Cam Reed',
+
+         `Let me throw something out there. `+
+         `What if another organization takes `+
+         `one of those contracts and receives `+
+         `draft compensation for its trouble?`
+
+       ],
+
+       [
+
+         'Nia Vale',
+
+         `Possibly. You have to check the `+
+         `third team's room, the draft pick `+
+         `restrictions and the outgoing money `+
+         `on all three sides. If the price is `+
+         `a first-round pick, I want to know `+
+         `who else we could acquire with that pick.`
+
+       ],
+
+       [
+
+         'Darius Knox',
+
+         `And show me the closing five after `+
+         `the deal. If the new guy can't finish `+
+         `games, I'm keeping the pick.`
+
+       ],
+
+       [
+
+         'Cam Reed',
+
+         `That's the decision facing `+
+         `${TM[k].city}. Every team wants `+
+         `to improve. The question is how much `+
+         `of its future this organization is `+
+         `prepared to spend.`
+
+       ]
+
+     ]
+
+   ]);
+
+
+   /* ========================================
+      INSIDE THE WIRE
+   ======================================== */
+
+   const reports=(G.market?.feed||[])
+
+     .filter(e=>
+
+       [
+
+         'Rumor',
+         'Confirmed',
+         'On record'
+
+       ].includes(e.tag)
+
+     )
+
+     .slice(0,6);
+
+
+   for(const a of reports){
+
+     const done=a.tag==='Confirmed';
+
+
+     list.push([
+
+       'Inside the Wire',
+
+       a.title,
+
+       a.day,
+
+       null,
+
+       [
+
+         [
+
+           'Marcus Bell',
+
+           a.body
+
+         ],
+
+         [
+
+           'Cam Reed',
+
+           done
+
+             ?`What's the first thing you look at when you evaluate this return?`
+
+             :`Marcus, before everybody starts running with this, what can you actually confirm right now?`
+
+         ],
+
+         [
+
+           'Marcus Bell',
+
+           done
+
+             ?`Start with the assets that changed hands. Separate the players who can help this week from the value that depends on a future draft pick.`
+
+             :a.tag==='Rumor'
+
+             ?`Only the reported interest. I don't have an agreement, a deadline or a confirmed asking price. Those are three very different things.`
+
+             :`The front office said it would listen. That leaves plenty of room to walk away from negotiations.`
+
+         ],
+
+         [
+
+           'Nia Vale',
+
+           a.take||
+
+           `I want to see the salary breakdown `+
+           `before I decide how realistic this is.`
+
+         ],
+
+         [
+
+           'Cam Reed',
+
+           `Here's one reaction from the fan feed. `+
+           `"${a.fan||'What does this mean for the roster?'}"`
+
+         ],
+
+         [
+
+           'Darius Knox',
+
+           done
+
+             ?`Give me ten games. I want to see whose minutes disappear and who gets the basketball late.`
+
+             :`Call the player before he hears about it here. Tomorrow you might need him to win a basketball game for you.`
+
+         ],
+
+         [
+
+           'Marcus Bell',
+
+           done
+
+             ?`The paperwork is one part of it. What happens with the rest of this roster is the next story.`
+
+             :`We'll continue monitoring the situation. If the conversations become more serious, we'll have an update.`
+
+         ]
+
+       ]
+
+     ]);
+
+   }
+
+
+   return list;
+
+ }
+
+
+ /* ==========================================
+    STUDIO BROADCAST SCREEN
+ ========================================== */
+
+ function air(){
+
+   const [
+
+     title,
+     headline,
+     date,
+     opp,
+     lines
+
+   ]=shows[show];
+
+
+   const [speaker,line]=lines[beat];
+
+
+   const roles={
+
+     'Cam Reed':'Host',
+
+     'Darius Knox':'Former player',
+
+     'Nia Vale':'Cap analyst',
+
+     'Julian Price':'Basketball analyst',
+
+     'Marcus Bell':'Senior insider'
+
+   };
+
+
+   openS(
+
+     'Studio',
+
+     `
+
+       <div class="fo-stack">
+
+
+         <!-- BROADCAST GRAPHIC -->
+
+         <div class="fo-relative fo-p-4">
+
+           <svg
+             class="
+               fo-absolute
+               fo-inset-0
+               fo-w-full
+               fo-h-full
+               fo-pointer-events-none
+             "
+             viewBox="0 0 340 180"
+             preserveAspectRatio="none"
+           >
+
+             <defs>
+
+               <clipPath id="tvFrame">
+
+                 <rect
+                   width="340"
+                   height="180"
+                   rx="16"
+                 />
+
+               </clipPath>
+
+               <linearGradient
+                 id="tvShade"
+                 x2="0"
+                 y2="1"
+               >
+
+                 <stop
+                   stop-color="#071225"
+                   stop-opacity=".45"
+                 />
+
+                 <stop
+                   offset="1"
+                   stop-color="#040914"
+                 />
+
+               </linearGradient>
+
+             </defs>
+
+
+             <g clip-path="url(#tvFrame)">
+
+               <rect
+                 width="340"
+                 height="180"
+                 fill="#102941"
+               />
+
+               <image
+                 href="gls/arena.webp"
+                 width="340"
+                 height="180"
+                 preserveAspectRatio="xMidYMid slice"
+               />
+
+               <rect
+                 width="340"
+                 height="180"
+                 fill="url(#tvShade)"
+               />
+
+               <path
+                 d="M215 180L300 0H340V180Z"
+                 fill="${TM[G.you].c1}"
+                 opacity=".35"
+               />
+
+               <path
+                 d="M0 175H180L175 180H0Z"
+                 fill="#ffda8b"
+               />
+
+             </g>
+
+           </svg>
+
+
+           <div class="fo-relative fo-stack fo-text-white">
+
+             <div class="fo-split">
+
+               <b class="fo-kicker fo-text-brass">
+
+                 GLS / ${esc(title)}
+
+               </b>
+
+               <small>
+
+                 ${dateShort(date)}
+
+               </small>
+
+             </div>
+
+
+             <div class="fo-flex fo-gap-2">
+
+               ${logo(G.you,48)}
+
+               ${opp?logo(opp,48):''}
+
+             </div>
+
+
+             <b class="
+               fo-text-xl
+               fo-leading-tight
+             ">
+
+               ${esc(headline)}
+
+             </b>
+
+           </div>
+
+         </div>
+
+
+         <!-- CURRENT SPEAKER -->
+
+         <div class="fo-panel fo-stack">
+
+           <div class="fo-split">
+
+             <div>
+
+               <b class="fo-text-mint">
+
+                 ${esc(speaker)}
+
+               </b>
+
+               <span class="fo-key">
+
+                 ${roles[speaker]||'Analyst'}
+
+               </span>
+
+             </div>
+
+             <span class="fo-key">
+
+               ${beat+1} / ${lines.length}
+
+             </span>
+
+           </div>
+
+
+           <!-- SEGMENT PROGRESS -->
+
+           <svg
+             viewBox="0 0 300 4"
+             class="fo-w-full"
+             aria-hidden="true"
+           >
+
+             <rect
+               width="300"
+               height="4"
+               rx="2"
+               fill="#ffffff"
+               opacity=".10"
+             />
+
+             <rect
+               width="${300*(beat+1)/lines.length}"
+               height="4"
+               rx="2"
+               fill="#71e9c4"
+             />
+
+           </svg>
+
+
+           <p aria-live="polite">
+
+             ${esc(line)}
+
+           </p>
+
+
+           <!-- PLAYBACK NAVIGATION -->
+
+           <div class="
+             fo-grid
+             fo-grid-cols-2
+             fo-gap-2
+           ">
+
+             ${navBtn(
+
+               'tvStep',
+               -1,
+               'Previous',
+               false,
+               !beat
+
+             )}
+
+             ${navBtn(
+
+               'tvStep',
+               1,
+
+               beat===lines.length-1
+                 ?'Replay'
+                 :'Next speaker',
+
+               true
+
+             )}
+
+           </div>
+
+
+           <!-- COMPLETE DISCUSSION -->
+
+           <details>
+
+             <summary class="
+               fo-text-brass
+               fo-text-sm
+               fo-cursor-pointer
+             ">
+
+               Full transcript
+
+             </summary>
+
+             ${lines.map(([n,t])=>`
+
+               <div class="fo-mt-3 fo-text-sm">
+
+                 <b class="fo-text-mint">
+
+                   ${esc(n)}
+
+                 </b>
+
+                 <p class="fo-mt-1">
+
+                   ${esc(t)}
+
+                 </p>
+
+               </div>
+
+             `).join('')}
+
+           </details>
+
+         </div>
+
+
+         <!-- OTHER PROGRAMS -->
+
+         <div>
+
+           <span class="fo-kicker fo-text-brass">
+
+             More segments
+
+           </span>
+
+
+           ${shows.map(([n,h,d],i)=>
+
+             i===show?'':`
+
+               <button
+                 class="fo-row"
+                 data-a="tvShow"
+                 data-v="${i}"
+               >
+
+                 <span class="fo-sub">
+
+                   <b>${esc(n)}</b>
+
+                   <span class="fo-key">
+
+                     ${esc(h)}
+                     ·
+                     ${dateShort(d)}
+
+                   </span>
+
+                 </span>
+
+                 <span class="fo-text-brass">
+                   ›
+                 </span>
+
+               </button>
+
+             `
+
+           ).join('')||`
+
+             <p class="fo-caption">
+
+               New segments follow games
+               and trade reports.
+
+             </p>
+
+           `}
+
+         </div>
+
+       </div>
+
+     `,
+
+     navBtn(
+       'close',
+       '',
+       'Back to Media'
+     ),
+
+     1
+
+   );
+
+ }
+
+
+ /* ==========================================
+    INTERACTIONS
+ ========================================== */
+
+ A.tvStep=v=>{
+
+   beat=Math.max(
+
+     0,
+
+     beat+Number(v)
+
+   )%shows[show][4].length;
+
+   air();
+
+ };
+
+
+ A.tvShow=v=>{
+
+   show=Number(v);
+
+   beat=0;
+
+   air();
+
+ };
+
+
+ A.sportsDesk=v=>{
+
+   if(v!=='tv')return desk(v);
+
+   shows=lineup();
+
+   A.tvShow(0);
+
+ };
+
+})();
+
+/* END GLS STUDIO */
+/* ==========================================
+   GLS PULSE
+   SOCIAL MEDIA ENGINE
+========================================== */
+
+;(()=>{
+
+ const desk=A.sportsDesk;
+
+ let posts=[];
+ let tab='all';
+ let scroll=0;
+
+
+ /* CONSISTENT ENGAGEMENT NUMBERS */
+
+ const hash=s=>[...s].reduce(
+
+   (n,c)=>
+     (Math.imul(n,31)+c.charCodeAt(0))>>>0,
+
+   17
+
+ );
+
+
+ const fmt=n=>
+
+   n>=1000000
+
+     ?(n/1000000).toFixed(1)+'M'
+
+     :n>=1000
+
+     ?(n/1000).toFixed(1)+'K'
+
+     :String(n);
+
+
+ const state=()=>G.pulseV1??={};
+
+
+ /* ==========================================
+    BUILD SOCIAL FEED
+ ========================================== */
+
+ function build(){
+
+   const k=G.you;
+
+   const t=TM[k];
+
+   const games=G.cal
+     ?SE.lastOf(G,k,5)
+     :[];
+
+   const feed=[
+     ...(G.market?.feed||[])
+   ];
+
+
+   /* RECENT GAME REACTIONS */
+
+   for(const g of games){
+
+     if(feed.some(e=>
+
+       e.day===g.d&&
+       e.tag==='Final'
+
+     ))continue;
+
+
+     const margin=Math.abs(g.f-g.a);
+
+
+     feed.push({
+
+       day:g.d,
+
+       tag:'Final',
+
+       title:k+' '+g.f+' · '+g.o+' '+g.a,
+
+       body:t.nm+
+
+         (g.w?' win':' lose')+
+
+         (g.h?' at home against ':' on the road against ')+
+
+         TM[g.o].nm+'.',
+
+
+       fan:margin<=3
+
+         ?g.w
+
+           ?'My heart cannot take another finish like that.'
+
+           :'One possession. I need to see that last play again.'
+
+         :g.w
+
+           ?'Now give us another one.'
+
+           :'Who gets the minutes next game?',
+
+
+       take:margin<=3
+
+         ?'I’m pulling the last two minutes of this one.'
+
+         :'The final margin was '+margin+
+          '. Which lineup changed the game?',
+
+
+       heat:margin<=3?2:0
+
+     });
+
+   }
+
+
+   /* OPENING CAREER DISCUSSION */
+
+   if(!feed.length){
+
+     feed.push({
+
+       day:gday(),
+
+       tag:'Discussion',
+
+       title:t.nm+' · '+recT(k),
+
+       body:'Where would you spend the next first-round pick?',
+
+       take:'Depth at '+
+         POS[E.topNeeds(G,k)[0]]+
+         ' is where I’d start.',
+
+       fan:'I’d keep the pick until we see what the market looks like.',
+
+       heat:1
+
+     });
+
+   }
+
+
+   /* ========================================
+      CREATE POSTS
+   ======================================== */
+
+   posts=feed
+
+     .sort((a,b)=>
+       b.day.localeCompare(a.day)
+     )
+
+     .slice(0,24)
+
+     .map(e=>{
+
+       const id=hash(
+
+         k+e.day+e.tag+e.title
+
+       ).toString(36);
+
+
+       const n=hash(id);
+
+       const rumor=e.tag==='Rumor';
+
+       const deal=e.tag==='Confirmed';
+
+       const final=e.tag==='Final';
+
+
+       const author=
+
+         rumor||deal||e.tag==='On record'
+
+           ?'Marcus Bell'
+
+           :final
+
+           ?'Julian Price'
+
+           :'Cam Reed';
+
+
+       const handle={
+
+         'Marcus Bell':'@MarcusBellReports',
+
+         'Julian Price':'@PriceFilmRoom',
+
+         'Cam Reed':'@CamReedLive'
+
+       }[author];
+
+
+       const heat=1+Math.min(
+
+         4,
+
+         Math.max(
+           0,
+           Number(e.heat)||0
+         )
+
+       );
+
+
+       const base=(120+n%1850)*heat*heat;
+
+
+       const reactions=[
+
+         [
+
+           '@Section112',
+
+           e.fan
+
+         ],
+
+         [
+
+           final?'@FilmFirst':'@NiaVale',
+
+           e.take
+
+         ],
+
+         [
+
+           '@'+k+'Local',
+
+           rumor
+
+             ?'Did anyone actually make an offer, or did somebody just ask for a price?'
+
+             :deal
+
+             ?'Show me the rotation after this. Who loses minutes?'
+
+             :final
+
+             ?'Send the full game tape. A box score only gets you so far.'
+
+             :'I want to hear the case for keeping the pick.'
+
+         ],
+
+         [
+
+           '@LeagueAfterDark',
+
+           rumor
+
+             ?'Somebody already has the jersey edits ready. This league never sleeps.'
+
+             :deal
+
+             ?'Somewhere there is a general manager looking at this return wondering why he didn’t make the call.'
+
+             :final
+
+             ?'The postgame discussion is going to be interesting tonight.'
+
+             :'Everybody loves draft picks until it’s time to actually use one.'
+
+         ],
+
+         [
+
+           '@CapSheetCarl',
+
+           deal
+
+             ?'First thing I’m checking is the money going in both directions.'
+
+             :rumor
+
+             ?'Before posting your trade ideas, check the salary matching.'
+
+             :'I’m interested in what this means for the rotation next season.'
+
+         ]
+
+       ].filter(a=>a[1]);
+
+
+       return {
+
+         ...e,
+
+         id,
+
+         author,
+
+         handle,
+
+         base,
+
+         replies:reactions,
+
+         views:base*(8+n%19),
+
+         reposts:Math.floor(
+           base*(.08+(n%14)/100)
+         )
+
+       };
+
+     });
+
+ }
+
+
+ /* ==========================================
+    POST DESIGN
+ ========================================== */
+
+ function card(p,i){
+
+   const liked=state()[p.id]?.liked;
+
+   const myReply=state()[p.id]?.text;
+
+   const viral=p.base>=12000;
+
+
+   return `
+
+     <article class="fo-panel fo-stack">
+
+
+       <!-- ACCOUNT -->
+
+       <div class="fo-split">
+
+         ${logo(G.you,38)}
+
+         <div class="fo-sub">
+
+           <div class="fo-flex fo-items-center fo-gap-2">
+
+             <b class="fo-text-sm">
+
+               ${esc(p.author)}
+
+             </b>
+
+             <svg
+               width="15"
+               height="15"
+               viewBox="0 0 24 24"
+               fill="#54d9ff"
+             >
+
+               <circle
+                 cx="12"
+                 cy="12"
+                 r="10"
+               />
+
+               <path
+                 d="M7 12l3 3 7-7"
+                 fill="none"
+                 stroke="#061522"
+                 stroke-width="2.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+               />
+
+             </svg>
+
+           </div>
+
+
+           <span class="fo-key">
+
+             ${esc(p.handle)}
+
+           </span>
+
+         </div>
+
+
+         <div class="fo-text-right">
+
+           <span class="fo-key">
+
+             ${dateShort(p.day)}
+
+           </span>
+
+           ${viral?`
+
+             <span class="fo-kicker fo-text-brass">
+               VIRAL
+             </span>
+
+           `:''}
+
+         </div>
+
+       </div>
+
+
+       <!-- POST CONTENT -->
+
+       <button
+         class="fo-text-left fo-stack fo-w-full"
+         data-a="pulseOpen"
+         data-v="${i}"
+       >
+
+         <span class="fo-kicker ${
+           p.tag==='Confirmed'
+             ?'fo-text-mint'
+             :'fo-text-brass'
+         }">
+
+           ${esc(p.tag)}
+
+         </span>
+
+
+         <b class="fo-text-lg fo-leading-tight">
+
+           ${esc(p.title)}
+
+         </b>
+
+
+         <span class="fo-text-sm">
+
+           ${esc(p.body)}
+
+         </span>
+
+       </button>
+
+
+       <!-- FAN REACTION PREVIEW -->
+
+       ${p.replies.length?`
+
+         <button
+           class="
+             fo-rounded-xl
+             fo-bg-well
+             fo-p-3
+             fo-text-left
+           "
+           data-a="pulseOpen"
+           data-v="${i}"
+         >
+
+           <b class="fo-text-mint fo-text-xs">
+
+             ${esc(p.replies[0][0])}
+
+           </b>
+
+           <p class="fo-caption fo-mt-1">
+
+             ${esc(p.replies[0][1])}
+
+           </p>
+
+         </button>
+
+       `:''}
+
+
+       <!-- YOUR RESPONSE -->
+
+       ${myReply?`
+
+         <div class="fo-rounded-xl fo-bg-well fo-p-3">
+
+           <b class="fo-text-brass fo-text-xs">
+
+             ${G.you} · Your response
+
+           </b>
+
+           <p class="fo-text-sm fo-mt-1">
+
+             ${esc(myReply)}
+
+           </p>
+
+         </div>
+
+       `:''}
+
+
+       <!-- ENGAGEMENT -->
+
+       <div class="fo-split">
+
+
+         <button
+           class="fo-flex fo-items-center fo-gap-2"
+           data-a="pulseLike"
+           data-v="${i}"
+           aria-pressed="${!!liked}"
+           aria-label="Like post"
+         >
+
+           <svg
+             width="19"
+             height="19"
+             viewBox="0 0 24 24"
+             fill="${liked?'#fb7185':'none'}"
+             stroke="${liked?'#fb7185':'currentColor'}"
+             stroke-width="1.7"
+           >
+
+             <path d="
+               M20.8 4.6
+               a5.5 5.5 0 0 0-7.8 0
+               L12 5.7
+               l-1.1-1.1
+               a5.5 5.5 0 0 0-7.8 7.8
+               L12 21
+               l8.8-8.6
+               a5.5 5.5 0 0 0 0-7.8Z
+             "/>
+
+           </svg>
+
+           <span class="fo-text-xs">
+
+             ${fmt(p.base+(liked?1:0))}
+
+           </span>
+
+         </button>
+
+
+         <button
+           class="fo-flex fo-items-center fo-gap-2"
+           data-a="pulseOpen"
+           data-v="${i}"
+         >
+
+           <svg
+             width="18"
+             height="18"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.7"
+           >
+
+             <path d="
+               M21 11.5
+               a8.5 8.5 0 0 1-8.5 8.5
+               H5l-3 2 1.5-6
+               A9 9 0 1 1 21 11.5Z
+             "/>
+
+           </svg>
+
+           <span class="fo-text-xs">
+
+             ${p.replies.length+(myReply?1:0)}
+
+           </span>
+
+         </button>
+
+
+         <span class="fo-key">
+
+           ${fmt(p.reposts)} reposts
+
+         </span>
+
+
+         <span class="fo-key">
+
+           ${fmt(p.views)} views
+
+         </span>
+
+       </div>
+
+     </article>
+
+   `;
+
+ }
+
+
+ /* ==========================================
+    MAIN SOCIAL SCREEN
+ ========================================== */
+
+ function render(y=0){
+
+   let list=posts.map((p,i)=>({p,i}));
+
+
+   if(tab==='hot'){
+
+     list.sort(
+       (a,b)=>b.p.base-a.p.base
+     );
+
+   }
+
+
+   if(tab==='mine'){
+
+     list=list.filter(({p})=>
+
+       state()[p.id]?.liked||
+
+       state()[p.id]?.text
+
+     );
+
+   }
+
+
+   openS(
+
+     'Pulse',
+
+     `
+
+       <div class="fo-stack">
+
+
+         <div class="fo-split">
+
+           <b class="fo-kicker fo-text-mint">
+
+             ${G.you} / FAN WIRE
+
+           </b>
+
+           <span class="fo-key">
+
+             ${dateShort(gday())}
+
+           </span>
+
+         </div>
+
+
+         ${segs(
+
+           'pulseTab',
+
+           [
+
+             ['all','Latest'],
+
+             ['hot','Trending'],
+
+             ['mine','My activity']
+
+           ],
+
+           tab
+
+         )}
+
+
+         ${list.map(({p,i})=>
+
+           card(p,i)
+
+         ).join('')||`
+
+           <div class="fo-panel">
+
+             <p class="fo-caption">
+
+               Like a post or reply to
+               see it here.
+
+             </p>
+
+           </div>
+
+         `}
+
+
+         <span class="fo-key fo-text-center">
+
+           Simulated accounts and engagement
+
+         </span>
+
+       </div>
+
+     `,
+
+     navBtn(
+       'close',
+       '',
+       'Back to Media'
+     ),
+
+     1
+
+   );
+
+
+   $('#sheet .bd').scrollTop=y;
+
+ }
+
+
+ /* ==========================================
+    FEED FILTERS
+ ========================================== */
+
+ A.pulseTab=v=>{
+
+   tab=v;
+
+   render();
+
+ };
+
+
+ /* ==========================================
+    LIKE SYSTEM
+ ========================================== */
+
+ A.pulseLike=v=>{
+
+   const p=posts[+v];
+
+   const s=state()[p.id]??={};
+
+   s.liked=!s.liked;
+
+   sfx.tap();
+
+   save();
+
+   render(
+     $('#sheet .bd').scrollTop
+   );
+
+ };
+
+
+ /* ==========================================
+    REPLIES
+ ========================================== */
+
+ A.pulseOpen=v=>{
+
+   scroll=$('#sheet .bd').scrollTop;
+
+   const p=posts[+v];
+
+   const text=state()[p.id]?.text||'';
+
+
+   openS(
+
+     'Replies',
+
+     `
+
+       <div class="fo-stack">
+
+
+         <b class="fo-text-mint">
+
+           ${esc(p.author)}
+
+         </b>
+
+         <b class="fo-text-lg">
+
+           ${esc(p.title)}
+
+         </b>
+
+         <p class="fo-caption">
+
+           ${esc(p.body)}
+
+         </p>
+
+
+         ${p.replies.map(([n,t])=>`
+
+           <div class="fo-panel">
+
+             <b class="fo-text-mint fo-text-sm">
+
+               ${esc(n)}
+
+             </b>
+
+             <p class="fo-mt-2 fo-text-sm">
+
+               ${esc(t)}
+
+             </p>
+
+           </div>
+
+         `).join('')}
+
+
+         <label class="fo-stack">
+
+           <b class="fo-text-brass">
+
+             ${G.you} · Your response
+
+           </b>
+
+           <textarea
+             id="gmReply"
+             class="
+               fo-w-full
+               fo-rounded-xl
+               fo-bg-well
+               fo-p-3
+             "
+             rows="3"
+             maxlength="220"
+             placeholder="Write your response..."
+           >${esc(text)}</textarea>
+
+         </label>
+
+
+         <span class="fo-key">
+
+           Only visible in your career.
+
+         </span>
+
+       </div>
+
+     `,
+
+
+     navBtn(
+       'pulseBack',
+       '',
+       'Back'
+     )
+
+     +
+
+     navBtn(
+       'pulsePost',
+       v,
+       text?'Update':'Reply',
+       true
+     ),
+
+     1
+
+   );
+
+ };
+
+
+ /* RETURN TO PREVIOUS SCROLL POSITION */
+
+ A.pulseBack=()=>{
+
+   render(scroll);
+
+ };
+
+
+ /* SAVE YOUR RESPONSE */
+
+ A.pulsePost=v=>{
+
+   const s=state()[posts[+v].id]??={};
+
+   s.text=$('#gmReply')
+     .value
+     .trim()
+     .slice(0,220);
+
+   save();
+
+   render(scroll);
+
+ };
+
+
+ /* ==========================================
+    CONNECT PULSE TO MEDIA
+ ========================================== */
+
+ A.sportsDesk=v=>{
+
+   if(v!=='fan'){
+
+     return desk(v);
+
+   }
+
+   if(RM){
+
+     return toast(
+       'Pulse is available in solo careers.'
+     );
+
+   }
+
+   tab='all';
+
+   build();
+
+   render();
+
+ };
+
+})();
+
+/* END GLS PULSE */
+
+
+
+
 let sky0=sky;
 (async()=>{size();if(!calm)requestAnimationFrame(sky0);tint(U.pick);U.conf=TM[U.pick].cf;app.innerHTML=`<div class="fo-space"><img class="fo-hero" src="gls/office.webp" alt="GLS The Front Office"><div class="fo-text-center fo-kicker fo-text-brass">Opening your office</div></div>`;
  const q=new URLSearchParams(location.search);lobbyRefresh();const readyWorld=getWorld(()=>{});await Promise.race([C.ready,new Promise(r=>setTimeout(r,650))]);SE.sch={g:seed.nba,ok:1,old:1};
