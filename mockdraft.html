@@ -11910,7 +11910,595 @@ function doorS(){openS('Heading out?',`<div class="list"><button class="r tap" d
 const fromN=m=>m.sid?(SCB[m.sid]||{}).n:m.from||'Front office';
 const ava=(s,z)=>s?scoutImage(s,z||46):'';
 function mailS(){const l=G.mail||[];U.ml='';openS('Email',l.length?`<div class="list msgs">${l.map(m=>`<button class="r tap ${m.read?'':'un'}" data-a="mailv" data-v="${m.id}">${m.sid?ava(SCB[m.sid]):''}<span class="t"><b>${esc(fromN(m))}</b><span>${esc(m.sub)}</span></span><span class="e"><span>${m.day===gday()?'Today':SE.fmt(m.day,{month:'short',day:'numeric'})}</span></span></button>`).join('')}</div>`:`<p class="mut" style="padding:4px 0 18px">${staff().length?'Nothing yet. Your scouts write when they have something.':'You don’t have any scouts. Hire one and the reports start coming.'}</p>`,`<button class="btn" data-a="scouts">My scouts</button><button class="btn go" data-a="close">Done</button>`,1)}
+/* ==========================================
+   GLS • SCOUTING INTELLIGENCE
+========================================== */
+
+function scoutBrief(m,s,p,q){
+
+ const lines=m.body.map(String);
+
+ const ranks=lines.find(t=>
+   t.startsWith('The board has him ')
+ );
+
+ const second=lines.find(t=>
+   t.startsWith('The other side of it is ')
+ );
+
+ const rank=t=>
+   Number(t?.match(/I have him (\d+)/)?.[1])||null;
+
+ const board=Number(
+   ranks?.match(/has him (\d+)/)?.[1]
+ );
+
+ const pick=rank(ranks);
+
+ const low=rank(second);
+
+ if(!board||!pick)return false;
+
+ const gap=board-pick;
+
+ const first=s.n.split(' ')[0];
+
+ const color=gap<0
+   ?'#ff949d'
+   :'#77f2c5';
+
+
+ /* EXTRACT GAME PERFORMANCE */
+
+ const tape=lines.join(' ').match(
+   /Pull up the (.+?) game from (.+?)\. (\d+) points, (\d+) rebounds/
+ );
+
+
+ const evidence=lines.slice(1).filter(t=>
+   t!==ranks&&t!==second
+ );
+
+
+ const advice=ranks.split(
+   /I have him \d+\w+\. /
+ )[1];
+
+
+ const caution=second
+
+   ?.replace(
+     'The other side of it is '+q?.n+'. ',
+     ''
+   )
+
+   .replace(
+     / I have him \d+\w+\.$/,
+     ''
+   );
+
+
+ openS(
+
+   'Scout report',
+
+   `
+
+   <article class="fo-stack">
+
+
+     <!-- SCOUT IDENTITY -->
+
+     <div class="fo-split">
+
+       ${ava(s,46)}
+
+       <div class="fo-sub">
+
+         <b class="fo-text-sm">
+           ${esc(s.n)}
+         </b>
+
+         <span class="fo-key">
+           ${esc(m.sub)}
+         </span>
+
+       </div>
+
+       <span class="fo-key">
+         ${dateShort(m.day)}
+       </span>
+
+     </div>
+
+
+     <!-- PROSPECT HEADER -->
+
+     <div class="fo-relative fo-p-4">
+
+       <svg
+         aria-hidden="true"
+         class="
+           fo-absolute
+           fo-inset-0
+           fo-w-full
+           fo-h-full
+           fo-pointer-events-none
+         "
+         viewBox="0 0 340 160"
+         preserveAspectRatio="none"
+       >
+
+         <defs>
+
+           <linearGradient
+             id="scoutGlass"
+             x2="1"
+             y2="1"
+           >
+
+             <stop stop-color="#123c38"/>
+
+             <stop
+               offset="1"
+               stop-color="#101727"
+             />
+
+           </linearGradient>
+
+         </defs>
+
+
+         <rect
+           x="1"
+           y="1"
+           width="338"
+           height="158"
+           rx="17"
+           fill="url(#scoutGlass)"
+           stroke="#86e6c5"
+           stroke-opacity=".32"
+         />
+
+
+         <!-- COURT MARKINGS -->
+
+         <g
+           fill="none"
+           stroke="#8aefcc"
+           opacity=".15"
+         >
+
+           <path d="
+             M339 12H318
+             A68 68 0 0 0 318 148H339
+             M339 55H278V105H339
+             M325 68V92
+           "/>
+
+           <circle
+             cx="278"
+             cy="80"
+             r="25"
+           />
+
+           <circle
+             cx="317"
+             cy="80"
+             r="7"
+           />
+
+         </g>
+
+       </svg>
+
+
+       <div class="fo-relative fo-stack">
+
+
+         <!-- PLAYER IDENTITY -->
+
+         <div>
+
+           <b class="
+             fo-text-[22px]
+             fo-text-white
+           ">
+
+             ${esc(p.n)}
+
+           </b>
+
+           <span class="
+             fo-block
+             fo-text-xs
+             fo-text-white/80
+           ">
+
+             ${esc(p.p)}
+             ·
+             ${esc(p.sc)}
+             ·
+             ${esc(p.a)}
+
+           </span>
+
+         </div>
+
+
+         <!-- RANK COMPARISON -->
+
+         <div class="
+           fo-grid
+           fo-grid-cols-3
+           fo-items-center
+           fo-text-center
+         ">
+
+
+           <div>
+
+             <span class="
+               fo-kicker
+               fo-text-white/80
+             ">
+               Board
+             </span>
+
+             <b class="
+               fo-text-[22px]
+               fo-text-white
+             ">
+               #${board}
+             </b>
+
+           </div>
+
+
+           <svg
+             viewBox="0 0 80 30"
+             class="fo-w-full"
+             aria-hidden="true"
+           >
+
+             <path
+               d="M6 15H72L65 8M72 15L65 22"
+               stroke="${color}"
+               stroke-width="2"
+               stroke-linecap="round"
+               stroke-linejoin="round"
+               fill="none"
+             />
+
+           </svg>
+
+
+           <div>
+
+             <span class="
+               fo-kicker
+               fo-text-white/80
+             ">
+
+               ${esc(first)}
+
+             </span>
+
+             <b class="
+               fo-text-[22px]
+               fo-text-white
+             ">
+
+               #${pick}
+
+             </b>
+
+           </div>
+
+         </div>
+
+
+         <!-- DIFFERENTIAL -->
+
+         <b class="
+           fo-text-center
+           fo-text-sm
+           fo-text-brass
+         ">
+
+           ${gap
+
+             ?Math.abs(gap)+
+              (Math.abs(gap)===1?' spot ':' spots ')+
+              (gap>0?'higher':'lower')
+
+             :'Matches the board'
+
+           }
+
+         </b>
+
+       </div>
+
+     </div>
+
+
+     <!-- FILM EVIDENCE -->
+
+     ${tape?`
+
+       <div class="fo-row">
+
+         <div class="fo-sub">
+
+           <span class="
+             fo-kicker
+             fo-text-brass
+           ">
+
+             Film · ${esc(tape[2])}
+
+           </span>
+
+           <b>
+             vs ${esc(tape[1])}
+           </b>
+
+         </div>
+
+
+         <div class="fo-text-center">
+
+           <b class="
+             fo-block
+             fo-text-[22px]
+             fo-text-mint
+           ">
+
+             ${tape[3]}
+
+           </b>
+
+           <span class="fo-key">
+             PTS
+           </span>
+
+         </div>
+
+
+         <div class="fo-text-center">
+
+           <b class="
+             fo-block
+             fo-text-[22px]
+           ">
+
+             ${tape[4]}
+
+           </b>
+
+           <span class="fo-key">
+             REB
+           </span>
+
+         </div>
+
+       </div>
+
+     `:''}
+
+
+     <!-- SCOUT EVALUATION -->
+
+     <div class="fo-stack fo-text-sm">
+
+       ${(tape
+
+         ?evidence.filter(t=>
+
+           !t.startsWith('Pull up')&&
+           /\d/.test(t)
+
+         )
+
+         :evidence.slice(0,2)
+
+       ).map(t=>`
+
+         <p class="fo-caption">
+
+           ${esc(t)}
+
+         </p>
+
+       `).join('')}
+
+
+       ${advice?`
+
+         <div>
+
+           <span class="
+             fo-kicker
+             fo-text-mint
+             fo-mb-2
+           ">
+
+             Recommendation
+
+           </span>
+
+           <b class="fo-text-sm">
+
+             ${esc(advice)}
+
+           </b>
+
+         </div>
+
+       `:''}
+
+     </div>
+
+
+     <!-- SECONDARY PROSPECT -->
+
+     ${q&&second?`
+
+       <div class="fo-panel">
+
+
+         <button
+           class="fo-row"
+           data-a="pro"
+           data-v="${q.r}"
+         >
+
+           <span class="fo-sub">
+
+             <span class="
+               fo-kicker
+               fo-text-brass
+             ">
+
+               Concern
+
+             </span>
+
+             <b class="fo-text-sm">
+
+               ${esc(q.n)}
+
+             </b>
+
+             <span class="fo-key">
+
+               ${esc(q.p)}
+               ·
+               ${esc(q.sc)}
+
+             </span>
+
+           </span>
+
+
+           <span class="fo-text-right">
+
+             <span class="fo-key">
+
+               ${esc(first)}
+
+             </span>
+
+             <b class="bad fo-text-lg">
+
+               ${low?'#'+low:'--'}
+
+             </b>
+
+           </span>
+
+         </button>
+
+
+         <p class="fo-caption fo-mt-2">
+
+           ${esc(caution)}
+
+         </p>
+
+       </div>
+
+     `:''}
+
+
+     <!-- ORIGINAL EMAIL -->
+
+     <details>
+
+       <summary class="
+         fo-text-brass
+         fo-text-sm
+         fo-cursor-pointer
+       ">
+
+         Read original email
+
+       </summary>
+
+
+       ${lines.map(t=>`
+
+         <p class="
+           fo-mt-3
+           fo-text-sm
+         ">
+
+           ${esc(t)}
+
+         </p>
+
+       `).join('')}
+
+
+       <p class="fo-caption fo-mt-3">
+
+         -- ${esc(s.n)}
+
+       </p>
+
+     </details>
+
+
+   </article>
+
+   `,
+
+
+   navBtn(
+     'mails',
+     '',
+     'All mail'
+   )
+
+   +
+
+   navBtn(
+     'pro',
+     p.r,
+     'View prospect',
+     true
+   ),
+
+   1
+
+ );
+
+ return true;
+
+}
 function mailV(id){const m=(G.mail||[]).find(x=>x.id===id);if(!m)return;m.read=1;save();if(W3)W3.draw('monitor');const s=SCB[m.sid],P=(m.ps||[]).map(i=>E.BY[i]).filter(Boolean),ok=m.tr&&alive(m.tr)&&E.check(G,m.tr).ok;
+if(
+  m.k==='rep'&&
+  s&&
+  Array.isArray(m.body)&&
+  m.say?.up
+){
+
+  const primary=E.BY[m.say.up];
+
+  const secondary=E.BY[m.say.dn];
+
+  if(
+    primary&&
+    scoutBrief(m,s,primary,secondary)
+  ){
+
+    return;
+
+  }
+
+}
  openS('Email',`<article class="eml"><header>${ava(s,50)}<div><b>${esc(s.n)}</b><span>${SE.fmt(m.day,{weekday:'long',month:'long',day:'numeric'})}</span></div></header><h2>${esc(m.sub)}</h2>${m.body.map(p=>`<p>${esc(p)}</p>`).join('')}<p class="sig_">${esc(s.n.split(' ')[0])}</p></article>${P.length?`<div class="list">${P.map(p=>prow(p)).join('')}</div>`:''}${m.tr?ok?`<div class="swap tx"><div><small>You get</small>${m.tr.items.filter(i=>i.to===G.you).map(i=>line(i.id)).join('')}</div><div><small>They get</small>${m.tr.items.filter(i=>i.to!==G.you).map(i=>line(i.id)).join('')}</div></div>`:'<p class="note">That deal isn’t there anymore.</p>':''}`,m.tr&&ok?`<button class="btn" data-a="mails">Not for us</button><button class="btn go" data-a="maild" data-v="${m.id}">Put it on the desk</button>`:`<button class="btn" data-a="mails">All mail</button><button class="btn go" data-a="close">Done</button>`,1)}
 /* ---------- hiring ---------- */
 const MAXS=5,dots=(n,l)=>`<div class="att"><span>${l}</span><i style="--v:${n*10}%"></i><b class="num">${n}</b></div>`;
