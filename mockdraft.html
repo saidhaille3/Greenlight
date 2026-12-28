@@ -8573,91 +8573,186 @@ function after(){if(G.job.fired)return fired();if(U.scr==='game'){$('#top').inne
 /* The owner's voice comes from ElevenLabs through your server, so the key never touches this page.
    No voice set up, signed out or sound off: the call still works, just in text. Never the phone's robot voice. */
 let vox=null,voxOff=false,voxN=0;const lines=new Map(),HUSH='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
-function fetchLine(t){if(mute||voxOff||!G)return Promise.resolve(null);const k=G.you+t;if(!lines.has(k))lines.set(k,C.line(G.you,t).then(b=>URL.createObjectURL(b)).catch(e=>{lines.delete(k);if(e.message==='501')voxOff=true;return null}));return lines.get(k)}
-function hush(){stopVoice();voxN++;$('#call')?.classList.remove('talk');if(vox){vox.onended=null;vox.pause()}}
-function wake(){if(mute||voxOff)return;vox=vox||new Audio();vox.src=HUSH;vox.play().catch(()=>{})} // iPhones only allow sound that starts with a tap
-/* Says the line, then runs go(ms per letter) the moment the sound starts, so the words land with the voice */
-async function speak(t,go){
+/* ===== ELEVENLABS CALL ENGINE ===== */
+
+let callURL='';
+
+function fetchLine(t,team=G?.you){
+
+ if(mute||!team||!t){
+   return Promise.resolve(null);
+ }
+
+ const key=JSON.stringify([team,t]);
+
+ if(!lines.has(key)){
+
+   // Keep recent voice lines cached
+   if(lines.size>=24){
+     lines.delete(lines.keys().next().value);
+   }
+
+   const task=C.line(team,t).catch(e=>{
+
+     if(lines.get(key)===task){
+       lines.delete(key);
+     }
+
+     console.warn(
+       'Voice request failed',
+       e.message
+     );
+
+     return null;
+
+   });
+
+   lines.set(key,task);
+
+ }
+
+ return lines.get(key);
+
+}
+
+
+// STOP PREVIOUS AUDIO
+
+function hush(){
+
+ ++voxN;
+
+ stopVoice();
+
+ $('#call')?.classList.remove('talk');
+
+ if(vox){
+
+   vox.onended=null;
+   vox.onplaying=null;
+   vox.onerror=null;
+
+   vox.pause();
+
+ }
+
+ if(callURL){
+   URL.revokeObjectURL(callURL);
+ }
+
+ callURL='';
+
+}
+
+
+// IPHONE AUDIO INITIALIZATION
+
+function wake(){
+
  hush();
 
- const n=voxN;
- const owner=U.own;
+ if(mute)return;
 
- if(!owner)return;
+ vox=vox||new Audio();
 
- const active=()=>
-   n===voxN&&U.own===owner;
+ vox.src=HUSH;
 
- // Start dialogue immediately.
+ vox.play().catch(()=>{});
+
+}
+
+
+// ELEVENLABS PLAYBACK
+
+async function speak(t,go,team=G?.you){
+
+ hush();
+
+ const id=voxN;
+
+ const call=U.own||outbound;
+
+ if(!call)return;
+
+ const live=()=>
+   id===voxN &&
+   call===(U.own||outbound) &&
+   !mute;
+
+
+ // Dialogue starts immediately
+
  go(mute?13:26);
 
- if(mute||!active())return;
+ if(!live())return;
 
- let started=false;
- let fallbackUsed=false;
- let timer;
 
- const fallback=()=>{
-   if(!active()||started||fallbackUsed||mute)return;
+ // Wait for the actual ElevenLabs voice
 
-   fallbackUsed=true;
-   clearTimeout(timer);
+ const blob=await fetchLine(t,team);
 
-   if(vox){
-     vox.onplaying=null;
-     vox.onended=null;
-     vox.onerror=null;
-     vox.pause();
-   }
+ if(!live())return;
 
-   voiceFallback(t);
+ if(!blob?.size){
+
+   return toast(
+     'Voice unavailable · Text only'
+   );
+
+ }
+
+
+ const audio=vox||(vox=new Audio());
+
+
+ const failed=()=>{
+
+   if(!live())return;
+
+   hush();
+
+   toast('Audio unavailable · Text only');
+
  };
 
- // Give the premium voice a short head start.
- timer=setTimeout(fallback,450);
 
- try{
-   const url=await fetchLine(t);
+ audio.src=callURL=
+   URL.createObjectURL(blob);
 
-   if(!active()||fallbackUsed||mute)return;
+ audio.playbackRate=speed;
 
-   if(!url||!vox){
-     fallback();
-     return;
+ audio.preservesPitch=true;
+
+
+ audio.onplaying=()=>{
+
+   if(live()){
+     $('#call')?.classList.add('talk');
    }
 
-   vox.onplaying=()=>{
-     if(!active()||fallbackUsed)return;
+ };
 
-     started=true;
-     clearTimeout(timer);
 
-     $('#call')?.classList.add('talk');
-   };
+ audio.onended=()=>{
 
-   vox.onended=()=>{
-     if(!active())return;
+   if(id===voxN)hush();
 
-     clearTimeout(timer);
-     $('#call')?.classList.remove('talk');
-   };
+ };
 
-   vox.onerror=()=>{
-     if(!active())return;
-     $('#call')?.classList.remove('talk');
-     fallback();
-   };
 
-   vox.preload='auto';
-   vox.src=url;
-   vox.playbackRate=speed;
-   vox.preservesPitch=true;
+ audio.onerror=failed;
 
-   await vox.play();
+
+ try{
+
+   await audio.play();
 
  }catch{
-   fallback();
+
+   failed();
+
  }
+
 }
 function type(el,t,done,ms){
  clearTimeout(talkT);
@@ -18016,7 +18111,11 @@ function dial(k){
   const text=closed?'We can talk, but nobody can sign off on a trade until the window opens.':`${team.nm} front office. ${x?.riv?'I know who’s calling. Make this worth it. ':''}${intent}. ${name?'If you’re calling about '+name+', what are you sending back?':'Who do you have in mind?'}`;
   (G.callsMade||=[]).push({d:gday(),k});save();outbound.text=text;box.classList.add('live');
   box.innerHTML=`<div class="cc sm">${logo(k,56)}<h2>${team.nm}</h2><p>Connected · Front office</p>${speedButton()}</div><div class="cap_" id="cap"><blockquote id="cl" aria-live="polite"></blockquote></div><div class="ans" id="ans">${closed?'':navBtn('talkTrade',k,'Build an offer',true)}${navBtn('scoutCall',k,'Review their roster')}${navBtn('cancelDial','','Hang up')}</div>`;
-  type($('#cl'),text);voiceFallback(text)
+speak(
+  text,
+  ms=>type($('#cl'),text,null,ms),
+  k
+);
  },1800);
 }
 function cancelDial(){if(!outbound)return;clearTimeout(lineTimer);outbound=null;busy=false;endCall();if(G&&U.scr==='game')loop()}
