@@ -11513,14 +11513,488 @@ function hideTags(){
 function mainMenu(l,lead){
  clearOffice();
  const bb=listBoard(),pin=!!bb.pin,first=feed.games.find(x=>x.d>=gday()&&opposed(x));
- const modes=[...(lead?[['resume','play',lead.fired||lead.phase==='done'?'View results':'Continue career',lead.id]]:[]),['newsim','home','New career'],['mybb','board','My big board'],['friends','users','Play with friends'],['priv','eye','Private mock'],['rankings','league','Media boards']];
- return `<main class="fo-space">
- <div class="fo-splash"><a class="fo-flex fo-items-center fo-gap-2 fo-text-white" href="index.html"><span class="fo-w-2 fo-h-2 fo-rounded-full fo-bg-[#a7ff88] fo-shadow-[0_0_16px_#78ff69]"></span><span class="fo-kicker">Greenlight <span class="fo-text-white/50">/ 27</span></span></a><div class="fo-flex fo-items-center fo-gap-2">${topbtns()}${C.me?`<a href="index.html" aria-label="Your profile">${pic(C.card,36)}</a>`:'<a class="fo-pill fo-bg-black/50" href="createlogin2.html">Sign in</a>'}</div></div>
- <img src="gls/office.webp" fetchpriority="high" class="fo-hero" width="1536" height="865" alt="GLS The Front Office">
- <div class="fo-lobby"><div class="fo-grid fo-gap-4 md:fo-grid-cols-[1.05fr_1fr] lg:fo-grid-cols-[1fr_1.1fr_1fr] fo-items-start">
- <section class="fo-glass"><div class="fo-split fo-mb-3 fo-px-1"><span class="fo-kicker fo-text-brass">Main menu</span><span class="fo-text-xs fo-text-sub">${C.me?esc(C.card?.name||'Member'):'Guest'} · ${REP.xp} XP</span></div>
- ${modes.map(([a,i,n,v],j)=>`<button class="fo-focus" data-a="${a}" data-v="${v||''}">${ic(i)}<span class="fo-flex-1">${n}</span><span class="fo-text-sm fo-opacity-60">${j===0?ic('r'):''}</span></button>`).join('')}
- ${C.me?'':`<a href="createlogin2.html" class="fo-block fo-border-t fo-border-solid fo-border-hair fo-pt-3 fo-mt-2 fo-px-1 fo-text-[13px] fo-text-sub"><b class="fo-text-brass">Play free as a guest.</b> Reloading or leaving erases your progress. <span class="fo-underline">Sign in to save</span></a>`}</section>
+  const team=lead&&TM[lead.team];
+
+ const finished=lead&&(
+   lead.fired||lead.phase==='done'
+ );
+
+ const date=lead?.day
+
+ ?SE.fmt(lead.day,{
+   month:'short',
+   day:'numeric',
+   year:'numeric'
+ })
+
+ :'';
+
+ const status=lead?.phase==='draft'
+   ?'Pick '+(+lead.cur+1)+' of 60'
+   :date;
+
+
+// GLASS MENU TILES
+
+ const tile=(a,i,label)=>`
+
+   <button
+     class="
+       gl tap
+       fo-p-4
+       fo-text-left
+       fo-grid
+       fo-gap-3
+     "
+     data-a="${a}"
+   >
+
+     <span class="
+       fo-box
+       fo-split
+       fo-text-brass
+     ">
+
+       ${ic(i)}
+
+       <span class="
+         fo-text-sub
+         fo-opacity-60
+       ">
+
+         ${ic('r')}
+
+       </span>
+
+     </span>
+
+     <b class="
+       fo-text-sm
+       fo-font-semibold
+     ">
+
+       ${label}
+
+     </b>
+
+   </button>
+
+ `;
+
+
+ return `
+
+ <main class="fo-space">
+
+
+ <!-- PROFILE AND CONTROLS -->
+
+ <div class="fo-splash">
+
+   <a
+     href="index.html"
+     class="
+       fo-box
+       fo-flex
+       fo-items-center
+       fo-gap-2
+     "
+   >
+
+     ${C.me?pic(C.card,32):ic('l')}
+
+     <span class="fo-grid">
+
+       <b class="
+         fo-text-sm
+         fo-whitespace-nowrap
+       ">
+
+         ${
+           C.me
+           ?esc((C.card?.name||'Member').slice(0,14))
+           :'Home'
+         }
+
+       </b>
+
+       <span class="
+         fo-text-brass
+         fo-text-[11px]
+         fo-whitespace-nowrap
+         fo-tabular-nums
+       ">
+
+         ${REP.xp} XP
+
+       </span>
+
+     </span>
+
+   </a>
+
+   <div class="
+     fo-flex
+     fo-items-center
+     fo-gap-2
+   ">
+
+     ${topbtns()}
+
+   </div>
+
+ </div>
+
+
+ <!-- CINEMATIC OFFICE -->
+
+ <img
+   class="fo-hero"
+   src="gls/office.webp"
+   fetchpriority="high"
+   alt="GLS The Front Office"
+ >
+
+
+ <!-- MENU -->
+
+ <div class="fo-lobby">
+
+   <div class="
+     fo-grid
+     fo-gap-4
+     md:fo-grid-cols-[1.05fr_1fr]
+     lg:fo-grid-cols-[1fr_1.1fr_1fr]
+     fo-items-start
+   ">
+
+     <section class="fo-relative">
+
+
+       <!-- AMBIENT ARENA LIGHTING -->
+
+       <svg
+         class="
+           fo-absolute
+           fo-inset-0
+           fo-w-full
+           fo-h-full
+           fo-pointer-events-none
+         "
+         viewBox="0 0 350 460"
+         preserveAspectRatio="none"
+         aria-hidden="true"
+       >
+
+         <defs>
+
+           <linearGradient
+             id="fade"
+             x2="0"
+             y2="1"
+           >
+
+             <stop stop-color="black"/>
+
+             <stop
+               offset=".48"
+               stop-color="white"
+             />
+
+             <stop
+               offset="1"
+               stop-color="black"
+             />
+
+           </linearGradient>
+
+           <mask id="arenaFade">
+
+             <rect
+               width="350"
+               height="460"
+               fill="url(#fade)"
+             />
+
+           </mask>
+
+           <radialGradient id="suite">
+
+             <stop
+               stop-color="#10b899"
+               stop-opacity=".5"
+             />
+
+             <stop
+               offset="1"
+               stop-color="#006453"
+               stop-opacity="0"
+             />
+
+           </radialGradient>
+
+         </defs>
+
+         <image
+           href="gls/arena.webp"
+           width="350"
+           height="460"
+           preserveAspectRatio="xMidYMid slice"
+           opacity=".65"
+           mask="url(#arenaFade)"
+         />
+
+         <ellipse
+           cx="80"
+           cy="135"
+           rx="260"
+           ry="220"
+           fill="url(#suite)"
+         />
+
+         <ellipse
+           cx="300"
+           cy="305"
+           rx="85"
+           ry="75"
+           fill="#b57629"
+           opacity=".32"
+           class="fo-blur-xl"
+         />
+
+       </svg>
+
+
+       <div class="
+         fo-relative
+         fo-grid
+         fo-gap-3
+       ">
+
+
+         <!-- FEATURED CAREER -->
+
+         <button
+           class="
+             gl tap
+             fo-text-left
+             fo-p-4
+             fo-grid
+             fo-gap-4
+           "
+
+           data-a="${team?'resume':'newsim'}"
+
+           data-v="${team?esc(lead.id):''}"
+         >
+
+           <span class="fo-split">
+
+             <span class="
+               fo-kicker
+               fo-text-brass
+             ">
+
+               ${
+                 team
+                 ?(
+                   lead.kind==='mock'
+                   ?'Private mock'
+                   :'Career'
+                 )
+                 :'New career'
+               }
+
+             </span>
+
+             <span class="fo-key">
+
+               ${esc(status)}
+
+             </span>
+
+           </span>
+
+
+           <!-- FRANCHISE IDENTITY -->
+
+           <span class="
+             fo-flex
+             fo-items-center
+             fo-gap-3
+           ">
+
+             ${
+               team
+               ?logo(lead.team,48)
+               :''
+             }
+
+             <span class="fo-flex-1">
+
+               <span class="
+                 fo-text-sub
+                 fo-text-xs
+               ">
+
+                 ${
+                   team
+                   ?esc(team.city)
+                   :'2027 NBA Draft'
+                 }
+
+               </span>
+
+               <b class="
+                 fo-block
+                 fo-text-[21px]
+                 fo-leading-tight
+                 fo-tracking-tight
+               ">
+
+                 ${
+                   team
+                   ?esc(team.nm)
+                   :'Choose a team'
+                 }
+
+               </b>
+
+             </span>
+
+             <b class="
+               fo-tabular-nums
+               fo-text-lg
+             ">
+
+               ${esc(lead?.rec||'')}
+
+             </b>
+
+           </span>
+
+
+           <!-- RESUME -->
+
+           <span class="
+             fo-action
+             fo-box
+             fo-bg-white/15
+             fo-text-brass
+             fo-w-full
+           ">
+
+             ${ic('play')}
+
+             ${
+               team
+               ?(
+                 finished
+                 ?'View results'
+                 :'Continue career'
+               )
+               :'Start career'
+             }
+
+           </span>
+
+         </button>
+
+
+         <!-- NEW CAREER -->
+
+         ${team?`
+
+           <button
+             data-a="newsim"
+             class="
+               gl tap
+               fo-split
+               fo-p-3
+               fo-box
+               fo-text-sm
+             "
+           >
+
+             <span class="
+               fo-flex
+               fo-gap-2
+               fo-items-center
+             ">
+
+               ${ic('home')}
+
+               New career
+
+             </span>
+
+             ${ic('r')}
+
+           </button>
+
+         `:''}
+
+
+         <!-- GAME MODES -->
+
+         <div class="
+           fo-grid
+           fo-grid-cols-2
+           fo-gap-3
+         ">
+
+           ${tile(
+             'mybb',
+             'board',
+             'My big board'
+           )}
+
+           ${tile(
+             'friends',
+             'users',
+             'Play with friends'
+           )}
+
+           ${tile(
+             'priv',
+             'eye',
+             'Private mock'
+           )}
+
+           ${tile(
+             'rankings',
+             'league',
+             'Media boards'
+           )}
+
+         </div>
+
+
+         <!-- GUEST ACCESS -->
+
+         ${C.me?'':`
+
+           <a
+             href="createlogin2.html"
+             class="
+               fo-text-center
+               fo-text-sm
+             "
+           >
+
+             <b class="fo-text-brass">
+               Sign in to save
+             </b>
+
+             · Guest progress clears on exit
+
+           </a>
+
+         `}
+
+       </div>
+
+     </section>
  <div class="fo-stack">${lead?`<section class="fo-glass"><div class="fo-mode">Career saves · ${l.length}</div><div class="saves">${l.slice(0,8).map(saveCard).join('')}</div></section>`:''}
  ${pin?miniBoard():''}<div class="fo-glass"><div class="fo-split"><span class="fo-kicker fo-text-brass">Draft calendar</span><span class="fo-flag">2027</span></div><div class="fo-flex fo-items-center fo-gap-3 fo-my-3"><b class="fo-text-5xl fo-font-medium fo-tracking-tighter">${days()}</b><span class="fo-caption">days to draft night<br>30 teams · ${PR.length} prospects</span></div>
  ${first?`<button class="fo-row" data-a="fixture" data-v="${first.id}"><span class="fo-sub"><span class="fo-key">${dateShort(first.d)} · Head to head</span><b>${esc(first.a)} ${first.neutral?'vs':'at'} ${esc(first.h)}</b><small class="fo-block fo-text-sub">${esc(headline(first))}</small></span><span class="fo-box">${ic('r')}</span></button>`:''}
