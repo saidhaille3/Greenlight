@@ -9388,14 +9388,568 @@ async function leaveArena(){if(!GM_&&!document.body.classList.contains('arena'))
 
 
 /* ---------- the calendar, the standings, the bracket ---------- */
-let CM='';function calS(t,m){U.ct=t||U.ct||'cal';CM=m||CM&&U.scr==='game'&&t!=='cal'&&CM||gday().slice(0,7);if(t==='cal'&&!m)CM=gday().slice(0,7);const c=G.cal;openS(U.ct==='cal'?SE.fmt(CM+'-15',{month:'long',year:'numeric'}):U.ct==='stand'?'Standings':U.ct==='po'?'Playoffs':'Around the league',`${segs('calt',[['cal','Calendar'],['stand','Standings'],...(c.po?[['po','Playoffs']]:[]),['news','News']],U.ct)}${U.ct==='cal'?`
-  <div class="fo-pills">
-    ${pickBtn("trips","duels","Scouting trips",0)}
-    ${pickBtn("trips","trips","My itinerary",0)}
-  </div>
-`:''}<div class="calb">${U.ct==='cal'?calH():U.ct==='stand'?standH():U.ct==='po'?poH():newsH()}</div>`,'<button class="btn go" data-a="close">Done</button>',1)}
-function calH(){const c=G.cal,[y,m]=CM.split('-').map(Number),f=new Date(Date.UTC(y,m-1,1)).getUTCDay(),n=new Date(Date.UTC(y,m,0)).getUTCDate(),my=calGames(CM),ev={};for(const e of SE.EV)if(SE.KEY[e[0]].startsWith(CM))ev[+SE.KEY[e[0]].slice(8)]=e;let h='';for(let i=0;i<f;i++)h+='<i></i>';for(let i=1;i<=n;i++){const d=CM+'-'+String(i).padStart(2,'0'),g=my[i],e=ev[i];h+=`<div class="${d===c.day?'now':d<c.day?'past':''} ${g&&g.r?g.r[0]>g.r[1]?'w':'l':''} ${e?'ev':''}"><span class="num">${i}</span>${g?`${logo(g.o,26)}<small>${g.r?`${g.r[0]}-${g.r[1]}`:g.h?'vs':'at'}</small>`:e?'<u></u>':''}</div>`}
- return `<div class="cnav"><button class="ic" data-a="calm" data-v="-1" ${CM<='2026-10'?'disabled':''} aria-label="Previous month">${ic('l')}</button><p>${SE.fmt(c.day)}</p><button class="ic" data-a="calm" data-v="1" ${CM>='2027-06'?'disabled':''} aria-label="Next month">${ic('r')}</button></div><div class="cg hd_">${['S','M','T','W','T','F','S'].map(x=>`<b>${x}</b>`).join('')}</div><div class="cg">${h}</div>${Object.entries(ev).map(([d,e])=>`<div class="evr"><b class="num">${d}</b><p><b>${e[1]}</b><span>${e[2]}</span></p></div>`).join('')}<p class="note">${c.est?'ESPN didn’t send the schedule, so the games left are estimated.':'Real NBA schedule. Scores are real through today and projected after that.'}</p>`}
+let CM='',calPick='';
+
+function calS(t,m){
+
+ const c=G.cal;
+
+ U.ct=t||U.ct||'cal';
+
+ if(!$('#sheet.on'))calPick='';
+
+ CM=m||($('#sheet.on')&&CM)||gday().slice(0,7);
+
+ const isCal=U.ct==='cal';
+
+ const tabs=[
+   ['cal','Calendar'],
+   ['stand','Standings']
+ ];
+
+ if(c.po)tabs.push(['po','Playoffs']);
+
+ tabs.push(['news','News']);
+
+ openS(
+
+   isCal
+   ?SE.fmt(CM+'-01',{
+     month:'long',
+     year:'numeric'
+   })
+   :U.ct==='stand'
+   ?'Standings'
+   :U.ct==='po'
+   ?'Playoffs'
+   :'Around the league',
+
+   segs('calt',tabs,U.ct)+
+
+   '<div class="calb">'+
+
+   (
+     isCal
+     ?calH()
+     :U.ct==='stand'
+     ?standH()
+     :U.ct==='po'
+     ?poH()
+     :newsH()
+   )+
+
+   '</div>',
+
+   isCal?`
+
+   <button
+     class="fo-action fo-flex-1"
+     data-a="trips"
+     data-v="duels"
+   >
+     Scouting trips
+   </button>
+
+   <button
+     class="fo-action fo-flex-1"
+     data-a="trips"
+     data-v="trips"
+   >
+     My itinerary
+   </button>
+
+   `:'',
+
+   1
+ );
+
+}
+
+
+// SELECT A DATE
+
+A.pickDay=(date)=>{
+
+ calPick=date;
+
+ const box=$('#sheet .calb');
+
+ box.innerHTML=calH();
+
+ box.querySelector(
+   '[aria-pressed="true"]'
+ )?.focus({preventScroll:true});
+
+};
+
+
+// CALENDAR ENGINE
+
+function calH(){
+
+ const games=calGames(CM);
+
+ const today=gday();
+
+ const [y,m]=CM.split('-').map(Number);
+
+ const count=new Date(
+   Date.UTC(y,m,0)
+ ).getUTCDate();
+
+ const first=new Date(
+   Date.UTC(y,m-1,1)
+ ).getUTCDay();
+
+ const iso=i=>
+   CM+'-'+String(i).padStart(2,'0');
+
+ const days=Object.keys(games);
+
+ const finals=Object.values(games)
+   .filter(g=>g.r);
+
+ const wins=finals.filter(
+   g=>g.r[0]>g.r[1]
+ ).length;
+
+ const losses=finals.length-wins;
+
+ const events={};
+
+ for(const [key,label,note] of SE.EV){
+
+   const d=SE.KEY[key];
+
+   if(d?.startsWith(CM)){
+
+     (events[d]??=[]).push([
+       label,
+       note
+     ]);
+
+   }
+
+ }
+
+ if(!calPick.startsWith(CM)){
+
+   calPick=today.startsWith(CM)
+     ?today
+     :iso(days[0]||1);
+
+ }
+
+ const g=games[+calPick.slice(-2)];
+
+ const r=g?.r;
+
+ const us=G.you;
+
+ const opp=g?.o;
+
+ const date=SE.fmt(calPick,{
+   weekday:'short',
+   month:'short',
+   day:'numeric'
+ });
+
+
+// TEAM DISPLAY
+
+ const side=k=>`
+
+   <span class="
+     fo-grid
+     fo-justify-items-center
+     fo-gap-1
+   ">
+
+     ${logo(k,40)}
+
+     <b class="
+       fo-text-xs
+       fo-font-semibold
+     ">
+       ${k}
+     </b>
+
+   </span>
+
+ `;
+
+
+// SCORE DISPLAY
+
+ const result=r
+
+ ?`
+
+   <b class="
+     fo-text-[21px]
+     fo-tabular-nums
+     fo-tracking-tight
+   ">
+
+     ${r[0]}–${r[1]}
+
+   </b>
+
+ `
+
+ :`
+
+   <b class="fo-text-lg">
+
+     ${g?.h?'Home':'Away'}
+
+   </b>
+
+ `;
+
+
+// BUILD CALENDAR DAYS
+
+ let cells='<span></span>'.repeat(first);
+
+ for(let i=1;i<=count;i++){
+
+   const d=iso(i);
+
+   const game=games[i];
+
+   const s=game?.r;
+
+   const label=s
+
+     ?(
+       s[0]>s[1]
+       ?'W +'
+       :'L −'
+     )+Math.abs(s[0]-s[1])
+
+     :game
+     ?(game.h?'vs':'at')
+     :'';
+
+   const color=s
+     ?(s[0]>s[1]?'w':'l')
+     :'';
+
+   cells+=`
+
+     <button
+       type="button"
+       data-a="pickDay"
+       data-v="${d}"
+
+       aria-pressed="${d===calPick}"
+
+       aria-label="${d} ${
+         game
+         ?game.o+' '+(
+           s?s.join(' to '):label
+         )
+         :'No game'
+       }"
+
+       class="
+         fo-grid
+         fo-justify-items-center
+         fo-rounded-xl
+         fo-py-2
+         fo-gap-1
+
+         ${game?'fo-bg-well':''}
+
+         ${color}
+
+         ${d===calPick?'now':''}
+       "
+     >
+
+       <span class="
+         fo-text-[11px]
+
+         ${
+           d===today
+           ?'fo-text-brass fo-font-semibold'
+           :'fo-text-sub'
+         }
+       ">
+
+         ${i}${events[d]?'•':''}
+
+       </span>
+
+       ${game?logo(game.o,21):''}
+
+       ${
+         label
+         ?'<small>'+label+'</small>'
+         :''
+       }
+
+     </button>
+
+   `;
+
+ }
+
+
+// MATCHUP DISPLAY
+
+ return `
+
+ <section class="
+   fo-relative
+   fo-text-center
+   fo-py-2
+ ">
+
+   <svg
+     class="
+       fo-absolute
+       fo-inset-0
+       fo-w-full
+       fo-h-full
+       fo-pointer-events-none
+     "
+
+     viewBox="0 0 340 96"
+     preserveAspectRatio="none"
+     aria-hidden="true"
+   >
+
+     <defs>
+
+       <linearGradient id="courtTint">
+
+         <stop
+           stop-color="${TM[us].c1}"
+           stop-opacity=".48"
+         />
+
+         <stop
+           offset=".5"
+           stop-color="var(--well)"
+         />
+
+         <stop
+           offset="1"
+           stop-color="${TM[opp||us].c1}"
+           stop-opacity=".48"
+         />
+
+       </linearGradient>
+
+     </defs>
+
+     <rect
+       width="340"
+       height="96"
+       rx="15"
+       fill="url(#courtTint)"
+     />
+
+     <g
+       fill="none"
+       stroke="currentColor"
+       opacity=".13"
+     >
+
+       <path d="
+         M0 29H39V67H0
+         M340 29H301V67H340
+         M170 0V96
+
+         M0 6H25
+         A42 42 0 0 1 25 90H0
+
+         M340 6H315
+         A42 42 0 0 0 315 90H340
+       "/>
+
+       <circle
+         cx="170"
+         cy="48"
+         r="24"
+       />
+
+     </g>
+
+   </svg>
+
+
+   <div class="fo-relative fo-py-2">
+
+     ${g?`
+
+       <div class="
+         fo-grid
+         fo-grid-cols-3
+         fo-items-center
+       ">
+
+         ${side(us)}
+
+         <div class="fo-grid fo-gap-1">
+
+           <span class="fo-text-[11px]">
+
+             ${date}
+
+           </span>
+
+           ${result}
+
+           <span class="fo-kicker">
+
+             ${
+               r
+               ?(r[0]>r[1]?'Win':'Loss')
+               :calPick===today
+               ?'Today'
+               :'Scheduled'
+             }
+
+           </span>
+
+         </div>
+
+         ${side(opp)}
+
+       </div>
+
+     `:`
+
+       <b>${date}</b>
+
+       <p class="fo-text-sm fo-text-sub">
+         No game
+       </p>
+
+     `}
+
+   </div>
+
+ </section>
+
+
+ <!-- LEAGUE EVENTS -->
+
+ ${(events[calPick]||[]).map(
+   ([name,note])=>`
+
+   <p class="fo-mt-2 fo-text-xs">
+
+     <b class="fo-text-brass">
+       ${esc(name)}
+     </b>
+
+     ${esc(note||'')}
+
+   </p>
+
+ `).join('')}
+
+
+ <!-- MONTH NAVIGATION -->
+
+ <div class="cnav fo-mt-2">
+
+   <button
+     class="ic"
+     data-a="calm"
+     data-v="-1"
+     aria-label="Previous month"
+
+     ${CM<='2026-10'?'disabled':''}
+   >
+
+     ${ic('l')}
+
+   </button>
+
+   <span class="
+     fo-text-sm
+     fo-font-semibold
+   ">
+
+     Month · ${wins}–${losses}
+
+   </span>
+
+   <button
+     class="fo-pill"
+     data-a="calToday"
+   >
+
+     Today
+
+   </button>
+
+   <button
+     class="ic"
+     data-a="calm"
+     data-v="1"
+     aria-label="Next month"
+
+     ${CM>='2027-06'?'disabled':''}
+   >
+
+     ${ic('r')}
+
+   </button>
+
+ </div>
+
+
+ <!-- WEEKDAYS -->
+
+ <div class="cg hd_">
+
+   ${
+     [...'SMTWTFS'].map(
+       x=>'<b>'+x+'</b>'
+     ).join('')
+   }
+
+ </div>
+
+
+ <!-- INTERACTIVE SCHEDULE -->
+
+ <div class="cg">
+
+   ${cells}
+
+ </div>
+
+
+ ${
+   G.cal.est
+   ?'<p class="fo-key fo-mt-2">Remaining schedule estimated</p>'
+   :''
+ }
+
+ `;
+
+}
+
+
+// RETURN TO CURRENT GAME DATE
+
+A.calToday=()=>{
+
+ calPick=gday();
+
+ calS(
+   'cal',
+   calPick.slice(0,7)
+ );
+
+};
 function standH(conference){
 
  const own=TM[G.you].cf;
