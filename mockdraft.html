@@ -5793,12 +5793,61 @@ function setup(){return `<div class="gl rules"><div><h3>Difficulty</h3>${segs('d
 function setTeam(k,d){U.pick=k;if(TM[k].cf!==U.conf){U.conf=TM[k].cf;const x=$('#divs');if(x)x.innerHTML=divs()}mem.set('gl-draft-team',k);tint(k);$('#pod').innerHTML=podium(d*70);document.querySelectorAll('#divs .dv button').forEach(b=>b.classList.toggle('on',b.dataset.v===k));$('[data-a=start]').textContent=`Take the ${TM[k].nm} job`}
 /* ---------- the shell ---------- */
 const shellTop=()=>{const pay=E.payroll(G,G.you),rm=CAP.a1-pay;return `<button class="tap" data-a="menu" aria-label="Menu">${logo(G.you,42)}</button><div class="capbar"><b>${TM[G.you].nm}</b><span>${G.cal?`${G.T[G.you].w}-${G.T[G.you].l}, `:''}${rm>=0?m1(rm)+' apron room':m1(-rm)+' over apron'}</span></div>${G.job?`<button class="jobb" data-a="job" aria-label="Job security ${G.job.v} percent" style="--v:${G.job.v}%;--jc:${jobC(G.job.v)}"><b class="num">${G.job.v}</b><i></i></button>`:''}<div class="mini" id="mini" hidden></div>${G.job&&!RM?`<button class="ic mb" data-a="inbox" aria-label="Messages">${ic('msg')}<em id="mbdg" ${unread()?'':'hidden'}>${unread()||''}</em></button><button class="ic" data-a="mute" aria-label="${mute?'Turn sound on':'Turn sound off'}">${ic(mute?'mute':'snd')}</button>`:topbtns()}`};
-const DK=[['draft','Office','home'],['board','Board','board'],['team','Team','team'],['trade','Trade','trade'],['league','League','league']];
+const DK=[
+ ['draft','Office','home'],
+ ['board','Board','board'],
+ ['team','Team','team'],
+ ['league','League','league']
+];
 function shell(){U.scr='game';tint(G.you);if(wide()&&U.tab==='draft'&&G.phase!=='office')U.tab='board';app.innerHTML=`<div class="wrap"><div class="top" id="top"></div><div class="shell" id="shell"><div class="colL" id="L"></div><div class="colR"><nav class="gl dock" id="dock" aria-label="Sections"></nav><div class="pane colR2" id="R" style="display:grid;gap:14px;min-width:0"></div></div></div></div>`;all()}
-function dock(){$('#dock').innerHTML=DK.map(([v,n,i])=>v==='draft'&&G.phase!=='office'?[v,'Draft','clock']:[v,n,i]).map(([v,n,i])=>`<button data-a="tab" data-v="${v}" class="${U.tab===v?'on':''}" ${U.tab===v?'aria-current="page"':''}>${ic(i)}<span>${n}</span>${v==='draft'&&U.call||v==='trade'&&U.tr&&U.tr.items.length?'<em></em>':''}</button>`).join('');$('#shell').dataset.tab=U.tab;const R=$('#R');R.style.display=U.tab==='draft'&&(!wide()||G.phase==='office')?'none':'grid'}
+function dock(){
+
+ const active=U.tab==='trade'?'team':U.tab;
+
+ $('#dock').innerHTML=DK.map(([v,n,i])=>
+   v==='draft'&&G.phase!=='office'
+     ?[v,'Draft','clock']
+     :[v,n,i]
+ ).map(([v,n,i])=>`
+
+   <button
+     data-a="tab"
+     data-v="${v}"
+     class="${active===v?'on':''}"
+     ${active===v?'aria-current="page"':''}
+   >
+     ${ic(i)}
+
+     <span>${n}</span>
+
+     ${
+       (v==='draft'&&U.call)||
+       (v==='team'&&U.tr?.items?.length)
+       ?'<em></em>'
+       :''
+     }
+
+   </button>
+
+ `).join('');
+
+ $('#shell').dataset.tab=U.tab;
+
+ const R=$('#R');
+
+ R.style.display=
+   U.tab==='draft'&&(!wide()||G.phase==='office')
+   ?'none'
+   :'grid';
+
+}
 function all(){if(U.scr!=='game')return;hqMode();$('#top').innerHTML=shellTop();stage();dock();pane();mini()}
 function stage(){const L=$('#L');if(L)L.innerHTML=G.phase==='office'?officeS():G.phase==='pre'?preS():G.phase==='fired'?firedS():G.phase==='set'?setS():G.phase==='draft'?draftS():doneS();if(G.phase==='pre')chamber();const s=$('.strip .now');if(s)s.parentNode.scrollLeft=Math.max(0,s.offsetLeft-s.parentNode.clientWidth/2+30)}
-function pane(){const R=$('#R'),y=R.dataset.t===U.tab?1:0;R.innerHTML=({board:boardP,team:teamP,trade:tradeP,league:leagueP}[U.tab]||(()=>''))();R.dataset.t=U.tab;if(U.tab==='board')boardList();if(!y&&!wide())scrollTo(0,0)}
+function pane(){const R=$('#R'),y=R.dataset.t===U.tab?1:0;R.innerHTML=({board:boardP,team:teamP,trade:()=>navBtn(
+  'tab',
+  'team',
+  '‹ Back to roster'
+)+tradeP(),league:leagueP}[U.tab]||(()=>''))();R.dataset.t=U.tab;if(U.tab==='board')boardList();if(!y&&!wide())scrollTo(0,0)}
 function go(t){hideTags();U.tab=t;hqMode();dock();pane();mini();loop()}
 /* ---------- lottery ---------- */
 let CH=null;
@@ -6709,7 +6758,7 @@ function teamBody(k){const pay=E.payroll(G,k),n=E.needs(G,k),tn=E.topNeeds(G,k),
  ${d.length?`<section class="gl sec"><h3>Drafted tonight</h3><div class="list">${d.map(x=>prow(PR[x.r-1],{e:`<b>No. ${x.slot}</b>`})).join('')}</div></section>`:''}
  ${depth(k)}
  <section class="gl sec"><h3>War chest</h3>${years(k)}</section><section class="gl sec"><h3>Roster</h3><div class="list">${r.map(p=>plr(p)).join('')}</div></section>`}
-const teamP=()=>teamBody(G.you);
+const teamP=()=>rosterHub();
 function plyS(id){const p=G.P[id],own=p.t===G.you;openS(TM[p.t].nm,`<div class="hdl" style="display:flex;gap:16px;align-items:center;margin:4px 0 6px">${head(p,92)}<div style="min-width:0"><h2 style="font-size:27px">${esc(p.n)}</h2><p class="mut" style="margin:5px 0 7px">${POS[p.pos]}${p.la?`, ${p.a} years old`:''}${p.inj?`, ${esc(p.inj.toLowerCase())}`:''}</p>${stars(starP(p.o),1)}</div></div><div class="cf"><div><span>This season${p.est?', estimated':''}</span><b class="num" style="font-size:25px">${m1(p.s)}</b></div><div><span>Contract</span><b>${ct(p)}</b></div></div>${p.line?`<div class="four" style="grid-template-columns:repeat(3,1fr)"><div><b>${p.line[0].toFixed(1)}</b><span>Points</span></div><div><b>${p.line[1].toFixed(1)}</b><span>Rebounds</span></div><div><b>${p.line[2].toFixed(1)}</b><span>Assists</span></div></div>`:''}`,
  G.phase==='done'?'':own?`<button class="btn" data-a="shop" data-v="${id}">See offers</button><button class="btn go" data-a="addt" data-v="${id}">Trade him</button>`:`<button class="btn go" data-a="addt" data-v="${id}">Go get him</button>`)}
 function pkS(id){const k=G.K[id];openS(E.pickName(k),`<div style="display:flex;gap:16px;align-items:center;margin:2px 0 10px">${logo(k.orig,70)}<div><h2 style="font-size:25px">${k.y===2027&&k.slot?`No. ${k.slot} tonight`:`${k.y} ${k.r===1?'first':'second'}`}</h2><p class="mut" style="margin:5px 0 7px">${k.orig===k.own?`${TM[k.own].nm}’ own pick`:`${TM[k.orig].nm} pick, held by the ${TM[k.own].nm}`}</p>${stars(starV(E.baseV(G,id)),1)}</div></div>${k.note?`<p class="mut">${esc(k.note)}.</p>`:''}${k.lock?'<p class="mut" style="margin-top:8px">It can’t be traded tonight.</p>':''}`,k.lock||G.phase==='done'?'':k.own===G.you?`<button class="btn" data-a="shop" data-v="${id}">See offers</button><button class="btn go" data-a="addt" data-v="${id}">Put it in a trade</button>`:`<button class="btn go" data-a="addt" data-v="${id}">Ask for it</button>`)}
@@ -6775,7 +6824,17 @@ Object.assign(A,{
  diff(v){U.diff=+v;$('#set').innerHTML=setup()},clk(v){U.clock=+v;$('#set').innerHTML=setup()},exp(v){U.exp=v;$('#set').innerHTML=setup()},rule(v){U.rule=v;$('#set').innerHTML=setup()},dl(v){U.dl=v;$('#set').innerHTML=setup()},
  menu(){openS(TM[G.you].city+' '+TM[G.you].nm,`<p class="mut" style="padding-bottom:12px">${RM?'Leaving keeps your seat. Come back with the same link.':C.me?'Your career saves as you go.':'Guest career. Returning to the main menu ends this run.'}</p><div class="fo-stack fo-mb-3">${inOffice()?officeActions()+navBtn("walkar","","Visit the arena"):''}<div class="fo-split">Dialogue speed ${speedButton()}</div></div><button class="btn" data-a="theme" style="width:100%">${ic('sun')}Switch light and dark</button>`,`<button class="btn" data-a="home">My front office</button><button class="btn go" data-a="close">Keep going</button>`)},
  home(){LN=[];endLines();closeS();hub()},again(){U.pick=G?G.you:U.pick;G=null;teamScreen()},
- tab(v){sfx.tap();go(v)},draw(){draw()},skipdraw(){finishDraw()},open(){E.begin(G);U.vow=0;save();U.tab=wide()?'board':'draft';sfx.mine();all();scrollTo(0,0);loop()},
+ tab(v){
+
+ sfx.tap();
+
+ if(v==='team'){
+   U.rv='r';
+ }
+
+ go(v);
+
+},draw(){draw()},skipdraw(){finishDraw()},open(){E.begin(G);U.vow=0;save();U.tab=wide()?'board':'draft';sfx.mine();all();scrollTo(0,0);loop()},
  play(){U.play=!U.play;stage();loop()},fast(){U.fast=U.fast?0:1;stage();loop()},simme(){simMe()},
  pro(v){sfx.tap();proS(+v)},ply(v){sfx.tap();plyS(v)},pkk(v){pkS(v)},star(v,b){if(G.star[v])delete G.star[v];else G.star[v]=1;b.classList.toggle('on',!!G.star[v]);b.setAttribute('aria-pressed',!!G.star[v]);sfx.tap();save()},
  take(v){if(G&&G.phase==='draft'&&E.clockTeam(G)===G.you&&!G.gone[v])mine(+v)},cont(){endCine()},cont2(){$('#cine').classList.remove('on');busy=false;pane();loop()},
@@ -18635,7 +18694,590 @@ function gameTrack(flow=[],end=-1){
  }).join('')}<b class="fo-w-9 fo-text-[#f5dc9e]">${id===2?m.sh:m.sa}</b></div>`;
  host.innerHTML=`<div class="fo-split"><span class="fo-kicker fo-text-[#dcc184]">Score by quarter</span><b class="fo-text-xs">${lead?(lead>0?m.h:m.a)+' +'+Math.abs(lead):'Tie game'}</b></div><div class="fo-grid fo-gap-1 fo-mt-2 fo-text-center fo-tabular-nums">${q(3,m.a)+q(2,m.h)}</div><svg aria-label="Home team lead over time" class="fo-w-full fo-block fo-mt-1 fo-h-[33px]" viewBox="0 0 288 44" preserveAspectRatio="none"><path d="M0 22H288 M72 0V44 M144 0V44 M216 0V44" stroke="#ffffff35" stroke-dasharray="3 4"/><polyline points="${path}" stroke="#9bffc4" stroke-width="2.2" fill="none" stroke-linejoin="round"/></svg><div class="fo-flex fo-justify-between fo-text-[10px] fo-text-white/70"><span>${m.h} lead</span><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span></div>`
 }
+/* ==========================================
+   GLS • TEAM MANAGEMENT
+========================================== */
 
+function depth(k){
+
+ return `
+   <div class="fo-split">
+
+     ${POS.slice(1).map((n,i)=>
+       navBtn('rotation',k+'|'+(i+1),n)
+     ).join('')}
+
+   </div>
+ `;
+
+}
+
+const canDeal=()=>
+ !['done','fired'].includes(G.phase)&&
+ !(G.phase==='office'&&SE.closed(G));
+
+const listed=()=>
+ E.roster(G,G.you).filter(p=>
+   G.tradeBlock?.includes(p.id)
+ );
+
+const statVal=(p,i)=>
+ Number.isFinite(p.line?.[i])
+ ?p.line[i].toFixed(1)
+ :'--';
+
+
+/* ==========================================
+   TEAM DASHBOARD
+========================================== */
+
+function rosterHub(){
+
+ const k=G.you;
+
+ const r=E.roster(G,k)
+   .slice()
+   .sort((a,b)=>b.o-a.o);
+
+ const pay=E.payroll(G,k);
+ const gap=CAP.cap-pay;
+
+ const b=listed();
+
+ const v=RM&&U.rv==='b'
+   ?'r'
+   :U.rv||'r';
+
+ const stats=v==='s';
+
+ const rights=E.rightsOf(G,k);
+
+ const tabs=[
+   ['r','Roster'],
+   ['s','Stats'],
+   ['c','Cap']
+ ];
+
+ if(!RM){
+   tabs.push(['b','Block · '+b.length]);
+ }
+
+
+ /* STAT COLUMNS */
+
+ const cols=values=>values.map(x=>`
+
+   <b class="
+     fo-block
+     fo-w-10
+     fo-text-right
+     fo-text-xs
+     fo-tabular-nums
+   ">
+     ${x}
+   </b>
+
+ `).join('');
+
+
+ /* PLAYER ROWS */
+
+ const row=p=>`
+
+   <button
+     class="fo-row"
+     data-a="rp"
+     data-v="${p.id}"
+   >
+
+     ${stats?'':head(p,40)}
+
+     <span class="fo-sub">
+
+       <b class="fo-block fo-text-sm">
+         ${esc(p.n)}
+       </b>
+
+       <span class="fo-key">
+
+         ${POS[p.pos]} · ${p.o} OVR
+
+         ${p.inj
+           ?' · '+esc(p.inj)
+           :''
+         }
+
+         ${b.includes(p)
+           ?'<b class="fo-text-brass"> · On block</b>'
+           :''
+         }
+
+       </span>
+
+     </span>
+
+     ${stats
+       ?cols([0,1,2].map(i=>statVal(p,i)))
+       :`
+
+         <span class="fo-text-right">
+
+           <b class="
+             fo-text-mint
+             fo-tabular-nums
+           ">
+             ${p.est?'≈':''}${m1(p.s)}
+           </b>
+
+           <span class="fo-key">
+             ${ct(p)}
+           </span>
+
+         </span>
+
+       `
+     }
+
+   </button>
+
+ `;
+
+
+ /* TEAM HEADER */
+
+ return `
+
+   <section class="gl sec fo-stack">
+
+     <div class="fo-relative fo-p-4">
+
+       <svg
+         aria-hidden="true"
+         class="
+           fo-absolute
+           fo-inset-0
+           fo-w-full
+           fo-h-full
+           fo-pointer-events-none
+         "
+         viewBox="0 0 360 110"
+         preserveAspectRatio="none"
+       >
+
+         <defs>
+
+           <linearGradient id="rCourt">
+
+             <stop
+               stop-color="#08141e"
+             />
+
+             <stop
+               offset="1"
+               stop-color="${TM[k].c1}"
+             />
+
+           </linearGradient>
+
+         </defs>
+
+         <rect
+           width="360"
+           height="110"
+           rx="16"
+           fill="url(#rCourt)"
+         />
+
+         <path
+           d="
+             M352 8H330
+             A54 54 0 0 0 330 102H352
+             M352 35H302V75H352
+             M339 44V66
+           "
+           stroke="white"
+           stroke-opacity=".24"
+           fill="none"
+         />
+
+         <circle
+           cx="302"
+           cy="55"
+           r="20"
+           stroke="white"
+           stroke-opacity=".24"
+           fill="none"
+         />
+
+       </svg>
+
+       <div class="fo-relative fo-stack">
+
+         <span class="fo-kicker fo-text-brass">
+           ${k} / ${r.length} PLAYERS
+         </span>
+
+         <div class="fo-split">
+
+           <div>
+
+             <b class="fo-text-[22px] fo-tabular-nums">
+               ${m1(pay)}
+             </b>
+
+             <span class="fo-block fo-text-xs">
+               Payroll
+             </span>
+
+           </div>
+
+           <div>
+
+             <b class="fo-text-[22px] fo-tabular-nums">
+               ${m1(Math.abs(gap))}
+             </b>
+
+             <span class="fo-block fo-text-xs">
+               ${gap<0?'Over cap':'Cap room'}
+             </span>
+
+           </div>
+
+           ${logo(k,46)}
+
+         </div>
+
+       </div>
+
+     </div>
+
+
+     ${U.tr?.items.length&&canDeal()
+       ?navBtn('tab','trade','Resume proposal')
+       :''
+     }
+
+
+     ${segs('rv',tabs,v)}
+
+
+     ${v==='c'
+
+       ?`
+
+         <div class="fo-stack">
+
+           ${gauge(k)}
+
+           ${t3([
+
+             [
+               neg(CAP.tax-pay),
+               'Tax room'
+             ],
+
+             [
+               neg(CAP.a1-pay),
+               'First apron'
+             ],
+
+             [
+               neg(CAP.a2-pay),
+               'Second apron'
+             ]
+
+           ])}
+
+           <h4>Depth chart</h4>
+
+           ${depth(k)}
+
+           ${navBtn(
+             'audit',
+             k,
+             'Team analytics'
+           )}
+
+           <h4>Draft picks</h4>
+
+           ${years(k)}
+
+           ${rights.length
+             ?`
+
+               <h4>Draft rights</h4>
+
+               ${rights.map(x=>
+                 prow(PR[x.r-1])
+               ).join('')}
+
+             `
+             :''
+           }
+
+         </div>
+
+       `
+
+       :`
+
+         <div>
+
+           ${stats
+             ?`
+
+               <div class="fo-row fo-text-brass">
+
+                 <span class="fo-sub fo-key">
+                   Per game
+                 </span>
+
+                 ${cols([
+                   'PTS',
+                   'REB',
+                   'AST'
+                 ])}
+
+               </div>
+
+             `
+             :''
+           }
+
+           ${(v==='b'?b:r)
+             .map(row)
+             .join('')||
+
+             `
+
+               <div class="fo-panel fo-text-center">
+
+                 <h4>Trade block empty</h4>
+
+                 <p class="fo-caption fo-mt-2">
+                   Select a player from your roster
+                   to make him available.
+                 </p>
+
+                 <div class="fo-mt-3">
+
+                   ${navBtn(
+                     'rv',
+                     'r',
+                     'View roster'
+                   )}
+
+                 </div>
+
+               </div>
+
+             `
+           }
+
+         </div>
+
+       `
+
+     }
+
+   </section>
+
+ `;
+
+}
+
+
+/* ==========================================
+   TEAM INTERACTIONS
+========================================== */
+
+Object.assign(A,{
+
+
+ /* SWITCH TEAM SECTIONS */
+
+ rv(v){
+
+   U.rv=v;
+
+   pane();
+
+ },
+
+
+ /* PLAYER PROFILE */
+
+ rp(id){
+
+   const p=G.P[id];
+
+   if(p?.t!==G.you)return;
+
+   plyS(id);
+
+   $('#sheet .ft').innerHTML=
+
+     canDeal()
+
+       ?navBtn(
+         'rDeal',
+         id,
+         'Propose trade',
+         true
+       )
+
+       :'Trading closed';
+
+
+   if(!RM&&canDeal()){
+
+     $('#sheet .bd').insertAdjacentHTML(
+
+       'beforeend',
+
+       `
+
+         <div class="fo-stack fo-mt-3">
+
+           ${navBtn(
+
+             'rBlock',
+
+             id,
+
+             listed().includes(p)
+               ?'Remove from trade block'
+               :'Add to trade block'
+
+           )}
+
+           ${navBtn(
+             'shop',
+             id,
+             'Find offers'
+           )}
+
+         </div>
+
+       `
+
+     );
+
+   }
+
+ },
+
+
+ /* ADD OR REMOVE FROM TRADE BLOCK */
+
+ rBlock(id){
+
+   if(
+     RM||
+     !canDeal()||
+     G.P[id]?.t!==G.you
+   )return;
+
+   const ids=new Set(
+
+     listed().map(p=>p.id)
+
+   );
+
+   const key=G.P[id].id;
+
+   const removing=ids.has(key);
+
+   if(removing){
+
+     ids.delete(key);
+
+   }else{
+
+     ids.add(key);
+
+   }
+
+   G.tradeBlock=[...ids];
+
+   save();
+
+   closeS();
+
+   pane();
+
+   toast(
+
+     removing
+       ?G.P[id].n+' removed from the block'
+       :G.P[id].n+' added to the block'
+
+   );
+
+ },
+
+
+ /* CHOOSE A TRADE PARTNER */
+
+ rDeal(id){
+
+   if(
+     !canDeal()||
+     G.P[id]?.t!==G.you
+   )return;
+
+   U.rosterPick=id;
+
+   openS(
+
+     'Choose a partner',
+
+     teamRows('rPartner'),
+
+     navBtn(
+       'rp',
+       id,
+       'Back'
+     ),
+
+     1
+
+   );
+
+ },
+
+
+ /* OPEN TRADE WITH PLAYER INCLUDED */
+
+ rPartner(k){
+
+   const p=G.P[U.rosterPick];
+
+   if(
+     !canDeal()||
+     p?.t!==G.you||
+     !TM[k]||
+     k===G.you
+   )return;
+
+   if(
+     U.tr?.items.length&&
+     !confirm('Replace your unfinished proposal?')
+   )return;
+
+   U.wait=null;
+
+   U.tr=newTr(k);
+
+   toggle(p.id);
+
+   closeS();
+
+   go('trade');
+
+ }
+
+});
 
 let sky0=sky;
 (async()=>{size();if(!calm)requestAnimationFrame(sky0);tint(U.pick);U.conf=TM[U.pick].cf;app.innerHTML=`<div class="fo-space"><img class="fo-hero" src="gls/office.webp" alt="GLS The Front Office"><div class="fo-text-center fo-kicker fo-text-brass">Opening your office</div></div>`;
