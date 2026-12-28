@@ -19278,7 +19278,1269 @@ Object.assign(A,{
  }
 
 });
+/* ==========================================
+   GLS • LIVING LEAGUE
+   MARKET / MEDIA / OWNERSHIP
+========================================== */
 
+;(()=>{
+
+ const toggleBlock=A.rBlock;
+ const originalHub=rosterHub;
+ const originalNews=newsH;
+ const originalDay=dayDone;
+ const originalEnd=dayEnd;
+ const originalScript=ownLine;
+ const originalReply=A.rply;
+ const originalAnswer=A.answer;
+ const originalMiss=miss;
+ const originalDeal=sealed;
+
+
+ /* SAVED CAREER DATA */
+
+ function market(){
+
+   return G.market??={
+
+     active:{},
+     log:[],
+     feed:[],
+     seq:0
+
+   };
+
+ }
+
+
+ /* ACTIVITY HISTORY */
+
+ function record(x,text){
+
+   const m=market();
+
+   m.log.unshift({
+
+     day:gday(),
+     name:x.name,
+     text
+
+   });
+
+   m.log.splice(40);
+
+ }
+
+
+ /* SYNC TRADE BLOCK */
+
+ function syncBlock(){
+
+   const m=market();
+
+   const players=listed();
+
+   const ids=players.map(p=>p.id);
+
+
+   for(const x of Object.values(m.active)){
+
+     if(ids.includes(x.id))continue;
+
+     record(
+
+       x,
+
+       G.P[x.id]?.t===G.you
+         ?'Removed from trade block'
+         :'Left roster'
+
+     );
+
+     delete m.active[x.id];
+
+   }
+
+
+   G.tradeBlock=ids;
+
+
+   for(const p of players){
+
+     if(m.active[p.id])continue;
+
+     const x=m.active[p.id]={
+
+       id:p.id,
+       name:p.n,
+       ref:++m.seq,
+       since:gday(),
+       teams:[],
+       next:SE.add(gday(),1),
+       called:false,
+       press:false
+
+     };
+
+     record(x,'Added to trade block');
+
+   }
+
+   return Object.values(m.active);
+
+ }
+
+
+ A.rBlock=id=>{
+
+   toggleBlock(id);
+
+   if(!RM){
+
+     syncBlock();
+
+     save();
+
+     pane();
+
+   }
+
+ };
+
+
+ /* ==========================================
+    MEDIA ENGINE
+ ========================================== */
+
+ function publish(
+   tag,
+   title,
+   body,
+   take,
+   fan,
+   heat=0
+ ){
+
+   const m=market();
+
+   const feed=m.feed??=[];
+
+   feed.unshift({
+
+     day:gday(),
+     tag,
+     title,
+     body,
+     take,
+     fan,
+     heat
+
+   });
+
+   feed.splice(24);
+
+ }
+
+
+ const mediaButton=()=>navBtn(
+
+   'sportsDesk',
+   '',
+   'The Ledger · TV & Fan Wire'
+
+ );
+
+
+ /* ==========================================
+    TRADE BLOCK TRACKER
+ ========================================== */
+
+ rosterHub=function(){
+
+   if(RM||U.rv!=='b'){
+
+     return originalHub();
+
+   }
+
+   const active=syncBlock();
+
+   const history=market().log;
+
+   return originalHub()+`
+
+     <section class="gl sec fo-stack">
+
+       ${mediaButton()}
+
+       ${active.map(x=>`
+
+         <div class="fo-panel fo-stack">
+
+           <div class="fo-split">
+
+             <b>${esc(x.name)}</b>
+
+             <span class="fo-key">
+               ${dateShort(x.since)}
+             </span>
+
+           </div>
+
+           ${t3([
+
+             [
+               SE.gap(x.since,gday()),
+               'Days listed'
+             ],
+
+             [
+               x.teams.length,
+               'Inquiries'
+             ],
+
+             [
+               x.press?'Public':'Private',
+               'Market'
+             ]
+
+           ])}
+
+           ${x.teams.length?`
+
+             <div class="fo-flex fo-items-center fo-gap-2">
+
+               ${x.teams.map(k=>
+                 logo(k,30)
+               ).join('')}
+
+             </div>
+
+           `:''}
+
+         </div>
+
+       `).join('')}
+
+       <h4>Activity</h4>
+
+       ${history.slice(0,12).map(e=>`
+
+         <div class="fo-row">
+
+           <div class="fo-sub">
+
+             <b>${esc(e.name)}</b>
+
+             <span class="fo-key">
+               ${esc(e.text)}
+             </span>
+
+           </div>
+
+           <small class="fo-text-brass">
+             ${dateShort(e.day)}
+           </small>
+
+         </div>
+
+       `).join('')||`
+
+         <p class="fo-caption">
+           No activity yet.
+         </p>
+
+       `}
+
+     </section>
+
+   `;
+
+ };
+
+
+ /* ==========================================
+    LEAGUE NEWS INTEGRATION
+ ========================================== */
+
+ newsH=function(){
+
+   if(RM)return originalNews();
+
+   return mediaButton()+originalNews();
+
+ };
+
+
+ /* ==========================================
+    THE LEDGER
+ ========================================== */
+
+ A.sportsDesk=(v='paper')=>{
+
+   const feed=market().feed||[];
+
+   openS(
+
+     'The Ledger',
+
+     `
+
+       <div class="fo-stack">
+
+         ${segs(
+
+           'sportsDesk',
+
+           [
+             ['paper','Newspaper'],
+             ['tv','TV'],
+             ['fan','Fan Wire']
+           ],
+
+           v
+
+         )}
+
+         ${feed.map((e,i)=>`
+
+           <article class="fo-panel fo-stack">
+
+             <div class="fo-split">
+
+               <span class="fo-kicker ${
+                 e.tag==='Confirmed'
+                   ?'fo-text-mint'
+                   :'fo-text-brass'
+               }">
+
+                 ${esc(e.tag)}
+
+               </span>
+
+               <span class="fo-key">
+
+                 ${dateShort(e.day)}
+
+               </span>
+
+             </div>
+
+             <h4 class="${
+               i===0
+                 ?'fo-text-[22px]'
+                 :'fo-text-[18px]'
+             }">
+
+               ${esc(e.title)}
+
+             </h4>
+
+
+             ${v==='paper'
+
+               ?`
+
+                 <p class="fo-caption">
+
+                   ${esc(e.body)}
+
+                 </p>
+
+                 <div class="fo-key">
+                   Marcus Bell · The Ledger
+                 </div>
+
+               `
+
+               :v==='tv'
+
+               ?`
+
+                 <div class="fo-stack">
+
+                   <b class="fo-kicker fo-text-mint">
+
+                     ${e.tag==='Final'
+                       ?'AFTER THE HORN'
+                       :'THE DEAL ROOM'
+                     }
+
+                   </b>
+
+                   <div>
+
+                     <b class="fo-text-brass">
+                       Cam Reed
+                     </b>
+
+                     <p class="fo-caption fo-mt-1">
+                       ${esc(e.body)}
+                     </p>
+
+                   </div>
+
+                   <div>
+
+                     <b class="fo-text-mint">
+                       Nia Vale
+                     </b>
+
+                     <p class="fo-caption fo-mt-1">
+                       ${esc(e.take)}
+                     </p>
+
+                   </div>
+
+                 </div>
+
+               `
+
+               :`
+
+                 <div class="fo-stack">
+
+                   ${e.heat>=2?`
+
+                     <span class="fo-kicker fo-text-brass">
+                       TRENDING
+                     </span>
+
+                   `:''}
+
+                   <div>
+
+                     <b class="fo-text-mint">
+                       @Section112
+                     </b>
+
+                     <p class="fo-caption fo-mt-1">
+                       ${esc(e.fan)}
+                     </p>
+
+                   </div>
+
+                   <div>
+
+                     <b class="fo-text-brass">
+                       @FilmFirst
+                     </b>
+
+                     <p class="fo-caption fo-mt-1">
+                       ${esc(e.take)}
+                     </p>
+
+                   </div>
+
+                   <span class="fo-key">
+                     Simulated fan reactions
+                   </span>
+
+                 </div>
+
+               `
+
+             }
+
+           </article>
+
+         `).join('')||`
+
+           <div class="fo-panel">
+
+             Advance the calendar for
+             the next edition.
+
+           </div>
+
+         `}
+
+       </div>
+
+     `,
+
+     navBtn('close','','Done'),
+
+     1
+
+   );
+
+ };
+
+
+ /* ==========================================
+    CONFIRMED TRADE COVERAGE
+ ========================================== */
+
+ sealed=function(tr,...args){
+
+   const before=G.deals.length;
+
+   const result=originalDeal(tr,...args);
+
+   if(!RM&&G.deals.length>before){
+
+     const me=G.deals[0].recs.find(
+       a=>a.k===G.you
+     );
+
+     if(me){
+
+       const got=E.list(me.got);
+
+       const sent=E.list(me.sent);
+
+       publish(
+
+         'Confirmed',
+
+         TM[G.you].nm+' acquire '+got,
+
+         'The return for '+sent+' is '+got+'.',
+
+         me.salary>0
+
+           ?'That adds '+m1(me.salary)+
+            ' to payroll. What’s left for depth?'
+
+           :me.salary<0
+
+           ?'That frees '+m1(-me.salary)+
+            '. Where does that money go next?'
+
+           :'Payroll stays level. This comes down to fit.',
+
+         me.future>0
+
+           ?'Finally, another first-round pick.'
+
+           :me.bestOut>=88
+
+           ?'We better have a plan after giving up that much.'
+
+           :'I need to see the rotation before I buy this.',
+
+         me.bestOut>=85||me.bestIn>=85?3:1
+
+       );
+
+       syncBlock();
+
+       save();
+
+     }
+
+   }
+
+   return result;
+
+ };
+
+
+ /* ==========================================
+    MARKET INTELLIGENCE
+ ========================================== */
+
+ function marketEvent(){
+
+   if(
+
+     RM||
+     !G.job?.met||
+     G.job.fired||
+     G.phase!=='office'||
+     !G.tradeBlock?.length||
+     !canDeal()
+
+   )return;
+
+
+   const m=market();
+
+   const d=gday();
+
+   const list=syncBlock();
+
+   if(m.day===d||d>=SE.KEY.draft)return;
+
+   m.day=d;
+
+
+   const x=list
+
+     .filter(a=>a.next<=d)
+
+     .sort((a,b)=>
+       a.next.localeCompare(b.next)
+     )[0];
+
+
+   if(!x)return;
+
+
+   const p=G.P[x.id];
+
+   const n=p.n;
+
+   const j=G.job;
+
+
+   const ask=j.ask.find(a=>
+
+     a.id===p.id&&a.done!==-1
+
+   );
+
+
+   const keep=
+
+     ask?.t==='keep'||
+
+     (
+
+       j.promise?.type==='loyal'&&
+
+       j.promise.test===p.id
+
+     );
+
+
+   const move=ask?.t==='move'&&!keep;
+
+   const star=p.o>=88||keep;
+
+   const age=SE.gap(x.since,d);
+
+   x.next=SE.add(d,1);
+
+
+   /* OWNER INTERVENTION */
+
+   if(
+
+     !x.called&&
+
+     (star||move)&&
+
+     (!m.call||SE.gap(m.call,d)>=4)&&
+
+     Math.random()<(
+
+       keep ? .92 :
+
+       move ? .55 :
+
+       .42
+
+     )
+
+   ){
+
+     return {
+
+       block:x.ref,
+
+       id:x.id,
+
+       x:keep
+
+         ?'I specifically asked you to keep '+n+
+          '. If his agent calls me tonight, can I tell him he’s staying?'
+
+         :move
+
+         ?'I asked you to move '+n+'. '+
+
+          (
+
+            x.teams.length
+
+              ?'You’ve heard from '+x.teams.length+
+               ' clubs. What’s holding this up?'
+
+              :'Are you getting any traction yet?'
+
+          )
+
+         :'We’re '+recT(G.you)+
+          ' and you’re taking calls on '+n+'. '+
+
+          (
+
+            E.payroll(G,G.you)>CAP.a1
+
+              ?'Is this about getting under the apron?'
+
+              :'Who takes his minutes if we do this?'
+
+          ),
+
+       o:[
+
+         [
+
+           'Take him off the block',
+
+           move?-2:0,
+
+           'Okay. Tell his agent directly.'
+
+         ],
+
+         [
+
+           move
+
+             ?'I’m working on the return'
+
+             :'I’m only listening',
+
+           keep?-2:0,
+
+           move
+
+             ?'Bring me the best offer before you sign off.'
+
+             :'Then keep my name out of it.'
+
+         ],
+
+         [
+
+           'I want to move him',
+
+           keep?-5:0,
+
+           keep
+
+             ?'That goes against what we agreed.'
+
+             :'Show me the return before you commit.'
+
+         ]
+
+       ]
+
+     };
+
+   }
+
+
+   if(unread()>=5)return;
+
+
+   const send=data=>msg({
+
+     ...data,
+
+     ref:x.ref,
+
+     pid:x.id
+
+   });
+
+
+   /* REPORTER LEAK */
+
+   if(
+
+     !x.press&&
+
+     age>=2&&
+
+     (
+
+       star||
+
+       (p.o>=82&&x.teams.length>=2)
+
+     )&&
+
+     x.teams.length&&
+
+     Math.random()<.36
+
+   ){
+
+     x.press=true;
+
+     record(x,'Reporter requested comment');
+
+     publish(
+
+       'Rumor',
+
+       n+' draws trade interest',
+
+       TM[G.you].nm+
+       ' have been linked to preliminary discussions. No agreement has been reached.',
+
+       'Who can match '+m1(p.s)+
+       ' without sacrificing their depth?',
+
+       'What would you even take for '+n+'?',
+
+       star?3:1
+
+     );
+
+     send({
+
+       who:'Marcus Bell',
+
+       role:'The Ledger',
+
+       press:true,
+
+       t:'I’m hearing '+n+
+         ' is available. Are you actively shopping him or just listening? I’m filing tonight.',
+
+       o:[
+
+         [
+
+           'No comment',
+
+           'Understood.'
+
+         ],
+
+         [
+
+           'We’re listening',
+
+           'I’ll quote you on that.'
+
+         ]
+
+       ]
+
+     });
+
+     return;
+
+   }
+
+
+   /* RIVAL FRONT OFFICES */
+
+   if(
+
+     x.teams.length>=4||
+
+     Math.random()>(
+
+       star ? .62 :
+
+       p.o>=80 ? .38 :
+
+       .14
+
+     )
+
+   )return;
+
+
+   x.next=SE.add(d,3);
+
+
+   const c=E.shop(G,[p.id],8).find(a=>
+
+     !x.teams.includes(a.k)&&
+
+     E.check(G,a.tr).ok
+
+   );
+
+
+   if(!c)return;
+
+
+   x.teams.push(c.k);
+
+
+   const assets=E.list(
+
+     c.tr.items
+
+       .filter(i=>i.to===G.you)
+
+       .map(i=>E.short(G,i.id))
+
+   );
+
+
+   record(
+
+     x,
+
+     TM[c.k].nm+' offered '+assets
+
+   );
+
+
+   send({
+
+     k:c.k,
+
+     who:TM[c.k].nm+' front office',
+
+     role:TM[c.k].city,
+
+     deal:c.tr,
+
+     t:'Calling about '+n+'. '+
+
+       (
+
+         E.mode(G,c.k)==='win'
+
+           ?'We need help now. '
+
+           :''
+
+       )+
+
+       'Would you consider '+assets+
+       '? We can hold that for two days.',
+
+     o:[
+
+       ['Review offer'],
+
+       ['Pass','We’ll move on.']
+
+     ]
+
+   });
+
+ }
+
+
+ /* ==========================================
+    CALENDAR INTEGRATION
+ ========================================== */
+
+ dayDone=function(R){
+
+   const stop=originalDay(R);
+
+
+   if(!RM&&R.mine){
+
+     const {w,l,hs,as}=R.mine;
+
+     const margin=Math.abs(hs-as);
+
+     const win=w===G.you;
+
+
+     publish(
+
+       'Final',
+
+       TM[w].nm+' beat '+TM[l].nm+' '+
+
+       Math.max(hs,as)+'–'+Math.min(hs,as),
+
+       recT(G.you)+' for the '+TM[G.you].nm+
+
+       '. '+Math.abs(G.cal.sk)+' straight '+
+
+       (win?'wins.':'losses.'),
+
+       margin<=3
+
+         ?'One possession decided it. I’m starting with the last two minutes.'
+
+         :margin>=20
+
+         ?'A '+margin+
+          '-point gap. Show me the second unit.'
+
+         :'Check the matchups before changing the rotation.',
+
+       win
+
+         ?'I’ll take that one.'
+
+         :'Who are we trusting down the stretch?',
+
+       margin<=3?2:0
+
+     );
+
+   }
+
+
+   if(stop)return stop;
+
+
+   const call=marketEvent();
+
+
+   if(call){
+
+     market().pending=call;
+
+     return 'market';
+
+   }
+
+
+   return stop;
+
+ };
+
+
+ /* ==========================================
+    INCOMING OWNER CALLS
+ ========================================== */
+
+ ownLine=k=>k?.block
+
+   ?k
+
+   :originalScript(k);
+
+
+ dayEnd=async function(why,...rest){
+
+   if(why!=='market'){
+
+     return originalEnd(why,...rest);
+
+   }
+
+
+   const c=market().pending;
+
+   delete market().pending;
+
+
+   if(c&&ownerRing(c)){
+
+     const x=market().active[c.id];
+
+     x.called=true;
+
+     market().call=gday();
+
+     record(x,'Owner called');
+
+     $('#call .cc p').textContent=
+
+       'Trade block · '+x.name;
+
+     save();
+
+     return;
+
+   }
+
+
+   return originalEnd('',...rest);
+
+ };
+
+
+ /* OWNER RESPONSE CONSEQUENCES */
+
+ A.answer=v=>{
+
+   const c=U.own;
+
+   if(c?.block&&!c.done){
+
+     const x=market().active[c.id];
+
+     if(x){
+
+       record(
+
+         x,
+
+         'Owner · '+c.o[+v][0]
+
+       );
+
+       if(+v===0){
+
+         G.tradeBlock=G.tradeBlock.filter(
+
+           id=>id!==c.id
+
+         );
+
+         syncBlock();
+
+       }
+
+     }
+
+   }
+
+   originalAnswer(v);
+
+ };
+
+
+ miss=function(...args){
+
+   if(U.own?.block){
+
+     const x=market().active[U.own.id];
+
+     if(x)record(x,'Missed owner call');
+
+   }
+
+   return originalMiss(...args);
+
+ };
+
+
+ /* ==========================================
+    MEDIA AND TRADE MESSAGE RESPONSES
+ ========================================== */
+
+ A.rply=v=>{
+
+   const [id,i]=v.split('|');
+
+   const a=G.msgs?.find(m=>m.id===id);
+
+
+   if(!a?.pid||a.a!=null){
+
+     return originalReply(v);
+
+   }
+
+
+   const x=market().active[a.pid];
+
+
+   if(
+
+     x?.ref!==a.ref||
+
+     G.P[a.pid]?.t!==G.you||
+
+     !G.tradeBlock?.includes(a.pid)
+
+   ){
+
+     return toast('This listing has ended.');
+
+   }
+
+
+   /* REPORTER RESPONSE */
+
+   if(a.press){
+
+     if(+i){
+
+       publish(
+
+         'On record',
+
+         x.name+' · '+TM[G.you].nm+
+         ' willing to listen',
+
+         '"We’re listening," the front office said.',
+
+         'Hearing offers leaves room to walk away.',
+
+         'That answer just raised the price.',
+
+         2
+
+       );
+
+     }
+
+     record(
+
+       x,
+
+       +i
+
+         ?'Confirmed willingness to listen'
+
+         :'Declined comment'
+
+     );
+
+   }
+
+
+   /* REVIEW REAL TRADE PACKAGE */
+
+   if(a.deal){
+
+     if(!+i){
+
+       if(
+
+         !canDeal()||
+
+         SE.gap(a.day,gday())>=2||
+
+         !alive(a.deal)||
+
+         !E.check(G,a.deal).ok
+
+       ){
+
+         return toast(
+
+           'Offer expired or no longer valid.'
+
+         );
+
+       }
+
+
+       if(
+
+         U.tr?.items.length&&
+
+         !confirm('Replace unfinished proposal?')
+
+       )return;
+
+
+       U.wait=null;
+
+       U.tr=copyTr(a.deal);
+
+       closeS();
+
+       go('trade');
+
+       return;
+
+     }
+
+
+     record(
+
+       x,
+
+       'Passed on '+TM[a.k].nm+' offer'
+
+     );
+
+   }
+
+
+   originalReply(v);
+
+ };
+
+})();
 let sky0=sky;
 (async()=>{size();if(!calm)requestAnimationFrame(sky0);tint(U.pick);U.conf=TM[U.pick].cf;app.innerHTML=`<div class="fo-space"><img class="fo-hero" src="gls/office.webp" alt="GLS The Front Office"><div class="fo-text-center fo-kicker fo-text-brass">Opening your office</div></div>`;
  const q=new URLSearchParams(location.search);lobbyRefresh();const readyWorld=getWorld(()=>{});await Promise.race([C.ready,new Promise(r=>setTimeout(r,650))]);SE.sch={g:seed.nba,ok:1,old:1};
