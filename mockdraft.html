@@ -8112,16 +8112,295 @@ const dealBye=l=>{const t=E.say(BYE.deal[E.rel(G,l.k)>4?2:1]);if(t)msg({k:l.k,wh
 /* ===== SAVES ===== */
 const metas=()=>mem.get('gl-draft-saves')||[],setMetas=l=>mem.set('gl-draft-saves',l),nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const metaOf=g=>({id:g.id,team:g.you,phase:g.phase,kind:g.kind,diff:g.diff,cur:g.cur,job:g.job?g.job.v:null,fired:!!(g.job&&g.job.fired),day:g.cal?g.cal.day:'',rec:g.cal?g.T[g.you].w+'-'+g.T[g.you].l:'',grade:g.phase==='done'?E.report(g,g.you).grade:'',at:Date.now()});
+/* ========================================
+   CAREER STORAGE ENGINE
+======================================== */
+
+let careerDB;
+
+async function disk(key,value){
+
+ const db=await (
+
+   careerDB??=new Promise((ok,no)=>{
+
+     const r=indexedDB.open(
+       'gls-careers-v1',
+       1
+     );
+
+     r.onupgradeneeded=()=>{
+
+       r.result.createObjectStore('games');
+
+     };
+
+     r.onsuccess=()=>ok(r.result);
+
+     r.onerror=()=>no(r.error);
+
+   })
+
+ );
+
+ return new Promise((ok,no)=>{
+
+   const tx=db.transaction(
+
+     'games',
+
+     value===undefined
+       ?'readonly'
+       :'readwrite'
+
+   );
+
+   const s=tx.objectStore('games');
+
+   const r=value===undefined
+
+     ?s.get(key)
+
+     :value===null
+
+     ?s.delete(key)
+
+     :s.put(value,key);
+
+   tx.oncomplete=()=>ok(r.result);
+
+   tx.onabort=()=>no(tx.error);
+
+ });
+
+}
+
+
+// MIGRATE EXISTING CAREERS
+
+async function moveCareers(uid){
+
+ const prefix=
+   'gls27:'+uid+':gl-draft-s-';
+
+ try{
+
+   for(const key of Object.keys(localStorage)){
+
+     if(!key.startsWith(prefix))continue;
+
+     const old=localStorage.getItem(key);
+
+     if(!old)continue;
+
+     if(
+       await disk(key)===undefined &&
+       localStorage.getItem(key)===old
+     ){
+
+       await disk(key,old);
+
+     }
+
+     // Only remove the original after verification
+
+     if(
+       await disk(key)===old &&
+       localStorage.getItem(key)===old
+     ){
+
+       localStorage.removeItem(key);
+
+     }
+
+   }
+
+ }catch(e){
+
+   console.warn(
+     'Migration paused',
+     e.name
+   );
+
+ }
+
+}
+
+
+// CAREER AUTOSAVE
+
 let cloudT=0;
+
 function saveSim(now){
- if(!C.me||!G||G.kind==='room'||!G.id)return;const m=metaOf(G),z=JSON.stringify(G),l=metas().filter(x=>x.id!==m.id);l.unshift(m);
- l.splice(8);
- setMetas(l);mem.set('gl-draft-s-'+m.id,G);
- if(G.kind!=='sim'||!C.me)return;const who=C.me.uid;clearTimeout(cloudT);const f=()=>{if(C.me?.uid===who)C.putSim(m,z).catch(()=>toast('Cloud save failed. This device has a local copy.'))};now?f():cloudT=setTimeout(f,1600)}
+
+ if(
+   !C.me||
+   !G||
+   G.kind==='room'||
+   !G.id
+ )return;
+
+ const uid=C.me.uid;
+
+ const m=metaOf(G);
+
+ const z=JSON.stringify(G);
+
+ const key=storageKey(
+   'gl-draft-s-'+m.id
+ );
+
+ const list=[
+
+   m,
+
+   ...metas().filter(x=>x.id!==m.id)
+
+ ].slice(0,8);
+
+
+ // Small save summaries
+
+ setMetas(list);
+
+
+ // Full career stored in IndexedDB
+
+ const local=disk(key,z)
+
+ .then(()=>true)
+
+ .catch(e=>{
+
+   console.warn(
+     'Device save failed',
+     e.name
+   );
+
+   return false;
+
+ });
+
+
+ // Private mock drafts remain local
+
+ if(m.kind!=='sim'){
+
+   local.then(ok=>{
+
+     if(!ok){
+
+       toast(
+         'Private mock unsaved. Keep this tab open.'
+       );
+
+     }
+
+   });
+
+   return;
+
+ }
+
+
+ // Firebase cloud saving
+
+ clearTimeout(cloudT);
+
+ const send=async()=>{
+
+   if(C.me?.uid!==uid)return;
+
+   try{
+
+     await C.putSim(m,z);
+
+   }catch(e){
+
+     const ok=await local;
+
+     if(C.me?.uid===uid){
+
+       toast(
+
+         ok
+
+         ?'Saved on device. Cloud sync failed.'
+
+         :'Save failed. Keep this tab open.'
+
+       );
+
+     }
+
+   }
+
+ };
+
+ if(now){
+
+   send();
+
+ }else{
+
+   cloudT=setTimeout(send,1600);
+
+ }
+
+}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&U.scr==='game')saveSim(true)});
 async function mergeSims(){if(!C.me)return;try{const u=C.me.uid,c=await C.sims();if(C.me?.uid!==u)return;const l=metas();for(const x of c){const o=l.find(y=>y.id===x.id);if(!o)l.push({...x,far:1});else if(x.at>o.at+15000)Object.assign(o,x,{far:1})}l.sort((a,b)=>b.at-a.at);setMetas(l.slice(0,12))}catch(e){}}
 async function openSim(id){
- if(!C.me||!/^[a-z0-9]{6,24}$/.test(id))return toast('Sign in to resume a career.');const opening=C.me.uid;const m=metas().find(x=>x.id===id);let z=null;if(!m||m.far)z=await C.simState(id).catch(()=>null);if(!z)try{z=localStorage.getItem(storageKey('gl-draft-s-'+id))}catch(e){}
+ if(
+   !C.me||
+   !/^[a-z0-9]{6,24}$/.test(id)
+ ){
+
+   return toast('Sign in to resume.');
+
+ }
+
+ const opening=C.me.uid;
+
+ const m=metas().find(x=>x.id===id);
+
+ const key=storageKey(
+   'gl-draft-s-'+id
+ );
+
+
+ // Read IndexedDB
+
+ let z=await disk(key).catch(()=>null);
+
+
+ // Support older saves
+
+ if(!z){
+
+   try{
+
+     z=localStorage.getItem(key);
+
+   }catch{}
+
+ }
+
+
+ if(C.me?.uid!==opening)return;
+
+
+ // Recover from Firebase when needed
+
+ if(
+   m?.far||
+   (!z&&m?.kind!=='mock')
+ ){
+
+   z=await C.simState(id)
+     .catch(()=>null)||z;
+
+ }
  if(C.me?.uid!==opening)return;let g=null;try{g=JSON.parse(z)}catch(e){}if(!g||g.v!==4){toast('That save didn’t load. Check your connection and try again.');return}
  if(m)m.far=0;leaveRoom();G=g;U.ev=[];if(!G.rule){G.rule='open';for(const q of Object.values(G.K))q.lock=0}if(G.kind!=='room'&&!G.rel)E.people(G);if(G.kind==='sim'&&(G.rep||0)>REP.p){REP.p=G.rep;REP.lv=lvOf(REP.p);mem.set('gl-draft-rep',REP)}if(g.phase==='office'){E.setBoard(LV&&LV.board);G.ev_=(G.ev_||0)+1;U.ev=E.sync(G,LV)}else E.setBoard(g.cls||(LV&&LV.board));enter()}
 function enter(){if(!SE.sch)SE.sch={g:seed.nba,ok:1,old:1};sbK='';rcK='';tripMode='duels';tripText='';LN=[];endLines();Object.assign(U,{tab:'draft',tr:null,call:null,own:null,after:null,vow:0,field:null,q:'',pos:'All',play:true});onClk=-1;shell();scrollTo(0,0);save();if(G.phase==='office'&&G.job)setTimeout(()=>{if(!G||U.scr!=='game'||busy||U.own)return;if(!G.job.met)ownerRing('hello');else if(U.ev.length||Math.random()<.5)ownerRing(G.deals.length?'check':'quiet')},2600);chatter();if(!RM)seasonOn();if(G.job&&!RM&&!G.msgs)setTimeout(()=>{if(G&&!G.msgs&&!busy&&!LN.length)someone()},14000);loop()}
@@ -8577,47 +8856,137 @@ let vox=null,voxOff=false,voxN=0;const lines=new Map(),HUSH='data:audio/wav;base
 
 let callURL='';
 
+/* ========================================
+   ELEVENLABS REQUEST ENGINE
+======================================== */
+
 function fetchLine(t,team=G?.you){
 
- if(mute||!team||!t){
+ const user=C.me;
+
+ if(!user||mute||!team||!t){
+
    return Promise.resolve(null);
+
  }
 
- const key=JSON.stringify([team,t]);
+ const key=JSON.stringify([
+   user.uid,
+   team,
+   t
+ ]);
 
- if(!lines.has(key)){
 
-   // Keep recent voice lines cached
-   if(lines.size>=24){
-     lines.delete(lines.keys().next().value);
-   }
+ // Reuse previously generated audio
 
-   const task=C.line(team,t).catch(e=>{
+ if(lines.has(key)){
 
-     if(lines.get(key)===task){
-       lines.delete(key);
+   return lines.get(key);
+
+ }
+
+
+ const task=(async()=>{
+
+   for(let i=0;i<2;i++){
+
+     if(
+       C.me?.uid!==user.uid||
+       mute
+     )return null;
+
+     try{
+
+       const b=await C.line(team,t);
+
+       if(
+         !b?.size||
+         b.type.startsWith('text/')||
+         b.type.includes('json')
+       ){
+
+         throw Error('Empty audio');
+
+       }
+
+       return b;
+
+     }catch(e){
+
+       const code=Number(e.message);
+
+       console.warn(
+         'ElevenLabs request',
+         e.name,
+         e.message
+       );
+
+
+       // Avoid retrying permanent failures
+
+       if(
+         i||
+         [400,403,429,501].includes(code)
+       ){
+
+         return null;
+
+       }
+
+
+       // Refresh expired authentication
+
+       if(code===401){
+
+         await user.getIdToken(true);
+
+       }else{
+
+         // Retry temporary network failures
+
+         await new Promise(
+           r=>setTimeout(r,650)
+         );
+
+       }
+
      }
 
-     console.warn(
-       'Voice request failed',
-       e.message
-     );
+   }
 
-     return null;
+ })().catch(()=>null);
 
-   });
 
-   lines.set(key,task);
+ // Limit memory consumption
+
+ if(lines.size>=24){
+
+   lines.delete(
+     lines.keys().next().value
+   );
 
  }
 
- return lines.get(key);
+
+ lines.set(key,task);
+
+
+ // Failed audio must never remain cached
+
+ task.then(b=>{
+
+   if(!b&&lines.get(key)===task){
+
+     lines.delete(key);
+
+   }
+
+ });
+
+
+ return task;
 
 }
-
-
-// STOP PREVIOUS AUDIO
-
 function hush(){
 
  ++voxN;
@@ -8695,12 +9064,38 @@ async function speak(t,go,team=G?.you){
 
  if(!blob?.size){
 
-   return toast(
-     'Voice unavailable · Text only'
-   );
+  const area=$('#call .cc');
 
- }
+  if(area){
 
+    let note=area.querySelector(
+      '[data-voice-status]'
+    );
+
+    if(!note){
+
+      note=document.createElement('small');
+
+      note.dataset.voiceStatus='1';
+
+      note.className=
+        'fo-block fo-text-[11px] fo-text-sub fo-mt-1';
+
+      area.append(note);
+
+    }
+
+    note.textContent=C.me
+      ?'Captions only'
+      :'Sign in for voice';
+
+  }
+
+  return;
+
+}
+
+$('#call [data-voice-status]')?.remove();
 
  const audio=vox||(vox=new Audio());
 
@@ -11565,7 +11960,12 @@ document.addEventListener('submit',e=>{if(e.target.id==='cf'){e.preventDefault()
 /* ===== TAPS ===== */
 Object.assign(A,{hub(){LN=[];endLines();closeS();hub()},newsim(){closeS();U.priv=false;teamScreen()},priv(){U.priv=true;teamScreen()},friends(){friends()},mybb(){bbScreen()},career(){careerS()},conf(v){U.conf=v;$('#divs').innerHTML=divs()},
  start(){U.ev=[];G=E.start(U.pick,{id:nid(),kind:U.priv?'mock':'sim',diff:U.diff,clock:U.clock,exp:U.exp,rule:U.rule},LV);G.dl=U.dl;G.staff=['reggie'];sfx.yes();enter()},resume(v){openSim(v)},
- delsim(v,b){if(b.dataset.sure){setMetas(metas().filter(m=>m.id!==v));mem.del('gl-draft-s-'+v);C.dropSim(v).catch(()=>{});hub(1)}else{b.dataset.sure=1;b.textContent='Tap again';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete'}},2600)}},
+ delsim(v,b){if(b.dataset.sure){setMetas(metas().filter(m=>m.id!==v));disk(
+  storageKey('gl-draft-s-'+v),
+  null
+).catch(e=>console.warn('Delete failed',e));
+
+mem.del('gl-draft-s-'+v);C.dropSim(v).catch(()=>{});hub(1)}else{b.dataset.sure=1;b.textContent='Tap again';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Delete'}},2600)}},
  job(){jobS()},tipgo(){const r=reachC().find(z=>z.idea);if(r){U.tr=copyTr(r.idea.tr);go('trade')}},accept(){pickUp()},decline(){miss('You declined the owner’s call',-7)},answer(v){answer(+v)},hangup(){endCall();after()},outdoor(){$('#cine').classList.remove('on');busy=false;if(!wide())U.tab='draft';all();scrollTo(0,0)},
  pft(v){PF.tab=v;U.gm=null;drawPF()},gm(v){U.gm=+v;drawPF(1)},bbreset(){mem.del('gl-draft-bb');bbScreen()},async bbshare(){if(!C.me)return friendsNo('Share your board');const o=myOrder();try{await C.putBoard('My board',o)}catch(e){return toast('Couldn’t save your board.')}give('My 2027 draft board on Greenlight. Tell me who I’m wrong about.',link('board='+C.me.uid))},
  lock(){lockS()},lockyes(){lockYes()},makeroom(){makeRoom()},codejoin(){const v=$('#rcode').value;closeS();joinRoom(v)},joinroom(v){joinRoom(v)},sit(v){RM&&RM.sit(v)},rgo(v,b){b.disabled=true;RM&&RM.start().finally(()=>{b.disabled=false})},rclk(v){RM&&C.setRoom(RM.id,{clock:+v})},rdif(v){RM&&C.setRoom(RM.id,{diff:+v})},invlink(){give(`Draft against me on Greenlight. Room code ${RM.id}.`,link('room='+RM.id))},async invu(v,b){b.disabled=true;try{await C.invite(v,RM.id);b.textContent='Invited'}catch(e){b.disabled=false;toast('Couldn’t invite them.')}},offy(v){RM.yes(v)},offn(v){RM.no(v)},offc(v){const o=RM.offers.find(x=>x.id===v);RM.no(v);U.tr=JSON.parse(o.tr);go('trade');pane()}});
@@ -18200,6 +18600,9 @@ async function restoreOwner(){
  }
  actor=uid;
  if(!uid)return;
+ await moveCareers(uid);
+
+if(C.me?.uid!==uid)return;
  const l=mem.get('gl-draft-rep')||{};
  Object.assign(REP,{p:0,lv:1,xp:150,seen:[]},l);
  const remote=await C.getProfile().catch(()=>null);
