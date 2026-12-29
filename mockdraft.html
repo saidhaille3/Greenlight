@@ -5437,7 +5437,7 @@ if(L==='r3'){
 if(E.back){let ee=await Ba(L==='r4'&&t.crowd&&t.crowd()?t.bowl:E.back.i,"image/webp"),we=new Tt(ee);we.colorSpace=At,we.wrapS=we.wrapT=an,we.anisotropy=s,we.generateMipmaps=!0,we.minFilter=Pn,we.needsUpdate=!0;H.cityLights.value=we;let[Xe,_t]=E.back.box,Xt=new pi({map:we,side:1,depthWrite:!1}),Lt=E.back.at,Zt=Math.PI/180;Xt.userData.glsPano=1;Xt.onBeforeCompile=Jt=>{Jt.uniforms.glintT=H.glintT,Jt.uniforms.houseDisplay={value:L==='r4'?m.jumbo.t:we},Jt.uniforms.arenaRoom={value:L==='r4'?1:0},Jt.uniforms.bA={value:new k(...Lt)},Jt.uniforms.bL={value:[E.back.lon[0]*Zt,E.back.lon[1]*Zt,E.back.lat[0]*Zt,E.back.lat[1]*Zt]},Jt.uniforms.bS={value:E.back.s},Jt.vertexShader=Jt.vertexShader.replace("#include <common>",`#include <common>
 varying vec3 wP;`).replace("#include <begin_vertex>",`#include <begin_vertex>
 wP=(modelMatrix*vec4(transformed,1.)).xyz;`),Jt.fragmentShader=Jt.fragmentShader.replace("#include <common>",`#include <common>
-varying vec3 wP;uniform vec3 bA;uniform float bL[4];uniform float bS,glintT,arenaRoom;uniform sampler2D houseDisplay;`).replace("#include <map_fragment>","vec3 d=normalize(wP-bA);float lo=atan(d.x,-d.z),la=asin(clamp(d.y,-1.,1.));vec2 q=vec2((lo-bL[0])/(bL[1]-bL[0]),(la-bL[2])/(bL[3]-bL[2]));vec2 uv=clamp(q,.001,.999);vec3 pix=textureLod(map,uv,0.).rgb;if(arenaRoom<.5){vec2 px=1./vec2(textureSize(map,0));vec2 dx=vec2(px.x,0.),dy=vec2(0.,px.y);vec3 avg=(textureLod(map,uv+dx,0.).rgb+textureLod(map,uv-dx,0.).rgb+textureLod(map,uv+dy,0.).rgb+textureLod(map,uv-dy,0.).rgb)*.25;pix=max(pix+clamp((pix-avg)*.38,-pix*.23,vec3(.09)),vec3(0.));}float skyTime=glintT;if(arenaRoom>.5){vec2 led=(q-vec2(.392,.744))/vec2(.216,.204);if(led.x>=0.&&led.y>=0.&&led.x<=1.&&led.y<=1.){pix=textureLod(houseDisplay,led,.4).rgb*.96;}else if(q.y>.406&&q.y<.69){vec2 cell=floor(q*vec2(245.,162.));float n=fract(sin(dot(cell,vec2(31.2,8.7)))*1264.21);vec2 c=fract(q*vec2(245.,162.))-.5;float flash=pow(max(0.,sin(n*519.+skyTime*1.6)),16.);pix+=vec3(.33,.52,.63)*step(.967,n)*flash*exp(-dot(c,c)*19.)*min(1.,glintT);}}float luma=dot(pix,vec3(.299,.587,.114));float shimmer=sin(glintT*1.55+q.x*460.+q.y*82.)*sin(glintT*1.16+q.x*380.);diffuseColor.rgb=pix*bS*(1.+shimmer*.095*smoothstep(.25,.91,luma));")};let zt=new cn,bi=[],Ai=1,Ti=[[0,1,2],[0,2,1],[1,2,0]],st=10,vn=[],Ze=(Jt,as,os)=>{for(let Un=0;Un<st;Un++)for(let v=0;v<st;v++){let P=(Me,he)=>[Jt[0]+as[0]*Me/st+os[0]*he/st,Jt[1]+as[1]*Me/st+os[1]*he/st,Jt[2]+as[2]*Me/st+os[2]*he/st],Y=P(Un,v),V=P(Un+1,v),G=P(Un+1,v+1),de=P(Un,v+1);vn.push(...Y,...V,...G,...Y,...G,...de)}},dt=_t[0]-Xe[0],qt=_t[1]-Xe[1],sn=_t[2]-Xe[2];Ze(Xe,[dt,0,0],[0,qt,0]),Ze([Xe[0],Xe[1],_t[2]],[dt,0,0],[0,qt,0]),Ze(Xe,[0,0,sn],[0,qt,0]),Ze([_t[0],Xe[1],Xe[2]],[0,0,sn],[0,qt,0]),Ze(Xe,[dt,0,0],[0,0,sn]),Ze([Xe[0],_t[1],Xe[2]],[dt,0,0],[0,0,sn]),zt.setAttribute("position",new vt(new Float32Array(vn),3)),zt.setAttribute("uv",new vt(new Float32Array(vn.length/3*2),2)),Xt.side=2;let wi=new Yt(zt,Xt);wi.renderOrder=-5,wi.frustumCulled=!1,j.add(wi)}/* Geometry shares the room's reflection probe and camera. World units are metres. */
+varying vec3 wP;uniform vec3 bA;uniform float bL[4];uniform float bS,glintT,arenaRoom;uniform sampler2D houseDisplay;`).replace("#include <map_fragment>","vec3 d=normalize(wP-bA);float lo=atan(d.x,-d.z),la=asin(clamp(d.y,-1.,1.));vec2 q=vec2((lo-bL[0])/(bL[1]-bL[0]),(la-bL[2])/(bL[3]-bL[2]));vec2 uv=clamp(q,.001,.999);if(arenaRoom<.5)uv=vec2(acos(clamp(cos(lo+2.0944),-1.,1.))/3.141593,.5+atan(la*2.6)/2.7);vec3 pix=textureLod(map,uv,0.).rgb;if(arenaRoom<.5){vec2 px=1./vec2(textureSize(map,0));vec2 dx=vec2(px.x,0.),dy=vec2(0.,px.y);vec3 avg=(textureLod(map,uv+dx,0.).rgb+textureLod(map,uv-dx,0.).rgb+textureLod(map,uv+dy,0.).rgb+textureLod(map,uv-dy,0.).rgb)*.25;pix=max(pix+clamp((pix-avg)*.38,-pix*.23,vec3(.09)),vec3(0.));}float skyTime=glintT;if(arenaRoom>.5){vec2 led=(q-vec2(.392,.744))/vec2(.216,.204);if(led.x>=0.&&led.y>=0.&&led.x<=1.&&led.y<=1.){pix=textureLod(houseDisplay,led,.4).rgb*.96;}else if(q.y>.406&&q.y<.69){vec2 cell=floor(q*vec2(245.,162.));float n=fract(sin(dot(cell,vec2(31.2,8.7)))*1264.21);vec2 c=fract(q*vec2(245.,162.))-.5;float flash=pow(max(0.,sin(n*519.+skyTime*1.6)),16.);pix+=vec3(.33,.52,.63)*step(.967,n)*flash*exp(-dot(c,c)*19.)*min(1.,glintT);}}float luma=dot(pix,vec3(.299,.587,.114));float shimmer=sin(glintT*1.55+q.x*460.+q.y*82.)*sin(glintT*1.16+q.x*380.);diffuseColor.rgb=pix*bS*(1.+shimmer*.095*smoothstep(.25,.91,luma));")};let zt=new cn,bi=[],Ai=1,Ti=[[0,1,2],[0,2,1],[1,2,0]],st=10,vn=[],Ze=(Jt,as,os)=>{for(let Un=0;Un<st;Un++)for(let v=0;v<st;v++){let P=(Me,he)=>[Jt[0]+as[0]*Me/st+os[0]*he/st,Jt[1]+as[1]*Me/st+os[1]*he/st,Jt[2]+as[2]*Me/st+os[2]*he/st],Y=P(Un,v),V=P(Un+1,v),G=P(Un+1,v+1),de=P(Un,v+1);vn.push(...Y,...V,...G,...Y,...G,...de)}},dt=_t[0]-Xe[0],qt=_t[1]-Xe[1],sn=_t[2]-Xe[2];Ze(Xe,[dt,0,0],[0,qt,0]),Ze([Xe[0],Xe[1],_t[2]],[dt,0,0],[0,qt,0]),Ze(Xe,[0,0,sn],[0,qt,0]),Ze([_t[0],Xe[1],Xe[2]],[0,0,sn],[0,qt,0]),Ze(Xe,[dt,0,0],[0,0,sn]),Ze([Xe[0],_t[1],Xe[2]],[dt,0,0],[0,0,sn]),zt.setAttribute("position",new vt(new Float32Array(vn),3)),zt.setAttribute("uv",new vt(new Float32Array(vn.length/3*2),2)),Xt.side=2;let wi=new Yt(zt,Xt);wi.renderOrder=-5,wi.frustumCulled=!1,j.add(wi)}/* Geometry shares the room's reflection probe and camera. World units are metres. */
 if(L==='r3'||L==='r4'){
  const tau=Math.PI*2, office=L==='r3';
  const steel=(rgb,metal,rough,emit=0)=>new gi({color:rgb,metalness:metal,roughness:rough,envMap:se,envMapIntensity:1.36,emissive:emit,emissiveIntensity:.88});
@@ -5816,7 +5816,13 @@ function sync(S,live){
  S.real=now;const tot=now.w+now.l,w=clamp(Math.round(now.w+S.adj),0,tot);S.T[you]={w,l:tot-w}}
  for(const p of Object.values(S.P)){const q=by.get(p.k);
   if(!q){if(p.t===p.rt&&p.t!==you&&!p.t0){out.add(p.id);delete S.P[p.id]}continue}
-  const{t,...f}=q;Object.assign(p,f);
+  const{t,...f}=q;
+
+if(p.backOn||p.cleared){
+ delete f.inj;
+}
+
+Object.assign(p,f);
   if(t!==p.rt){const from=p.rt;p.rt=t;if(p.t===from&&!p.t0){if(t!==you&&from!==you){p.t=t;ev.push({t:'move',n:p.n,from,to:t})}else{ev.push({t:'alt',n:p.n,from,to:t});S.alt.unshift({n:p.n,from,to:t,at:Date.now()})}}}
   by.delete(p.k)}
  for(const q of by.values()){const p={...q,id:'p'+(++S.uid),rt:q.t};S.P[p.id]=p;if(q.t===you)ev.push({t:'sign',n:q.n,to:you})}
@@ -5917,7 +5923,19 @@ function hire(S){
  const w={money:pay>CAP.tax?3:1,glory:m==='win'?3:1,loyal:f?2:1,gambler:1.4,builder:m==='build'?3:1,meddler:1.6};let q=rnd()*sum(OT,o=>w[o]),o='builder';for(const z of OT){q-=w[z];if(q<=0){o=z;break}}
  S.job={v:[82,72,64,56][S.diff],ask,o,log:[],miss:0};S.pay0=pay;S.fut0=fut}
 const previewSlot=(S,k)=>{const L=TEAMS.map(t=>t.k).sort((a,b)=>S.T[a].w/(S.T[a].w+S.T[a].l)-S.T[b].w/(S.T[b].w+S.T[b].l));return L.indexOf(k)+1};
-function mood(S,d,why){const J=S.job;if(!J||J.fired)return 0;d=Math.round(d);if(!d)return 0;J.v=clamp(J.v+d,0,100);J.log.unshift({d,why,at:Date.now()});J.log=J.log.slice(0,40);if(J.v<=0)J.fired=true;return d}
+function mood(S,d,why){const J=S.job;if(!J||J.fired)return 0;if(d>0){
+ const talking=String(why).startsWith('Told the owner:');
+
+ d=talking
+   ?0
+   :Math.round(d*(J.v>=75?.35:.6));
+}
+
+d=clamp(Math.round(d),-J.v,100-J.v);
+
+if(!d)return 0;
+
+J.v+=d;J.log.unshift({d,why,at:Date.now()});J.log=J.log.slice(0,40);if(J.v<=0)J.fired=true;return d}
 const got=(S,p)=>p.t0&&p.t0!==S.you;
 const askOk=(S,a)=>{const k=S.you,R=()=>roster(S,k),F=()=>picksOf(S,k).filter(p=>p.y>2027&&p.r===1).length;switch(a.t){
  case'keep':return!!S.P[a.id]&&S.P[a.id].t===k;case'move':case'dump':return!!S.P[a.id]&&S.P[a.id].t!==k;case'star':return R().some(p=>got(S,p)&&p.o>=86);
@@ -11706,7 +11724,7 @@ function newsH(){
 
 }
 function skipS(){const c=G.cal;openS('Skip to',`<div class="list">${[['+7','One week','']].concat(SE.EV.filter(e=>SE.KEY[e[0]]>c.day&&e[0]!=='guar').map(e=>[SE.KEY[e[0]],e[1],SE.fmt(SE.KEY[e[0]],{month:'long',day:'numeric'})+(e[3]?', projected':'')])).map(([v,n,s])=>`<button class="r tap" data-a="simto" data-v="${v}"><span class="t"><b>${n}</b>${s?`<span>${s}</span>`:''}</span><span class="e"><small>${v[0]==='+'?'7 days':SE.gap(c.day,v)+' days'}</small></span></button>`).join('')}</div><p class="note">Things still happen on the way. Big ones stop the clock.</p>`)}
-try{window.glsUHD=localStorage.getItem('glsUHD')==='1'}catch{}
+window.glsUHD=true;
 A.glsQuality=()=>{
  if(!W3||wDead)return;
  window.glsUHD=!window.glsUHD;
@@ -18056,8 +18074,18 @@ function reviewDay(){
  const j=G.job;if(!j||j.fired||!styles[j.o])return;
  const k=G.you,p=j.promise,d=gday();
  if(p&&d>=p.until){
-  const ok={visit:()=>tripRoster().filter(t=>t.done&&opposed(t.game)).length>p.test,money:()=>E.payroll(G,k)<=p.test+.0001,loyal:()=>G.P[p.test]?.t===k,glory:()=>SE.lastOf(G,k,12).some(g=>g.w&&g.d>p.test),dial:()=>new Set((G.callsMade||[]).slice(p.test).map(x=>x.k)).size>=2,protect:()=>E.picksOf(G,k).filter(x=>x.r===1&&x.y>2027).length>=p.test}[p.type]?.();
-  const score=ok?5:j.o==='meddler'?-10:-6;E.mood(G,score,(ok?'Delivered · ':'Missed · ')+p.text);
+  const ok={visit:()=>tripRoster().filter(t=>t.done&&opposed(t.game)).length>p.test,money:()=>E.payroll(G,k)<=p.test+.0001,loyal:()=>G.P[p.test]?.t===k,glory:()=>SE.lastOf(G,k,12).some(g=>g.d>p.test&&(
+ p.target===0
+ ?g.a<115
+ :p.target===1
+ ?g.f-g.a>=5
+ :g.w
+)),dial:()=>new Set((G.callsMade||[]).slice(p.test).map(x=>x.k)).size>=2,protect:()=>E.picksOf(G,k).filter(x=>x.r===1&&x.y>2027).length>=p.test}[p.type]?.();
+const score=E.mood(
+ G,
+ ok?3:j.o==='meddler'?-12:-8,
+ (ok?'Delivered · ':'Missed · ')+p.text
+);
   msg({who:'Ownership',role:'Team Owner',t:(ok?'You kept your word. ':'That commitment is overdue. ')+p.text+'. Job security '+delta(score,0)+'.',o:[['Understood']]});delete j.promise
  }
  j.nextReview||=SE.add(G.cal.from||d,styles[j.o][1]);
@@ -20372,7 +20400,447 @@ MK.ensure=ensure;MK.shows=shows_;MK.stories=stories;MK.settle=settle;
 })();
 /* END GLS PULSE */
 
+/* =========================================================
+   GLS -- CAREER REALISM
+   Medical recovery, durability, ownership and consequences
+   ========================================================= */
 
+;(()=>{
+
+ const oldStep=SE.step;
+ const oldDirective=directive;
+ const oldAnswer=A.answer;
+
+ /* ---------------------------------------------------------
+    PLAYER HEALTH
+    --------------------------------------------------------- */
+
+ SE.step=(s,opt)=>{
+
+  if(RM||!s.cal)return oldStep(s,opt);
+
+  const d=SE.add(
+   s.cal.day,
+   SE.tonight(s)?0:1
+  );
+
+  /* Recover existing injuries */
+
+  for(const p of Object.values(s.P)){
+
+   if(!p.inj)continue;
+
+   p.backOn??=SE.add(
+    d,
+    /^out/i.test(p.inj)?10:3
+   );
+
+   if(d>=p.backOn){
+
+    delete p.inj;
+    delete p.backOn;
+
+    p.cleared=d;
+
+   }
+
+  }
+
+  const result=oldStep(s,opt);
+
+  /* Injuries from simulated games */
+
+  for(const game of result.games.filter(g=>g.sim)){
+
+   for(const k of [game.h,game.a]){
+
+    const players=E.roster(s,k)
+     .filter(p=>!p.inj&&p.cleared!==d)
+     .sort((a,b)=>b.o-a.o);
+
+    if(players.length<=8)continue;
+
+    const backToBack=
+     SE.lastOf(s,k,2)[1]?.d===SE.add(d,-1);
+
+    for(const p of players.slice(0,10)){
+
+     /* Persistent individual durability */
+
+     p.durability??=
+      Math.floor(56+Math.random()*40);
+
+     const risk=
+      (110-p.durability)/3400*
+      (backToBack?1.4:1)*
+      (p.a>=32?1.2:1);
+
+     if(Math.random()>=risk)continue;
+
+     const roll=Math.random();
+
+     const [injury,minimum]=
+      roll<.65
+       ?['Bruised knee',2]
+       :roll<.94
+       ?['Ankle sprain',7]
+       :['Hamstring strain',21];
+
+     const duration=
+      minimum+
+      Math.floor(Math.random()*minimum);
+
+     p.backOn=SE.add(d,duration);
+
+     p.inj=
+      'Out · '+
+      injury+
+      ' · back '+
+      dateShort(p.backOn);
+
+     break;
+
+    }
+
+   }
+
+  }
+
+  return result;
+
+ };
+
+ /* ---------------------------------------------------------
+    CONTEXTUAL OWNERSHIP REVIEWS
+    --------------------------------------------------------- */
+
+ directive=()=>{
+
+  const original=oldDirective();
+
+  const promise=
+   original?.o?.[0]?.[3]?.promise;
+
+  if(!promise)return original;
+
+  const j=G.job;
+  const k=G.you;
+  const d=gday();
+  const t=promise.type;
+
+  const recent=SE.lastOf(G,k,5);
+  const last=recent[0];
+
+  let topic=promise.text;
+
+  const key=t==='glory'?last?.d:t;
+
+  /* Prevent repeated demands */
+
+  if(
+   j.lastAsk===key&&
+   j.askDay&&
+   SE.gap(j.askDay,d)<24
+  )return null;
+
+  j.askDay=d;
+  j.lastAsk=key;
+
+  let ask=original.x.split(
+   ' '+promise.text+' by '
+  )[0];
+
+  let yes=promise.text;
+
+  let reply=
+   'I’ll check the numbers on '+
+   dateShort(promise.until)+'.';
+
+  /* Replies specific to the actual request */
+
+  let push={
+
+   visit:
+    'Which staff assignment should I cancel?',
+
+   money:
+    'What if taking salary gets us a first?',
+
+   loyal:
+    'Would you turn down three firsts for him?',
+
+   dial:
+    'I want a real price, not two courtesy calls.',
+
+   protect:
+    'I’d spend a pick for a starter.'
+
+  }[t];
+
+  let back={
+
+   visit:
+    'Keep the trips. I’ll wait for a gap.',
+
+   money:
+    'Bring me the protections and the tax bill first.',
+
+   loyal:
+    'Three unprotected? Call me before you answer.',
+
+   dial:
+    'Then show me one offer we could sign.',
+
+   protect:
+    'Show me whose minutes he takes first.'
+
+  }[t];
+
+  /* -------------------------------------------------------
+     WIN-NOW OWNER
+     ------------------------------------------------------- */
+
+  if(t==='glory'){
+
+   if(!last)return null;
+
+   const opponent=TM[last.o].nm;
+
+   const next=SE.next(G,k);
+
+   if(!next)return null;
+
+   const upcoming=
+    TM[next[2]===k?next[3]:next[2]].nm;
+
+   const injured=E.roster(G,k)
+    .filter(p=>/^out/i.test(p.inj))
+    .sort((a,b)=>b.o-a.o)[0];
+
+   const allowed=Math.round(
+    recent.reduce((a,v)=>a+v.a,0)/
+    recent.length
+   );
+
+   const scenarios=[
+
+    [
+     `We gave up ${allowed} a night over the last ${recent.length}. Can we keep someone under 115`,
+
+     'Hold an opponent under 115',
+
+     'Yes. Under 115.',
+
+     'I’ll be watching the defense.',
+
+     'I care more about the margin than the pace.',
+
+     'Fair. Show me the stops when it’s close.'
+    ],
+
+    [
+     `${last.f}–${last.a} against the ${opponent}. ${
+       last.w
+       ?'I want separation.'
+       :'I want a response.'
+     } Can we get a win of five points or more`,
+
+     'Win by five or more',
+
+     'We’ll win by five.',
+
+     'Five it is.',
+
+     'I’ll take a one-point win right now.',
+
+     'Then be ready to explain the last possession.'
+    ],
+
+    [
+     `The ${upcoming} are next. Can you get us a win`,
+
+     'Get a win',
+
+     'Yes. Put it on me.',
+
+     'Good. I’ll leave the coach alone.',
+
+     'Do you want a win or a rushed trade?',
+
+     'Keep the picks. Win with this group.'
+    ]
+
+   ];
+
+   const index=
+    injured&&j.hurt!==injured.id
+    ?2
+    :(j.angle||0)%scenarios.length;
+
+   j.hurt=injured?.id;
+
+   j.angle=index+1;
+
+   /* Ownership reacts to actual injuries */
+
+   if(index===2&&injured){
+
+    scenarios[2]=[
+
+     `${injured.n} is out. Can his backups get us a win`,
+
+     'Get a win',
+
+     'Yes. Trust the bench.',
+
+     'Okay. I’ll hold off on a signing.',
+
+     'Wearing out the starters will cost us more.',
+
+     'Agreed. Keep their minutes down.'
+
+    ];
+
+   }
+
+   [
+    ask,
+    topic,
+    yes,
+    reply,
+    push,
+    back
+   ]=scenarios[index];
+
+   ask+=
+    ' by '+
+    dateShort(promise.until)+'?';
+
+   promise.target=index;
+
+   promise.text=topic;
+
+  }
+
+  /* Actual conversation options */
+
+  return {
+
+   x:ask,
+
+   o:[
+
+    [
+     yes,
+     0,
+     reply,
+     {promise}
+    ],
+
+    [
+     push,
+     -1,
+     back
+    ],
+
+    [
+     'WTF? You hired me to run this team.',
+     -7,
+     'Watch your tone. We’ll finish this in writing.',
+     {fight:topic}
+    ]
+
+   ]
+
+  };
+
+ };
+
+ /* ---------------------------------------------------------
+    OWNERSHIP CONFLICT AND MEDIA LEAKS
+    --------------------------------------------------------- */
+
+ A.answer=i=>{
+
+  const call=U.own;
+
+  const topic=
+   call?.o?.[i]?.[3]?.fight;
+
+  if(!topic||call.done)
+   return oldAnswer(i);
+
+  const j=G.job;
+
+  j.fights=(j.fights||0)+1;
+
+  /* Low trust makes leaks more likely */
+
+  const leak=
+   Math.random()<(j.v<50?.6:.2)||
+   j.fights%3===0;
+
+  if(leak){
+
+   MK.publish(
+
+    'Rumor',
+
+    TM[G.you].city+
+    ' ownership and GM clash',
+
+    'A team source describes a heated exchange over a demand to '+
+    lc(topic)+
+    '. Neither side has confirmed the wording.',
+
+    'Watch who speaks for the team next.',
+
+    'Let the GM do the job.',
+
+    2
+
+   );
+
+  }
+
+  oldAnswer(i);
+
+  /* Continue the argument through text messages */
+
+  msg({
+
+   who:'Ownership',
+
+   role:'Team Owner',
+
+   t:
+    'About my request to '+
+    lc(topic)+
+    '. Was that how you meant to speak to me?',
+
+   o:[
+
+    [
+     'I’m sorry for the tone. I stand by my call.',
+
+     'Then we can talk tomorrow.'
+    ],
+
+    [
+     'I meant every word.',
+
+     'We’re meeting with the board.',
+
+     {job:-5}
+    ]
+
+   ]
+
+  });
+
+ };
+
+})();
 
 
 let sky0=sky;
