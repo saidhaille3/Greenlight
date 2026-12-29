@@ -5674,7 +5674,413 @@ if(L==='r2'||L==='r3'){
    );
 
   }
+/* GLS OPEN WORLD -- METROPOLITAN DISTRICT */
 
+if(pano)pano.visible=false;
+
+const blocks=[];
+const add=tower;
+
+tower=function(a,b,w,h,y,top){
+
+ add(a,b,w,h,y,top);
+
+ if(y!==-96)return;
+
+ blocks.push([a,b,a+w,b+h]);
+
+ if(Math.hypot(a,b)<265){
+
+  /* Architectural entrance canopy */
+
+  add(
+   a-.3,b-.3,
+   w+.6,h+.6,
+   -92,-91.65
+  );
+
+  /* Rooftop equipment */
+
+  if(w>10){
+   add(
+    a+.6,b+.6,
+    4,4,
+    top,top+2
+   );
+  }
+
+  /* Street lighting */
+
+  for(const dx of [0,w]){
+
+   add(
+    a+dx,b-.65,
+    .16,.16,
+    -96,-91
+   );
+
+   add(
+    a+dx-.18,b-.83,
+    .52,.52,
+    -91,-90.8
+   );
+
+   flat(
+    a+dx-.2,b-.85,
+    .56,.56,
+    -91.03,
+    [1,.73,.32]
+   );
+
+  }
+
+ }
+
+};
+
+/* NIGHT SKY */
+
+const sky=[.018,.04,.085];
+
+const night=[.001,.004,.018];
+
+flat(
+ -650,-650,
+ 1300,1300,
+ 480,night
+);
+
+for(const [a,b] of [
+
+ [-630,-630],
+ [630,-630],
+ [630,630],
+ [-630,630]
+
+]){
+
+ face(
+  [a,-150,b],
+  [-b,-150,a],
+  [-b,480,a],
+  [a,480,b],
+  sky
+ );
+
+ rgb.splice(-6,6,...night,...night);
+
+}
+
+/* CITY FOUNDATION */
+
+flat(
+ -600,-600,
+ 1200,1200,
+ -96.2,
+ [.006,.01,.022]
+);
+
+/* EXPANDED DOWNTOWN */
+
+for(let i=-12;i<12;i++){
+
+ for(let k=-12;k<12;k++){
+
+  const a=i*42;
+  const b=k*42;
+
+  /* Sidewalks */
+
+  flat(
+   a+4,b+4,
+   34,34,
+   -95.96,
+   [.055,.074,.09]
+  );
+
+  /* Road markings */
+
+  for(let t=0;t<42;t+=6){
+
+   flat(
+    a+t,b,
+    3,.12,
+    -95.95,
+    [.68,.37,.08]
+   );
+
+   flat(
+    a,b+t,
+    .12,3,
+    -95.95,
+    [.68,.37,.08]
+   );
+
+  }
+
+  /* Preserve existing downtown center */
+
+  if(
+   Math.max(
+    Math.abs(i+.5),
+    Math.abs(k+.5)
+   )<4
+  )continue;
+
+  /* Varied skyline */
+
+  const h=
+   -70+
+   R()*100+
+   (R()<.08?75:0);
+
+  tower(
+   a+6,b+6,
+   29,29,
+   -96,h
+  );
+
+  /* High-rise crowns */
+
+  if(h>10){
+
+   tower(
+    a+10,b+10,
+    21,21,
+    h,h+15
+   );
+
+   flat(
+    a+10,b+10,
+    21,21,
+    h+15.2,
+    [1,.6,.25]
+   );
+
+  }
+
+ }
+
+}
+
+/* YOUR OFFICE TOWER */
+
+tower(-5,-5,10,10,-96,-.2);
+
+/* FIRST PERSON EXPLORATION */
+
+B.walkCity=()=>{
+
+ if(a!==j)return;
+
+ B.stop();
+
+ const root=document.getElementById('w3');
+ const cam=o.clone();
+
+ const ui=document.createElement('div');
+
+ const before=root.style.zIndex;
+
+ root.style.zIndex='20000';
+
+ ui.style.cssText=`
+  position:fixed;
+  inset:0;
+  z-index:20001;
+  touch-action:none;
+  user-select:none;
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-around;
+  padding-bottom:10vh;
+ `;
+
+ ui.innerHTML=[
+  '↑ Walk',
+  'Fly',
+  'Office'
+ ].map(v=>
+  '<button class="btn">'+v+'</button>'
+ ).join('');
+
+ document.body.append(ui);
+
+ const [go,fly,exit]=ui.children;
+
+ let X=0;
+ let Z=12;
+ let yaw=Math.PI;
+ let pitch=.12;
+ let moving=false;
+ let air=false;
+ let last=0;
+ let id;
+
+ cam.far=1600;
+ cam.near=.1;
+
+ /* WALK */
+
+ go.onpointerdown=e=>{
+
+  go.setPointerCapture(e.pointerId);
+  moving=true;
+
+ };
+
+ go.onlostpointercapture=()=>{
+  moving=false;
+ };
+
+ /* AERIAL EXPLORATION */
+
+ fly.onclick=()=>{
+
+  if(air&&hit(X,Z)){
+   fly.textContent='Over roof';
+   return;
+  }
+
+  air=!air;
+
+  pitch=air?-1:.12;
+
+  fly.textContent=air?'Land':'Fly';
+
+ };
+
+ /* TOUCH CAMERA */
+
+ ui.onpointerdown=e=>{
+
+  if(e.target!==ui)return;
+
+  ui.setPointerCapture(e.pointerId);
+
+  let x=e.clientX;
+  let y=e.clientY;
+
+  ui.onpointermove=v=>{
+
+   if(v.pointerId!==e.pointerId)return;
+
+   yaw-=(v.clientX-x)*.005;
+
+   pitch=Math.max(
+    -1.5,
+    Math.min(
+     1.45,
+     pitch-(v.clientY-y)*.005
+    )
+   );
+
+   x=v.clientX;
+   y=v.clientY;
+
+  };
+
+ };
+
+ ui.onlostpointercapture=e=>{
+
+  if(e.target===ui){
+   ui.onpointermove=null;
+  }
+
+ };
+
+ /* BUILDING COLLISION */
+
+ function hit(x,z){
+
+  return blocks.some(([l,t,r,b])=>
+
+   x>l-.45&&
+   x<r+.45&&
+   z>t-.45&&
+   z<b+.45
+
+  );
+
+ }
+
+ /* RETURN TO OFFICE */
+
+ exit.onclick=()=>{
+
+  cancelAnimationFrame(id);
+
+  ui.remove();
+
+  root.style.zIndex=before;
+
+  B.start();
+
+ };
+
+ /* WORLD RENDERING */
+
+ function frame(t){
+
+  if(a!==j)return exit.click();
+
+  B.stop();
+
+  const dt=Math.min(
+   .06,
+   (t-last)/1000
+  );
+
+  last=t;
+
+  if(moving){
+
+   const step=dt*(air?48:4);
+
+   const x=X-Math.sin(yaw)*step;
+   const z=Z-Math.cos(yaw)*step;
+
+   if(
+    Math.abs(x)<494&&
+    (air||!hit(x,Z))
+   )X=x;
+
+   if(
+    Math.abs(z)<494&&
+    (air||!hit(X,z))
+   )Z=z;
+
+  }
+
+  cam.aspect=o.aspect;
+
+  cam.updateProjectionMatrix();
+
+  cam.position.set(
+   X,
+   air?155:-94.33,
+   Z
+  );
+
+  cam.rotation.set(
+   pitch,
+   yaw,
+   0,
+   'YXZ'
+  );
+
+  n.render(j,cam);
+
+  id=requestAnimationFrame(frame);
+
+ }
+
+ id=requestAnimationFrame(frame);
+
+};
+
+/* END GLS OPEN WORLD */
   /* STREET LEVEL */
 
   flat(
@@ -6137,7 +6543,8 @@ function league(live){
   const lv=live&&live.ros&&live.ros[t.id];
   const add=(b,l)=>{const by=b?b.by+(b.by>50?1900:2000):0,stale=!b||b.est||yrs>0,p={n:l?l.n:b.n,k:key(l?l.n:b.n),t:t.k,pos:b?b.pos:({G:2,F:3,C:5}[(l.p||'F')[0]]),a:l&&l.a?l.a:2000+Y-by,la:!!(l&&l.a),o:b?b.o:70,s:b?b.s:0,e:b?b.e:Y,op:b?b.op:'U',est:b?b.est:true};
    if(l){p.eid=l.id;if(l.inj)p.inj=l.inj;const c=l.c;if(stale&&c&&c.s>.3){p.s=Math.round(c.s/1e5)/10;p.est=false;if(!b||yrs>0){p.e=Y+Math.min(4,c.y||0);p.op=''}}
-    const q=live.st&&live.st[l.id];if(q&&q.gp>=8){const raw=q.pts+q.reb*.9+q.ast*1.3+q.stl*2+q.blk*1.8+(q.fg?(q.fg-46)*.1:0),so=68+raw*.55,w=clamp(.55-yrs*.25,0,.55),lim=4+yrs*8;p.o=Math.round(b?clamp(b.o*w+so*(1-w),b.o-lim,b.o+lim):clamp(so,66,yrs?98:88));p.line=[q.pts,q.reb,q.ast]}}
+    const q=live.st&&live.st[l.id];if(q&&q.gp>=8){const raw=q.pts+q.reb*.9+q.ast*1.3+q.stl*2+q.blk*1.8+(q.fg?(q.fg-46)*.1:0),so=68+raw*.55,w=clamp(.55-yrs*.25,0,.55),lim=4+yrs*8;p.o=Math.round(b?clamp(b.o*w+so*(1-w),b.o-lim,b.o+lim):clamp(so,66,yrs?98:88));p.startGP=q.gp;
+p.line=[q.pts,q.reb,q.ast]}}
    if(!p.s){p.s=2.4;p.est=true}out.push(p)};
   if(lv&&lv.length>7)for(const l of lv){const kk=key(l.n);let b=TAB.find(x=>x.k===kk);if(!b){const c=TAB.filter(x=>x.t===t.k&&!/ /.test(x.n)&&kk.endsWith(x.k));if(c.length===1)b=c[0]}add(b,l)}else for(const b of TAB)if(b.t===t.k)add(b)}
  return out}
@@ -7187,7 +7594,133 @@ function onDay(S,d){const C=S.cal;if(C.st==='reg')return src(S).filter(g=>g[1]==
 const tonight=S=>{const C=S.cal;return C.st==='reg'&&C.day===C.from&&onDay(S,C.day).some(g=>!C.r[g[0]])};
 const next=(S,k,d)=>{const C=S.cal,lo=!d&&C.day===C.from;d=d||C.day;if(C.st==='reg'){const g=src(S).find(g=>(g[1]>d||lo&&g[1]===d)&&(g[2]===k||g[3]===k)&&!C.r[g[0]]&&!C.skip[g[0]]);if(g)return g;return null}return (C.po&&C.po.g||[]).find(g=>g[1]>d&&(g[2]===k||g[3]===k)&&!C.r[g[0]])||null};
 const lastOf=(S,k,n=5)=>{const C=S.cal,o=[];const L=[...(C.po&&C.po.g||[]).slice().reverse(),...src(S).slice().reverse()];for(const g of L){if(o.length>=n)break;if(g[2]!==k&&g[3]!==k)continue;const r=C.r[g[0]]||(C.skip[g[0]]&&g[6]?[g[4],g[5]]:null);if(!r)continue;const h=g[2]===k;o.push({d:g[1],h,o:h?g[3]:g[2],f:h?r[0]:r[1],a:h?r[1]:r[0],w:(r[0]>r[1])===h,sim:!!r[2]})}return o};
-function result(S,g,r,sim){S.cal.r[g[0]]=sim?[r[0],r[1],1]:[r[0],r[1]];const w=r[0]>r[1]?g[2]:g[3],l=r[0]>r[1]?g[3]:g[2];if(S.cal.st==='reg'){S.T[w]={w:S.T[w].w+1,l:S.T[w].l};S.T[l]={w:S.T[l].w,l:S.T[l].l+1}}return{g,h:g[2],a:g[3],hs:r[0],as:r[1],w,l,sim:!!sim}}
+/* GLS SEASON STATISTICS ENGINE */
+
+function logBox(S,k,score){
+
+ const table=S.cal.lines??={};
+
+ const rows=stars(S,k,score);
+
+ /* Expand the rotation */
+
+ for(const p of E.roster(S,k)
+  .sort((a,b)=>b.o-a.o)){
+
+  if(rows.length>=10)break;
+
+  if(
+   !/^out/i.test(p.inj)&&
+   !rows.some(r=>r.id===p.id)
+  ){
+
+   rows.push({
+
+    id:p.id,
+
+    n:p.n,
+
+    pts:2+Math.floor(Math.random()*7),
+
+    reb:Math.floor(Math.random()*5),
+
+    ast:Math.floor(Math.random()*4)
+
+   });
+
+  }
+
+ }
+
+ /* Match player scoring to final score */
+
+ const total=rows.reduce(
+  (s,r)=>s+r.pts,
+  0
+ );
+
+ let used=0;
+ let weight=0;
+
+ for(const r of rows){
+
+  const p=S.P[r.id];
+
+  weight+=total?r.pts:1;
+
+  const next=Math.round(
+
+   score*weight/
+   (total||rows.length)
+
+  );
+
+  r.pts=next-used;
+
+  used=next;
+
+  /* Keep playoff numbers separate */
+
+  if(S.cal.st!=='reg')continue;
+
+  const gp=p.startGP||0;
+
+  const t=table[r.id]??=[
+
+   gp,
+
+   ...[0,1,2].map(i=>
+
+    Math.round(
+     (p.line?.[i]||0)*gp
+    )
+
+   )
+
+  ];
+
+  /* Games played */
+
+  t[0]++;
+
+  /* Points */
+
+  t[1]+=r.pts;
+
+  /* Rebounds */
+
+  t[2]+=r.reb;
+
+  /* Assists */
+
+  t[3]+=r.ast;
+
+  /* Recalculate season averages */
+
+  p.line=t.slice(1).map(
+
+   v=>v/t[0]
+
+  );
+
+ }
+
+ return rows.sort(
+  (a,b)=>b.pts-a.pts
+ );
+
+}
+
+/* END GLS SEASON STATISTICS ENGINE */
+function result(S,g,r,sim){
+
+ const boxes={
+
+  [g[2]]:logBox(S,g[2],r[0]),
+
+  [g[3]]:logBox(S,g[3],r[1])
+
+ };S.cal.r[g[0]]=sim?[r[0],r[1],1]:[r[0],r[1]];const w=r[0]>r[1]?g[2]:g[3],l=r[0]>r[1]?g[3]:g[2];if(S.cal.st==='reg'){S.T[w]={w:S.T[w].w+1,l:S.T[w].l};S.T[l]={w:S.T[l].w,l:S.T[l].l+1}}return{boxes,g,h:g[2],a:g[3],hs:r[0],as:r[1],w,l,sim:!!sim}}
 /* One day goes by. Days that already happened use the real scores. Everything after that is projected. */
 function step(S,o={}){
  const C=S.cal,d=tonight(S)?C.day:add(C.day,1),out=[],you=S.you,ctx={},real=today();C.day=d;const G_=onDay(S,d),y=add(d,-1),tired=k=>C.st==='reg'&&src(S).some(g=>g[1]===y&&(g[2]===k||g[3]===k));
@@ -7217,7 +7750,23 @@ function status(S,k){const C=S.cal,p=C.po;if(C.st==='reg')return{on:1};if(p.cham
 /* the desk is closed after the deadline until your season is over */
 const closed=S=>{const C=S.cal;if(!C||S.dl==='off'||C.day<=KEY.dead)return false;return !(C.st!=='reg'&&!status(S,S.you).on)};
 /* made up box score lines for your own game */
-function stars(S,k,pts){const L=E.roster(S,k).filter(p=>!(p.inj&&/^out/i.test(p.inj))).sort((a,b)=>b.o-a.o).slice(0,8);const w=L.map(p=>Math.max(2,(p.line?p.line[0]:(p.o-66)*.95)*(1+nrm()*.26))),t=sum(w)/.93;return L.map((p,i)=>({id:p.id,n:p.n,pts:Math.max(0,Math.round(w[i]/t*pts)),reb:Math.max(0,Math.round((p.line?p.line[1]:4)*(1+nrm()*.35))),ast:Math.max(0,Math.round((p.line?p.line[2]:3)*(1+nrm()*.38)))})).sort((a,b)=>b.pts-a.pts)}
+function stars(S,k,pts){const L=E.roster(S,k).filter(p=>!(p.inj&&/^out/i.test(p.inj))).sort((a,b)=>b.o-a.o).slice(0,8).map(p=>({
+
+ ...p,
+
+ line:p.baseLine??=p.line?.slice()||[
+
+  Math.max(4,(p.o-66)*.95),
+
+  1+p.pos*1.2,
+
+  p.pos<3?5:2
+
+ ]
+
+}));
+
+const w=L.map(p=>Math.max(2,(p.line?p.line[0]:(p.o-66)*.95)*(1+nrm()*.26))),t=sum(w)/.93;return L.map((p,i)=>({id:p.id,n:p.n,pts:Math.max(0,Math.round(w[i]/t*pts)),reb:Math.max(0,Math.round((p.line?p.line[1]:4)*(1+nrm()*.35))),ast:Math.max(0,Math.round((p.line?p.line[2]:3)*(1+nrm()*.38)))})).sort((a,b)=>b.pts-a.pts)}
 /* quarter by quarter, so a night at the arena can be watched */
 function flow(hs,as,key=''){
  // The result comes from the league. Build a stable, possession-sized replay independent of career RNG.
@@ -10064,7 +10613,28 @@ return `<div class="hq"><div class="hqt"><button class="gl daybar" data-a="calo"
 ${g?logo(o,34):''}<div class="nx">${g?`<b>${g[2]===G.you?'':'at '}${nmT(o)}</b><small>${n<1?'Tonight':n===1?'Tomorrow':n<7?SE.fmt(g[1],{weekday:'long'}):SE.fmt(g[1],{month:'short',day:'numeric'})}${se?`, series ${se.w[se.hi===G.you?0:1]}–${se.w[se.hi===G.you?1:0]}`:''}</small>`:`<b>${st.champ?'Champions':c.st==='reg'?'No games left':'Season over'}</b><small>${gdays()} days to the draft</small>`}</div>
 ${L?`<em class="${L.w?'':'l'}" aria-label="Last game, ${L.w?'won':'lost'} ${L.f} to ${L.a}"><i>${L.w?'W':'L'}</i> ${L.f}–${L.a}</em>`:''}</button></div>
 <div class="hqb">${W3||!wDead?'':`<div class="spots">${Object.entries(TAGN).map(([k,v])=>`<button class="gl" data-a="spot" data-v="${k}">${v}</button>`).join('')}</div>`}${left<=10?`<p class="evl">${ev[1]} in ${left} day${left===1?'':'s'}</p>`:''}
-<div class="deskm ${U.desk?'on':''}" id="deskm"><div><div class="gl">${officeActions()}<button class="gmQuickBtn" data-a="sim1"><span class="gmQuickIcon">${ic('moon')}</span><span class="gmQuickLabel">${SE.tonight(G)?'Tonight':'Next day'}</span></button>${wDead?'':'<button class="gmQuickBtn" style="grid-column:1/-1;min-height:44px;height:44px;font-size:14px;border-top:1px solid #ffffff21" data-a="glsQuality">'+qualityName()+'</button>'}</div></div></div>
+<div class="deskm ${U.desk?'on':''}" id="deskm"><div><div class="gl">${officeActions()}
+
+${roomOf()==='r3'?`
+
+ <button
+  class="gmQuickBtn"
+  data-a="cityWalk"
+ >
+
+  <span class="gmQuickIcon">
+   ${ic('home')}
+  </span>
+
+  <span class="gmQuickLabel">
+   Downtown
+  </span>
+
+ </button>
+
+`:''}
+
+<button class="gmQuickBtn" data-a="sim1"><span class="gmQuickIcon">${ic('moon')}</span><span class="gmQuickLabel">${SE.tonight(G)?'Tonight':'Next day'}</span></button>${wDead?'':'<button class="gmQuickBtn" style="grid-column:1/-1;min-height:44px;height:44px;font-size:14px;border-top:1px solid #ffffff21" data-a="glsQuality">'+qualityName()+'</button>'}</div></div></div>
 <div class="deskb"><button class="rb" data-a="desk" aria-expanded="${!!U.desk}" aria-controls="deskm" aria-label="Your desk">${ic('desk')}${mail?`<em class="gmUnread">${mail>99?'99':mail}</em>`:''}</button><button class="btn go" data-a="${g?'simg':'simw'}">${g?'Next game':'Next week'}</button><button class="rb" data-a="simx" aria-label="Skip to a date">${ic('skip')}</button></div></div></div>`}
 /* ---------- time goes by ---------- */
 const CL={};function calGames(ym){const c=G.cal,o={},Y=G.you;const add=g=>{const r=c.r[g[0]]||(c.skip[g[0]]&&g[6]?[g[4],g[5]]:g[6]&&g[1]<=c.from?[g[4],g[5]]:null),h=g[2]===Y;o[+g[1].slice(8)]={o:h?g[3]:g[2],h,r:r?[h?r[0]:r[1],h?r[1]:r[0],r[2]]:null,g}};for(const g of(c.g||(SE.sch&&SE.sch.g)||[]))if(g[1].startsWith(ym)&&(g[2]===Y||g[3]===Y))add(g);if(c.po)for(const g of c.po.g)if(g[1].startsWith(ym)&&(g[2]===Y||g[3]===Y))add(g);return o}
@@ -10095,7 +10665,7 @@ async function dayEnd(why,cnt,wl,own){const c=G.cal,k=G.you,M=U.lastG;U.lastG=nu
  if(cnt>1&&wl[0]+wl[1]>1)toast(`${wl[0]}-${wl[1]} over ${cnt} days. You’re ${recT(k)}.`);else if(M&&cnt===1)finalS(M)}
 function champ(){busy=true;burst(...cen(),160,['#d8bd86','#fff',tcol[0]]);sfx.mine();cine(`<div class="verdict y">${logo(G.you)}<div class="rs">Champions</div><q>Nobody can ever take tonight away from you.</q><button class="btn" data-a="cont3">Take it in</button></div>`);return true}
 function draftDay(){G.phase=G.lot?'set':'pre';U.field=null;if(!wide())U.tab='draft';else U.tab='board';save();all();scrollTo(0,0);toast('Draft night.')}
-function finalS(M){const k=G.you,h=M.h===k,w=M.w===k,f=h?M.hs:M.as,a=h?M.as:M.hs,op=h?M.a:M.h,mk=x=>`<div class="bx">${x.map((p,i)=>`<div class="${i?'':'t'}"><b>${esc(p.n)}</b><span class="num">${p.pts}</span><span class="num">${p.reb}</span><span class="num">${p.ast}</span></div>`).join('')}</div>`;const S=M.sim?SE.stars(G,k,f).slice(0,4):null;
+function finalS(M){const k=G.you,h=M.h===k,w=M.w===k,f=h?M.hs:M.as,a=h?M.as:M.hs,op=h?M.a:M.h,mk=x=>`<div class="bx">${x.map((p,i)=>`<div class="${i?'':'t'}"><b>${esc(p.n)}</b><span class="num">${p.pts}</span><span class="num">${p.reb}</span><span class="num">${p.ast}</span></div>`).join('')}</div>`;const S=M.sim?M.boxes?.[k]?.slice(0,4):null;
  openS(w?'You won':'You lost',`<div class="fin ${w?'w':''}"><div>${logo(k,72)}<b class="num">${f}</b></div><i>Final</i><div>${logo(op,72)}<b class="num">${a}</b></div></div><p class="note" style="text-align:center">${SE.fmt(G.cal.day)}. ${h?'Home':'On the road'}. You’re ${recT(k)}.${M.sim?'':' This is the real final.'}</p>${S?`<div class="bx hd_"><div><b>Your leaders</b><span>Pts</span><span>Reb</span><span>Ast</span></div></div>${mk(S)}`:''}<p class="xpl">+${w?G.cal.st==='reg'?15:26:4} XP</p>`,'<button class="btn go" data-a="close">Done</button>')}
 /* ---------- a night at the arena ---------- */
 function gameS(){const g=SE.next(G,G.you);if(!g)return;const h=g[2]===G.you,o=h?g[3]:g[2],n=SE.gap(G.cal.day,g[1]);openS(n<1?'Tonight':n===1?'Tomorrow night':SE.fmt(g[1]),`<div class="fin"><div>${logo(h?o:G.you,72)}<b>${nmT(h?o:G.you)}</b><span>${recT(h?o:G.you)}</span></div><i>at</i><div>${logo(h?G.you:o,72)}<b>${nmT(h?G.you:o)}</b><span>${recT(h?G.you:o)}</span></div></div>`,`<button class="btn" data-a="gsim">Just the score</button><button class="btn go" data-a="gwatch">Go to the game</button>`)}
@@ -12078,6 +12648,15 @@ function newsH(){
 }
 function skipS(){const c=G.cal;openS('Skip to',`<div class="list">${[['+7','One week','']].concat(SE.EV.filter(e=>SE.KEY[e[0]]>c.day&&e[0]!=='guar').map(e=>[SE.KEY[e[0]],e[1],SE.fmt(SE.KEY[e[0]],{month:'long',day:'numeric'})+(e[3]?', projected':'')])).map(([v,n,s])=>`<button class="r tap" data-a="simto" data-v="${v}"><span class="t"><b>${n}</b>${s?`<span>${s}</span>`:''}</span><span class="e"><small>${v[0]==='+'?'7 days':SE.gap(c.day,v)+' days'}</small></span></button>`).join('')}</div><p class="note">Things still happen on the way. Big ones stop the clock.</p>`)}
 window.glsUHD=true;
+A.cityWalk=()=>{
+
+ if(W3?.room==='r3'){
+
+  W3.walkCity?.();
+
+ }
+
+};
 A.glsQuality=()=>{
  if(!W3||wDead)return;
  window.glsUHD=!window.glsUHD;
@@ -19637,7 +20216,7 @@ function package_(x,o){const k=o.k,p=G.P[x.id],w=o.want||'';let tr=null,kind='of
  if(!tr)tr=two(k,x.id,w);if(!tr&&(tr=three(k,x.id,w)))kind='three';if(!tr&&(tr=dump(k,x.id)))kind='cap';
  return tr?{tr,kind}:null}
 function followUp(x,o){const k=o.k,n=x.name;
- if(o.next==='more'){o.next=null;const sty=G.fo?.[k]?.s;if((sty==='hothead'&&R()<.45)||(o.n>=2&&R()<.25)){log(x,k,'Walked away','out',-3);send(x,k,{t:one([`We went as far as we’re going. Good luck with ${n}.`,`My owner heard “more” and hung up on me. We’re out.`]),o:[]});return leak(x,k,'walk')}
+ if(o.next==='more'){o.next=null;const sty=G.fo?.[k]?.s;if((sty==='hothead'&&R()<.45)||(o.n>=2&&R()<.25)){log(x,k,'Walked away','out',-3);send(x,k,{t:one([`We went as far as we’re going. Good luck with ${n}.`,`My owner heard "more" and hung up on me. We’re out.`]),o:[]});return leak(x,k,'walk')}
   const s=o.n<3&&E.sweeten(G,{k,tr:o.tr});if(s&&judged(s.tr)){offer(x,k,s.tr,one([`Okay. We added ${E.short(G,s.add)}.`,`You win that one. ${E.short(G,s.add)} is in.`]),'rev');return leak(x,k,'raise')}
   if(alive(o.tr)&&E.check(G,o.tr).ok){offer(x,k,o.tr,one(['There isn’t more. This is the offer.','I asked. The answer was no. Same deal, last time.']),'final',0,1);return leak(x,k,'final')}
   log(x,k,'Couldn’t improve the offer','talk',-1);return}
@@ -19859,7 +20438,7 @@ const SAY={
   r:[x=>`Somebody already made the ${x.p} jersey edit. It has the wrong number and I still saved it.`,x=>`Who leaked ${x.p}? It was somebody at the front desk. It’s always the front desk.`],
   '3':[x=>`Three-team trade at midnight. I was going to sleep. I was.`],
   '$':[x=>`Imagine being the pick that gets attached to somebody’s contract.`],
-  x:[x=>`The ${x.K} really said “new phone, who’s this.”`],
+  x:[x=>`The ${x.K} really said "new phone, who’s this."`],
   d:[x=>`Phones up. This is not a drill.`],
   q:[x=>`It’s too quiet. Somebody is typing.`]},
  carl:{
@@ -20003,7 +20582,7 @@ elena:[f=>({title:`Nobody knows what a general manager does all day`,deck:'A fai
  `What I would like to know is whether the waiting has a shape. The best ones can tell you what they’re waiting for. The others can only tell you how long it’s been.`],pull:'The best ones can tell you what they’re waiting for.'}),
  f=>({title:`${f.star.n} and the weight of a ${f.W>=f.Lo?"good":"long"} year`,deck:'What a city asks of one player, and what it owes him back.',ps:[
  `There’s a mural of him going up on the side of a laundromat, I’m told. That’s how you know. Nobody paints a mural of a team’s flexibility.`,
- `${f.star.n} is ${f.star.a}. ${f.star.a<=25?'At that age every good night feels like the start of something, and people begin to spend it before it’s earned.':f.star.a>=31?'At that age the good nights are counted, by him first and then by everyone.':'Those are the years people will mean later when they say “back then.”'}`,
+ `${f.star.n} is ${f.star.a}. ${f.star.a<=25?'At that age every good night feels like the start of something, and people begin to spend it before it’s earned.':f.star.a>=31?'At that age the good nights are counted, by him first and then by everyone.':'Those are the years people will mean later when they say "back then."'}`,
  `The ${f.T} are ${f.rec} and he’s the reason the number is worth discussing. The rest of it, the ${f.need[0]?f.need[0].toLowerCase()+' minutes':'bench minutes'}, the picks, the calls about calls, all of that is just the frame.`,
  `I’d only say this to the people upstairs. Murals don’t come down easily. Build something worth standing in front of.`],pull:'Nobody paints a mural of a team’s flexibility.'})],
 vince:[f=>({title:`I was right about the ${f.T} and I’d like it in writing`,deck:'A guest column nobody asked for.',ps:[
@@ -20017,7 +20596,7 @@ vince:[f=>({title:`I was right about the ${f.T} and I’d like it in writing`,de
  `I was too kind.`,
  `${f.rec}. ${m1(f.pay)}. Do the division yourself, because I don’t want to be the one to tell you.`],pull:'I was too kind.'})],
 tank:[f=>({title:`This league forgot how to be uncomfortable`,deck:'Tank Gaines, in his own words.',ps:[
- `My second year a veteran put me on the floor in practice. Didn’t help me up. Said, “Now you know where the floor is.” Best coaching I ever got.`,
+ `My second year a veteran put me on the floor in practice. Didn’t help me up. Said, "Now you know where the floor is." Best coaching I ever got.`,
  `I watch the ${f.T} and I see talent. ${f.star.n} would’ve played in any era. What I don’t see is somebody who makes the other team tired of being there.`,
  `${f.net>=3?`They’re winning by a lot lately, so nobody wants to hear it. That’s fine. You don’t find out what you’re made of when you’re up twelve.`:`They’ve been in tight ones. Tight games go to the team that enjoys them. I need to see one guy enjoying it.`}`,
  `Go get me a ${(f.need[0]||'power forward').toLowerCase()} with bad manners. That’s the column.`],pull:'Go get me somebody with bad manners.'})]};
@@ -20135,7 +20714,7 @@ function wireStory(e){
    para(previewNext(b.next),'Up next')
  }else if(t==='deal'||e.tag==='Confirmed'){
    para(`The agreement is official. ${e.take}`);
-   if(old)para(`The first clue in our files came on ${D_(old[0])}, when the headline read “${old[1]}.” Now the question switches from price to playing time.`,'How it developed');
+   if(old)para(`The first clue in our files came on ${D_(old[0])}, when the headline read "${old[1]}." Now the question switches from price to playing time.`,'How it developed');
    para(cutLine(B),'The new payroll');
    if(Number.isFinite(x.future))para(`${x.future===0?'The count of future firsts stays level.':`The move ${x.future>0?'adds':'costs'} ${Math.abs(x.future)} future first${Math.abs(x.future)===1?'':'s'} on balance.`} ${C} now holds ${B.firsts} first-round ${B.firsts===1?'pick':'picks'} beyond 2027. Protections affect how much of that inventory a rival will actually value.`);
    para(rotation(B),'The next rotation');para(previewNext(b.next))
@@ -20143,7 +20722,7 @@ function wireStory(e){
    const self=p.t===B.k,club=TM[p.t]?.city||C,team=p.t===o?.k?op:T;
    const frame={interest:'A price check is the first step. There is no agreement to report.',offer:'There is a proposal on the table. Both sides still have to agree on the return.',raise:'A second bid changes the leverage. It tells the seller that the first offer left something in reserve.',three:'The third club changes where contracts can land. It will want a reason to tie up its books.',cap:'What matters here is the net salary left after the exchange. Taking back a similar contract would defeat the point.',final:'A last offer puts a price on waiting. Let it lapse and the next call may be to a different front office.',walk:'One bidder is out. That ends this conversation, even if another club decides to call.'};
    para(frame[t]||e.take);
-   if(old)para(`On ${D_(old[0])} we reported “${old[1]}.” ${t==='walk'?'That route is now closed.':t==='raise'?'The buyer has moved. The seller can afford to ask what changed.':'Today’s development is the next piece of that negotiation.'}`,'Earlier coverage');
+   if(old)para(`On ${D_(old[0])} we reported "${old[1]}." ${t==='walk'?'That route is now closed.':t==='raise'?'The buyer has moved. The seller can afford to ask what changed.':'Today’s development is the next piece of that negotiation.'}`,'Earlier coverage');
    para(`${p.n}, ${p.a}, ${t==='walk'?'was':'is'} a ${roleAt[p.pos]} on a ${m1(p.s)} contract. ${p.inj?`His health is part of the calculation. The injury report lists ${p.inj}.`:p.line?.length===3&&p.line.every(Number.isFinite)?`His line on file is ${p.line[0].toFixed(1)} points, ${p.line[1].toFixed(1)} rebounds and ${p.line[2].toFixed(1)} assists per game.`:p.a<25?'A buyer can afford to wait for another step in his development.':p.a>=31?'Teams weighing that salary will want a role for him right away.':'The acquiring team would be paying for production during his prime.'}`,'The player');
    if(o&&self&&t!=='walk'){
     para(`The ${op} are ${o.record}. ${o.depth.length?`${o.fit===0?`${p.n} would move straight to the front of the line at ${roleAt[p.pos]}. The question is whether ${o.depth[0]} stays in the closing five alongside him or becomes part of the price.`:o.fit===1?`${o.depth[0]} already has a claim on the starting job. Can the two share the floor, or would ${p.n} run the second unit?`:`With ${nameList(o.depth)} already at ${roleAt[p.pos]}, it’s hard to see a regular shift for ${p.n} unless one of those two goes the other way.`}`:`They have no listed ${roleAt[p.pos]}. The path to minutes is clear.`}`,'Why this club');
@@ -20153,7 +20732,7 @@ function wireStory(e){
    if(self&&t!=='walk')para(cutLine(B),'The seller’s side');
    if(b.days>=0&&t!=='walk')para(b.days?`There ${b.days===1?'is one day':'are '+b.days+' days'} left before the trade deadline.`:'The trade deadline is today.');
  }else{
-   para(e.take);if(old)para(`On ${D_(old[0])}, the story was “${old[1]}.” That sets the standard for how today’s statement will be judged.`,'On the record');
+   para(e.take);if(old)para(`On ${D_(old[0])}, the story was "${old[1]}." That sets the standard for how today’s statement will be judged.`,'On the record');
    para(rotation(B),'The basketball question');para(cutLine(B),'The budget');para(previewNext(b.next),'Next game')
  }
  return {day,title,tag,deck,heads:head,ps,fan:e.fan}
@@ -20728,7 +21307,7 @@ function studio(){shows=shows_();show=Math.min(show,shows.length-1);const[title,
  <h3 style="font-size:21px;margin:26px 0 4px">Also on</h3><div class="mgrid">${shows.map(([n,h,d],i)=>i===show?'':`<button class="art" data-a="tvShow" data-v="${i}"><span style="min-width:0"><b style="font-family:var(--head)">${esc(n)}</b><small>${esc(h)}</small></span><span style="display:flex">${cast_(i).slice(0,3).map((k,j)=>`<span style="margin-left:${j?-14:0}px">${by(k,38)}</span>`).join('')}</span></button>`).join('')}</div></div>`}
 A.tvStep=v=>{const n=shows[show][4].length;beat=(beat+Number(v)+n)%n;sfx.tap();pane()};A.tvShow=v=>{show=+v;beat=0;U.mt='tv';U.tab==='media'?(pane(),scrollTo({top:0,behavior:calm?'auto':'smooth'})):go('media')};
 A.callin=()=>openS('Open Line',`<div class="fo-stack"><div class="fo-flex fo-items-center fo-gap-3">${by('cam',52)}<div><b>Cam Reed</b><p class="fo-caption">We have the general manager on the line. I did not expect to say that today. What do you want people to know?</p></div></div>${[['stand','We believe in this group','Steady. Nobody gets excited, nobody gets hurt.'],['move','A move is coming','Fans will love it. You have two weeks to make a trade, and everybody will be counting.'],['vince','I have something to say to Vince','Fun for the fans. Your owner may not laugh.']].map(([k,t,d])=>`<button class="fo-row" data-a="callsay" data-v="${k}"><span class="fo-sub"><b>${t}</b><span class="fo-key fo-block fo-mt-1">${d}</span></span></button>`).join('')}</div>`,navBtn('close','','Hang up'),1);
-A.callsay=k=>{const s=st(),T=nm(G.you);s.call=gday();if(k==='stand')MK.publish('On record',`“We believe in this group,” ${T} GM says on Open Line`,`The general manager called into the show and backed the current roster.`,'That’s the right thing to say. We’ll see how long it stays true.','He sounded calm. I hate that he sounded calm.',1,{t:'record'});
+A.callsay=k=>{const s=st(),T=nm(G.you);s.call=gday();if(k==='stand')MK.publish('On record',`"We believe in this group," ${T} GM says on Open Line`,`The general manager called into the show and backed the current roster.`,'That’s the right thing to say. We’ll see how long it stays true.','He sounded calm. I hate that he sounded calm.',1,{t:'record'});
  if(k==='move'){s.vow={d:gday(),n:G.deals.length};MK.publish('On record',`${T} GM promises a move on the air`,`The general manager told Open Line listeners that a trade is coming.`,'Every team in the league just raised its asking price.','HE SAID IT. TWO WEEKS. I SET A TIMER.',3,{t:'record'})}
  if(k==='vince'){const good=Math.random()<.55;E.mood(G,good?2:-3,good?'You handled Vince Carraway on the air':'Your owner heard the Vince Carraway call');MK.publish('On record',`${T} GM and Vince Carraway go at it on Open Line`,good?`The general manager called in and got the better of the exchange. Even Carraway laughed.`:`The general manager called in to argue with Vince Carraway. It ran eleven minutes and nobody won.`,'You never wrestle with Vince. He enjoys it.','Best eleven minutes of radio this year.',3,{t:'record'})}
  save();closeS();build();toast(k==='move'?'Two weeks. Everybody heard you.':'You’re off the air.');if(G.job?.fired)return fired();$('#top').innerHTML=shellTop();pane()};
