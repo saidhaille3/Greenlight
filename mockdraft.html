@@ -7132,7 +7132,52 @@ let pwK='',pwV={};const pw=(S,k)=>{const q=S.id+S.you+S.deals.length+'|'+(S.uid|
 /* how good a team is tonight, in points against an average team */
 function rate(S,k,ctx){const c=ctx||{},t=S.T[k],n=t.w+t.l,p=n?t.w/n:.5,w=n/(n+16),lg=c.lg!=null?c.lg:(c.lg=sum(TEAMS.map(x=>pw(S,x.k)))/30),now=pw(S,k),p0=S.cal.p0[k]||now,hurt=E.roster(S,k).filter(q=>q.inj&&/^out/i.test(q.inj)&&q.o>=76).sort((a,b)=>b.o-a.o).slice(0,3);
  return clamp((p-.5)*24*w+(now-lg)*1.15*(1-w)+(now-p0)*2.1,-15,16)-sum(hurt.map((q,i)=>(q.o-74)*.16/(i+1)))*(S.cal.day>add(today(),24)?.35:.8)*(1-w*.55)}
-function play(S,h,a,o={}){const ctx=o.ctx||{};let m=rate(S,h,ctx)-rate(S,a,ctx)+(o.neutral?0:2.3)-(o.tiredH?1.6:0)+(o.tiredA?1.6:0)+nrm()*(o.po?11.2:12.4);if(o.real!=null)m=o.real+(rate(S,o.you,ctx)-(o.base||0))*(o.you===h?1:-1)*.9;let d=Math.round(m);if(!d)d=Math.random()<.52?1:-1;const tot=Math.round(clamp(228+nrm()*15-(o.po?13:0),182,284)),hs=Math.round((tot+d)/2);return[hs,hs-d]}
+function play(S,h,a,o={}){const ctx=o.ctx||{};let m=rate(S,h,ctx)-rate(S,a,ctx)+(o.neutral?0:2.3)-(o.tiredH?1.6:0)+(o.tiredA?1.6:0)+nrm()*(o.po?11.2:12.4);if(o.real!=null)m=o.real+(rate(S,o.you,ctx)-(o.base||0))*(o.you===h?1:-1)*.9;const plan=S.exec?.plan;
+
+const pace=
+ plan==='run'
+  ?1
+  :plan==='grind'
+   ?-1
+   :0;
+
+if(
+ pace&&
+ (S.you===h||S.you===a)
+){
+
+ const depth=k=>
+  E.roster(S,k)
+   .filter(p=>
+    !/^out/i.test(p.inj)&&
+    (
+     pace>0
+      ?p.pos<=2
+      :p.pos>=4
+    )
+   )
+   .sort((a,b)=>b.o-a.o)
+   .slice(0,3)
+   .reduce(
+    (n,p)=>n+Math.max(0,p.o-70),
+    0
+   );
+
+ m+=clamp(
+  (depth(h)-depth(a))*.12,
+  -3,
+  3
+ );
+
+}
+
+let d=Math.round(m);if(!d)d=Math.random()<.52?1:-1;const tot=Math.round(clamp(228+
+(
+ (S.you===h||S.you===a)
+  ?pace*9
+  :0
+)+
+nrm()*15-(o.po?13:0),182,284)),hs=Math.round((tot+d)/2);return[hs,hs-d]}
 /* what a real result would become with the roster you built */
 const changed=(S,k)=>Math.abs(pw(S,k)-(S.cal.p0[k]||0))>.18;
 function onDay(S,d){const C=S.cal;if(C.st==='reg')return src(S).filter(g=>g[1]===d&&!C.skip[g[0]]);return (C.po&&C.po.g||[]).filter(g=>g[1]===d)}
@@ -7188,7 +7233,16 @@ if(D.stamp!==g[1]){
    .sort((a,b)=>b.o-a.o)
 
    .slice(0,10);
+const focus=S.P[S.exec?.focus];
 
+if(
+ focus&&
+ focus.t===k&&
+ !/^out/i.test(focus.inj)&&
+ !players.includes(focus)
+){
+ players[9]=focus;
+}
   if(!players.length)continue;
 
   /* INDIVIDUAL PLAYER ABILITY */
@@ -7206,10 +7260,10 @@ if(D.stamp!==g[1]){
 
     ];
 
-   const role=[
-    36,34,32,30,28,
-    24,20,16,12,8
-   ][i];
+const role=
+ S.exec?.focus===p.id
+  ?29
+  :[36,34,32,30,28,24,20,16,12,8][i];
 
    return {
 
@@ -10532,7 +10586,9 @@ document.addEventListener('visibilitychange',hqMode);
 let tgK='';function tags(w){const b=$('#tags');if(!b)return;const show=inOffice()&&U.tab==='draft'&&!document.body.classList.contains('arena')&&document.body.classList.contains('hqon')&&!simOn&&!$('#sheet').classList.contains('on')&&!$('#call').classList.contains('on')&&!busy;b.classList.toggle('on',show);if(!show)return;const H=w.hot.filter((h,i,a)=>TAGN[h.k]&&a.findIndex(q=>q.k===h.k)===i),key=w.room+H.length;if(key!==tgK){tgK=key;b.classList.add('say');clearTimeout(b.t_);b.t_=setTimeout(()=>b.classList.remove('say'),3600);b.innerHTML=H.map(h=>`<button data-a="spot" data-v="${h.k}"><i></i><span>${TAGN[h.k]}</span><em hidden></em></button>`).join('')}
  const W_=innerWidth,Hh=innerHeight,put=[],top=wide()?150:168,bot_=Hh-(wide()?150:176);H.map((h,i)=>({h,i,p:w.proj(h.k==='files'||h.k==='door'||h.k==='board'||h.k==='tv'||h.k==='cal'?h.c:{x:h.c.x,y:h.b.y+.03,z:h.c.z})})).forEach(o=>{const e=b.children[o.i],p=o.p;let y=p.y,x=p.x,ok=p.ok;if(ok){const hw=e.offsetWidth/2||50;x=Math.max(hw+8,Math.min(W_-hw-8,x));for(let n=0;n<7;n++){const c=put.find(q=>Math.abs(q[0]-x)<q[2]+hw+4&&Math.abs(q[1]-y)<36);if(!c)break;y=c[1]-37}ok=y>top&&y<bot_;if(ok)put.push([x,y,hw])}e.style.opacity=ok?'1':'0';e.style.visibility=ok?'visible':'hidden';e.style.pointerEvents=ok?'':'none';if(e.tabIndex!==(ok?0:-1))e.tabIndex=ok?0:-1;if(!e.hasAttribute('aria-label'))e.setAttribute('aria-label',TAGN[o.h.k]);if(ok)e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`});
  const n=k=>k==='cell'?unread():k==='monitor'?(G.mail||[]).filter(m=>!m.read).length:0;H.forEach((h,i)=>{const e=b.children[i].lastChild,v=n(h.k);if(e.textContent!==String(v||'')){e.textContent=v||'';e.hidden=!v}})}
-function spot(k){if(simOn||busy||U.tab!=='draft')return;if(document.body.classList.contains('arena')){if(k==='door')leaveArena();return}if(!inOffice())return;sfx.tap();const f={monitor:mailS,phone:phonebook,cell:inbox,board:()=>go('board'),cal:()=>calS('cal'),tv:()=>calS('stand'),files:scoutsS,door:doorS,mail:jobS,desk:jobS}[k];if(!f)return;if(W3&&W3.room&&k!=='door'){W3.mark();if(W3.focus(k)){setTimeout(()=>{if(inOffice()&&U.tab==='draft'&&!busy&&!$('#sheet').classList.contains('on'))f()},calm?0:620);return}}f()}
+function spot(k){if(simOn||busy||U.tab!=='draft')return;if(document.body.classList.contains('arena')){if(k==='door')leaveArena();return}if(!inOffice())return;sfx.tap();const f={monitor:mailS,phone:phonebook,cell:()=>RM?inbox():A.exec('phone'),board:()=>go('board'),cal:()=>calS('cal'),tv:()=>RM
+ ?calS('stand')
+ :A.sportsDesk('tv'),files:scoutsS,door:doorS,mail:jobS,desk:jobS}[k];if(!f)return;if(W3&&W3.room&&k!=='door'){W3.mark();if(W3.focus(k)){setTimeout(()=>{if(inOffice()&&U.tab==='draft'&&!busy&&!$('#sheet').classList.contains('on'))f()},calm?0:620);return}}f()}
 /* ---------- what sits on top of the room ---------- */
 function officeS(){const c=G.cal;if(!c)return '';const g=SE.next(G,G.you),L=SE.lastOf(G,G.you,1)[0],st=SE.status(G,G.you),n=g?SE.gap(c.day,g[1]):0,o=g?(g[2]===G.you?g[3]:g[2]):'',ev=SE.EV.find(e=>SE.KEY[e[0]]>c.day),se=c.st!=='reg'&&st.s,left=ev?SE.gap(c.day,SE.KEY[ev[0]]):99,mail=(G.mail||[]).filter(m=>!m.read).length;
 return `<div class="hq"><div class="hqt"><button class="gl daybar" data-a="calo" aria-label="Calendar, ${SE.fmt(c.day)}"><div><b>${SE.fmt(c.day,{month:'short',day:'numeric'})}</b><small>${SE.fmt(c.day,{weekday:'long'})}</small></div>
@@ -21672,7 +21728,11 @@ function lineup(){
  }
 const TEAMD=()=>{const f=facts(),top=newsLead()||feed()[0]||{day:gday(),tag:'Discussion',title:`${f.T} · ${f.rec}`,body:''};return{f,top}};
 /* The Horn, the Deal Room and the Wire were here first. These three are where people raise their voices */
-function shows_(){const base=lineup();if(!solo())return base;const{f,top}=TEAMD(),s=st(),q=(w,z)=>quip(w,top,z),b=f.block[0],out=[];
+function shows_(){
+ const base=[
+  ...(!RM&&G.exec?.shows||[]),
+  ...lineup()
+ ];if(!solo())return base;const{f,top}=TEAMD(),s=st(),q=(w,z)=>quip(w,top,z),b=f.block[0],out=[];
  out.push(['First Word',top.title,top.day,null,[
   ['Cam Reed',top.body?`Top of the show. ${top.body.split('. ')[0].replace(/\.$/,'')}. Vince, you have thirty seconds and I’m already nervous.`:`Quiet morning around the ${f.T}. Vince, please fix that.`],
   ['Vince Carraway',q('vince','a')],['Tank Gaines',q('tank','a')],
@@ -22230,7 +22290,1111 @@ MK.ensure=ensure;MK.shows=shows_;MK.stories=stories;MK.settle=settle;
  };
 
 })();
+/* =========================================
+   GLS EXECUTIVE INTELLIGENCE
+   ========================================= */
 
+;(()=>{
+
+const state=()=>G.exec??={
+ days:0,
+ coach:0,
+ agent:0,
+ press:0,
+ plan:'balanced',
+ history:[],
+ shows:[],
+ jobs:[],
+ targets:[]
+};
+
+const roster=k=>
+ E.roster(G,k)
+ .slice()
+ .sort((a,b)=>b.o-a.o);
+
+const out=p=>/^out/i.test(p.inj);
+
+const btn=(v,t)=>navBtn('exec',v,t);
+
+const card=(t,b)=>`
+<section class="fo-glass fo-rounded-xl fo-p-4">
+ <b class="fo-key fo-text-brass">
+  ${esc(t)}
+ </b>
+ <p class="fo-text-sm fo-py-2">
+  ${esc(b)}
+ </p>
+</section>`;
+
+/* CAREER MEMORY */
+
+function note(t){
+ const h=state().history;
+ h.unshift(gday()+' · '+t);
+ h.length=Math.min(20,h.length);
+}
+
+/* CROSS-PLATFORM MEDIA */
+
+function story(title,fact,a,b,fan){
+
+ MK.publish(
+  'Front office',
+  title,
+  fact,
+  a,
+  fan,
+  2
+ );
+
+ const s=state().shows;
+
+ s.unshift([
+  'The Second Call',
+  title,
+  gday(),
+  null,
+  [
+   ['Cam Reed',fact],
+   ['Vince Carraway',a],
+   ['Tank Gaines',b],
+   ['Cam Reed','From the stands. '+fan]
+  ]
+ ]);
+
+ s.splice(5);
+
+}
+
+/* PRIVATE CONVERSATIONS */
+
+function ask(who,t,key,opts){
+
+ msg({
+  who,
+  role:'Private',
+  t,
+  keyX:key,
+  o:opts.map(([a,b])=>[a,b])
+ });
+
+}
+
+const reply=A.rply;
+
+A.rply=v=>{
+
+ const [id,i]=v.split('|');
+
+ const m=G.msgs?.find(x=>x.id===id);
+
+ if(!m?.keyX||RM)return reply(v);
+
+ if(m.a!=null||!m.o[+i])return;
+
+ const s=state();
+ const q=s.ask;
+
+ if(q?.key!==m.keyX){
+  return toast('This conversation has closed.');
+ }
+
+ const p=G.P[q.id];
+
+ if(!p||p.t!==G.you){
+  return toast('He’s left the team.');
+ }
+
+ if(!+i){
+
+  s.trial={
+   id:p.id,
+   n:p.n,
+   g:0,
+   min:0
+  };
+
+  s.focus=p.id;
+  s.coach--;
+
+  note(
+   'Promised '+p.n+
+   ' 60 minutes in three games.'
+  );
+
+ }else{
+
+  s.agent--;
+  s.coach++;
+
+  note('Backed the coach on '+p.n);
+
+ }
+
+ delete s.ask;
+
+ reply(v);
+ save();
+
+};
+
+/* RIVAL EXECUTIVE INTELLIGENCE */
+
+function suspended(id){
+ return state().moved?.[id]>gday();
+}
+
+function rivals(){
+
+ const clubs=E.shuffle(TEAMS.slice())
+ .map(t=>t.k)
+ .filter(k=>k!==G.you);
+
+ for(const k of clubs.slice(0,6)){
+
+  const need=E.topNeeds(G,k)[0];
+
+  const targets=clubs
+  .filter(t=>t!==k)
+  .flatMap(t=>
+   roster(t)
+   .slice(2,9)
+   .filter(p=>
+    p.pos===need&&
+    !out(p)&&
+    (
+     E.mode(G,k)==='build'
+      ?p.a<25
+      :p.o>=77
+    )
+   )
+  );
+
+  for(const p of targets.slice(0,2)){
+
+   const t=p.t;
+
+   const tr=E.build(
+    G,k,[p.id],t
+   )?.tr;
+
+   if(
+    !tr||
+    tr.items.some(i=>suspended(i.id))||
+    tr.teams.some(z=>z!==k&&z!==t)||
+    !E.check(G,tr).ok||
+    !tr.teams.every(z=>E.judge(G,tr,z).ok)
+   )continue;
+
+   const ret=tr.items
+   .filter(x=>x.to===t)
+   .map(x=>E.short(G,x.id))
+   .join(', ');
+
+   E.apply(G,tr);
+
+   const moved=state().moved??={};
+
+   tr.items.forEach(i=>
+    moved[i.id]=SE.add(gday(),30)
+   );
+
+   story(
+    p.n+' to '+k,
+
+    t+' gets '+ret+
+    ' for '+p.n+'.',
+
+    k+' needed a '+POS[need]+
+    '. I like the fit. I want to see who loses minutes.',
+
+    'You’re assuming he closes. Who comes out with two minutes left?',
+
+    'Circle the next '+k+'–'+t+' game.'
+   );
+
+   return;
+
+  }
+ }
+
+}
+
+/* DAILY SIMULATION */
+
+const oldDay=dayDone;
+
+dayDone=function(r){
+
+ const stop=oldDay(r);
+
+ if(
+  RM||
+  !G.job||
+  G.phase!=='office'||
+  G.job.fired
+ )return stop;
+
+ const s=state();
+ const d=gday();
+ const k=G.you;
+
+ if(s.last===d)return stop;
+
+ s.last=d;
+ s.days++;
+
+ /* PLAYOFF HISTORY */
+
+ if(r.mine?.over){
+
+  note(
+   'Round '+r.mine.over.rd+
+   ' · '+(r.mine.w===k?'Won':'Lost')
+  );
+
+ }
+
+ if(G.cal.st!=='reg'){
+
+  if(s.trial){
+   note('Season ended before the minutes review.');
+  }
+
+  delete s.focus;
+  delete s.trial;
+  delete s.ask;
+
+  return stop;
+
+ }
+
+ /* PLAYER PROMISES */
+
+ const t=s.trial;
+
+ if(t){
+
+  const p=G.P[t.id];
+  const gone=p?.t!==k;
+
+  if(
+   !gone&&
+   r.mine?.boxes?.[k]&&
+   !out(p)
+  ){
+
+   t.g++;
+
+   t.min+=r.mine.boxes[k]
+    .find(x=>x.id===p.id)?.min||0;
+
+  }
+
+  if(gone||t.g>=3){
+
+   const ok=!gone&&t.min>=60;
+
+   s.agent+=ok?2:-3;
+
+   const f=
+    t.n+' · '+t.min+
+    ' minutes in '+t.g+
+    ' games. '+
+    (
+     gone
+      ?'Traded during the trial.'
+      :ok
+       ?'Promise kept.'
+       :'Promise missed.'
+    );
+
+   note(f);
+
+   E.mood(G,ok?2:-4,f);
+
+   msg({
+    who:t.n+' · Agent',
+
+    t:ok
+     ?'You gave him a shot. I’ll remember that.'
+     :f+' Next time, I want the coach on the call.',
+
+    o:[
+     ['Understood.']
+    ]
+   });
+
+   if(
+    !ok&&
+    Math.random()<(s.press<0?.8:.4)
+   ){
+
+    story(
+
+     'A minutes dispute in '+k,
+
+     f,
+
+     'The agent had a number. Who authorized it?',
+
+     'I’ve had a coach promise me a shot. That isn’t the same as promising me sixty minutes.',
+
+     'Why is the front office setting the rotation?'
+
+    );
+
+   }
+
+   delete s.trial;
+   delete s.focus;
+
+  }
+
+ }
+
+ /* UNANSWERED AGENTS */
+
+ if(
+  s.ask&&
+  (
+   s.days-s.ask.day>=5||
+   G.P[s.ask.id]?.t!==k
+  )
+ ){
+
+  if(G.P[s.ask.id]?.t===k){
+
+   s.agent--;
+
+   note('Agent never got a response.');
+
+  }
+
+  delete s.ask;
+
+ }
+
+ /* PLAYER REPRESENTATION */
+
+ if(
+  !s.ask&&
+  !s.trial&&
+  s.days%16===2
+ ){
+
+  const p=E.say(
+   roster(k)
+   .slice(7,11)
+   .filter(p=>!out(p)&&p.id!==s.recent)
+  );
+
+  if(p){
+
+   s.recent=p.id;
+
+   const key=d+p.id;
+
+   s.ask={
+    key,
+    id:p.id,
+    day:s.days
+   };
+
+   ask(
+
+    p.n+' · Agent',
+
+    p.n+' wants a real run. Can you give him twenty a night across the next three healthy games?',
+
+    key,
+
+    [
+     [
+      'Sixty total. I’ll talk to the coach.',
+      'I’m writing that down.'
+     ],
+     [
+      'I won’t promise minutes.',
+      'Then we’ll have to talk about his future.'
+     ]
+    ]
+
+   );
+
+  }
+
+ }
+
+ /* OWNERSHIP PERFORMANCE REVIEW */
+
+ if(s.days%21===0){
+
+  const l=SE.lastOf(G,k,10);
+
+  const w=l.filter(x=>x.w).length;
+
+  const goal=
+   E.mode(G,k)==='win'
+    ?6
+    :E.mode(G,k)==='build'
+     ?3
+     :5;
+
+  if(l.length===10){
+
+   const f=
+    w+' wins in ten. Ownership expected '+
+    goal+'.';
+
+   E.mood(G,w>=goal?2:-5,f);
+
+   note(f);
+
+   msg({
+
+    who:'Ownership',
+
+    t:f+(
+     w<goal
+      ?' I want a plan before the next review.'
+      :' Keep the rotation steady.'
+    ),
+
+    o:[
+     ['Received.']
+    ]
+
+   });
+
+  }
+
+ }
+
+ /* INDEPENDENT LEAGUE TRANSACTIONS */
+
+ if(
+  s.days%9===0&&
+  !SE.closed(G)&&
+  d>SE.today()
+ ){
+
+  rivals();
+
+ }
+
+ return stop;
+
+};
+
+/* EXECUTIVE DESK ACCESS */
+
+const office=officeActions;
+const exit=firedS;
+
+officeActions=()=>RM?office():
+ office().replace(
+  '</div>',
+  `<button
+    class="gmQuickBtn"
+    data-a="exec"
+    data-v="home">
+    ${ic('star')}
+    <span class="gmQuickLabel">Desk</span>
+   </button></div>`
+ );
+
+firedS=()=>exit()+(
+ !RM&&G.kind==='sim'
+  ?btn('jobs','Interview with another team')
+  :''
+);
+
+const plans=[
+ 'balanced',
+ 'run',
+ 'grind'
+];
+
+/* EXECUTIVE OPERATING SYSTEM */
+
+A.exec=v=>{
+
+ if(!G||RM)return;
+
+ const s=state();
+ const k=G.you;
+ const day=gday();
+ const t=s.trial;
+
+ const show=(title,body)=>
+  openS(
+   title,
+   '<div class="fo-stack">'+body+'</div>',
+   btn('home','Back to desk')
+  );
+
+ /* NEW EMPLOYMENT */
+
+ if(v==='jobs'&&G.phase==='fired'){
+
+  const teams=TEAMS.map(x=>x.k)
+   .filter(x=>x!==k)
+   .sort((a,b)=>G.T[b].l-G.T[a].l)
+   .slice(0,3);
+
+  s.jobs=teams;
+
+  return openS(
+
+   'Interviews',
+
+   card(
+    'NEW SAVE',
+    'Start a fresh season setup. Your résumé carries over. Your previous save stays separate.'
+   )+
+
+   teams.map(x=>
+    btn(
+     'hire'+x,
+     TM[x].nm+' · '+recT(x)
+    )
+   ).join('')
+
+  );
+
+ }
+
+ if(
+  v.startsWith('hire')&&
+  G.phase==='fired'&&
+  s.jobs.includes(v.slice(4))
+ ){
+
+  const team=v.slice(4);
+
+  const history=[
+   k+' · '+recT(k)+' · Dismissed',
+   ...s.history
+  ].slice(0,18);
+
+  save();
+  closeS();
+
+  U.pick=team;
+  U.ev=[];
+
+  G=E.start(team,{
+
+   id:nid(),
+   kind:'sim',
+   diff:G.diff,
+   clock:G.clock,
+   exp:G.exp,
+   rule:G.rule
+
+  },LV);
+
+  G.staff=['reggie'];
+
+  state().history=history;
+
+  enter();
+
+  return;
+
+ }
+
+ if(G.phase!=='office'||!G.cal){
+  return toast('Available in the office.');
+ }
+
+ /* COACHING */
+
+ if(plans.includes(v)){
+  s.plan=v;
+  save();
+  v='coach';
+ }
+
+ if(v==='bench'){
+  delete s.focus;
+  save();
+  v='coach';
+ }
+
+ if(v==='coach'){
+
+  return show(
+
+   'Rotation',
+
+   card(
+
+    'HEAD COACH · '+s.coach,
+
+    s.plan.toUpperCase()+' · '+(
+
+     t
+      ?t.n+' has '+t.min+
+       ' of 60 minutes. '+
+       (3-t.g)+' games left.'
+      :'No minutes promised.'
+
+    )
+
+   )+
+
+   plans.map(x=>btn(x,{
+
+    balanced:'Balanced',
+    run:'Run · favor guard depth',
+    grind:'Slow down · favor size'
+
+   }[x])).join('')+
+
+   (
+    s.focus
+     ?btn('bench','Return minutes to the coach')
+     :''
+   )+
+
+   navBtn(
+    'race',
+    'tn|'+k,
+    'View player stats'
+   )
+
+  );
+
+ }
+
+ /* PULSE INTELLIGENCE */
+
+ if(v==='pulse'){
+
+  const L=SE.lastOf(G,k,5);
+
+  const gap=E.payroll(G,k)-CAP.a1;
+
+  return show(
+
+   'PULSE',
+
+   card(
+
+    'LAST '+L.length+' GAMES',
+
+    L.length
+     ?L.filter(x=>x.w).length+
+      ' wins · '+
+      (
+       L.reduce(
+        (n,x)=>n+x.f-x.a,0
+       )/L.length
+      ).toFixed(1)+
+      ' average margin'
+     :'No finals yet'
+
+   )+
+
+   card(
+
+    'PAYROLL',
+
+    '$'+Math.abs(gap).toFixed(2)+
+    'M '+(gap>0?'above':'below')+
+    ' the first apron. Biggest need is '+
+    POS[E.topNeeds(G,k)[0]]+'.'
+
+   )+
+
+   card(
+
+    'COMMITMENTS',
+
+    t
+     ?t.n+' needs '+
+      Math.max(0,60-t.min)+
+      ' more minutes.'
+     :'No active minutes target.'
+
+   )+
+
+   btn('war','Find a deal')+
+   btn('coach','Rotation')
+
+  );
+
+ }
+
+ /* WAR ROOM */
+
+ if(v==='war'){
+
+  if(SE.closed(G)){
+   return toast('Trade window closed.');
+  }
+
+  const pos=E.topNeeds(G,k)[0];
+
+  s.targets=[];
+
+  for(const {k:z} of TEAMS){
+
+   if(z===k)continue;
+
+   const p=roster(z).find(
+    (p,i)=>i>=2&&p.pos===pos&&!out(p)
+   );
+
+   if(!p)continue;
+
+   const tr=E.build(
+    G,k,[p.id],z
+   )?.tr;
+
+   if(tr&&MK.judged(tr)){
+
+    s.targets.push({
+     tr,
+     n:p.n,
+     z
+    });
+
+   }
+
+   if(s.targets.length===3)break;
+
+  }
+
+  return show(
+
+   'War room',
+
+   card(
+    POS[pos]+' · '+SE.fmt(SE.KEY.dead),
+    'Trade deadline · Proposals open for review.'
+   )+
+
+   s.targets.map(({tr,n,z},i)=>
+
+    btn(
+
+     'bid'+i,
+
+     z+' · '+n+' for '+
+
+     tr.items
+      .filter(x=>x.to===z)
+      .map(x=>E.short(G,x.id))
+      .join(', ')
+
+    )
+
+   ).join('')+
+
+   (
+    s.targets.length
+     ?''
+     :card(
+       'NO MATCH',
+       'No approved package in this search. Try a different framework.'
+      )
+   )+
+
+   navBtn('phonebook','','Call a GM')
+
+  );
+
+ }
+
+ /* REVIEW A PROPOSAL */
+
+ if(v.startsWith('bid')){
+
+  const tr=s.targets[+v.slice(3)]?.tr;
+
+  if(
+   !tr||
+   SE.closed(G)||
+   !alive(tr)||
+   !MK.judged(tr)
+  ){
+
+   return toast('Offer expired.');
+
+  }
+
+  if(
+   U.tr?.items.length&&
+   !confirm('Replace unfinished offer?')
+  )return;
+
+  U.tr=copyTr(tr);
+  U.wait=null;
+
+  closeS();
+  go('trade');
+
+  return;
+
+ }
+
+ /* SCOUT DISAGREEMENTS */
+
+ if(v==='scout'){
+
+  const B=staffBoard().list;
+
+  return show(
+
+   'Second opinion',
+
+   B.map((p,i)=>({p,i}))
+    .filter(x=>x.p.r>0)
+    .sort((a,b)=>
+     Math.abs(b.p.r-b.i-1)-
+     Math.abs(a.p.r-a.i-1)
+    )
+    .slice(0,5)
+    .map(({p,i})=>
+
+     btn(
+      'film'+p.r,
+      p.n+
+      ' · Staff '+(i+1)+
+      ' / Public '+p.r
+     )
+
+    ).join('')+
+
+   navBtn(
+    'trips',
+    '',
+    'Book a scouting trip'
+   )
+
+  );
+
+ }
+
+ if(v.startsWith('film')){
+  return proS(+v.slice(4));
+ }
+
+ /* PRESS ACCESS */
+
+ if(v==='brief'||v==='quiet'){
+
+  if(
+   s.brief&&
+   SE.gap(s.brief,day)<7
+  ){
+
+   return toast('Press conference already held.');
+
+  }
+
+  s.brief=day;
+
+  if(v==='brief'){
+
+   s.press++;
+   s.coach--;
+
+   const fact=t
+
+    ?'The GM confirmed a 60-minute trial for '+t.n+'.'
+
+    :'The GM confirmed a need at '+
+     POS[E.topNeeds(G,k)[0]]+'.';
+
+   story(
+
+    k+' goes on record',
+
+    fact,
+
+    'Every other GM just heard your shopping list.',
+
+    'The players heard it too. Who loses his spot?',
+
+    'I want to hear the coach answer this one.'
+
+   );
+
+   note(fact);
+
+  }else{
+
+   s.press--;
+   s.coach++;
+
+   note('Kept the meeting private.');
+
+  }
+
+  save();
+
+ }
+
+ /* SMARTPHONE */
+
+ if(v==='phone'){
+
+  return show(
+
+   'Phone',
+
+   card(
+
+    'CONTACTS',
+
+    'Agent '+s.agent+
+    ' · Press '+s.press+
+    ' · Coach '+s.coach
+
+   )+
+
+   navBtn(
+    'inbox',
+    '',
+    'Messages · '+unread()
+   )+
+
+   navBtn(
+    'phonebook',
+    '',
+    'Contacts'
+   )+
+
+   (G.msgs||[]).slice(0,5)
+    .map(m=>navBtn(
+
+     'msg',
+     m.id,
+
+     esc(m.who)+' · '+
+     esc((m.t||'').slice(0,40))
+
+    )).join('')+
+
+   (
+    s.brief&&SE.gap(s.brief,day)<7
+     ?''
+     :btn('brief','Go on record')+
+      btn('quiet','Decline comment')
+   )
+
+  );
+
+ }
+
+ /* MANAGEMENT HISTORY */
+
+ if(v==='history'){
+
+  return show(
+
+   'Career',
+
+   s.history.map(x=>
+    card('FILE',x)
+   ).join('')||'No entries yet.'
+
+  );
+
+ }
+
+ /* EXECUTIVE HOME */
+
+ openS(
+
+  'Executive desk',
+
+  `<div class="fo-stack">
+
+   <div class="fo-relative fo-overflow-hidden
+    fo-rounded-xl fo-bg-well">
+
+    <img
+     alt=""
+     class="fo-absolute fo-w-full
+     fo-h-full fo-inset-0 fo-opacity-60"
+     src="${skylineScreen}">
+
+    <div class="fo-relative fo-p-4">
+
+     ${logo(k,52)}
+
+     ${card(
+
+      SE.fmt(day)+' · '+recT(k),
+
+      s.ask
+       ?'Agent waiting · '+G.P[s.ask.id]?.n
+       :t
+        ?t.n+' · '+t.min+'/60 MIN'
+        :s.history[0]||TM[k].nm
+
+     )}
+
+    </div>
+
+   </div>
+
+   <div class="fo-grid fo-grid-cols-2 fo-gap-2">
+
+    ${btn('phone','Phone · '+unread())}
+
+    ${btn('pulse','PULSE briefing')}
+
+    ${btn('coach','Coach & rotation')}
+
+    ${btn('war','War room')}
+
+    ${btn('scout','Scouting disagreements')}
+
+    ${navBtn('job','','Ownership · '+G.job.v)}
+
+    ${navBtn('sportsDesk','tv','Studio')}
+
+    ${navBtn('sportsDesk','fan','Fan reaction')}
+
+    ${btn('history','Career file')}
+
+    ${navBtn('race','pts','Leaders')}
+
+   </div>
+
+  </div>`
+
+ );
+
+ if(!calm){
+
+  document.querySelector(
+   '#sheet img[alt=""]'
+  )?.animate?.(
+
+   [
+    {opacity:0,transform:'scale(1.12)'},
+    {opacity:.6,transform:'scale(1)'}
+   ],
+
+   {duration:900}
+
+  );
+
+ }
+
+};
+
+})();
+
+/* END GLS EXECUTIVE INTELLIGENCE */
 
 let sky0=sky;
 (async()=>{size();if(!calm)requestAnimationFrame(sky0);tint(U.pick);U.conf=TM[U.pick].cf;app.innerHTML=`<div class="fo-space"><img class="fo-hero" src="${skylineScreen}" alt="GLS The Front Office"><div class="fo-text-center fo-kicker fo-text-brass">Opening your office</div></div>`;
